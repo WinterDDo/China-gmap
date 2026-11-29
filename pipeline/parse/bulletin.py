@@ -174,7 +174,7 @@ def _field(orig: str, hit, unit: str, digits: int = 6) -> dict | None:
 # --------------------------------------------------------------------- field finders
 
 _GDP_KW = r"(?:地区|国内)?生产总值(?:\s*\((?:GDP)\))?|GDP"
-_GDP_EXCL = r"人均|人均地区|单位|万元|每万元|亿元|季度|半年|民营经济|县域|数字经济|海洋|旅游"
+_GDP_EXCL = r"人均\s*|人均地区|单位|万元|每万元|亿元|季度|半年|民营经济|县域|数字经济|海洋|旅游"
 
 
 _GDP_GROWTH_FIRST = re.compile(

@@ -347,3 +347,64 @@ def test_known_only_needs_no_search(site, tmp_path, capsys):
     fb.write_manifest(str(out / "2023" / "130400"), {"status": "not_found"})
     fb.main(["--targets", str(targets), "--out", str(out), "--dry-run", "--known-only"])
     assert "共 2 项" in capsys.readouterr().out
+
+
+def test_pdf_lines_wrapped_in_mid_sentence_are_rejoined():
+    """A PDF breaks prose wherever the line is full; the bulletin parser ends a sentence at each break. Real cases from
+    the 2026-11-28 local collection: 宜宾 2023 read 第二产业增加值 from a later paragraph, 马鞍山 2022 took 人均GDP for
+    GDP, 黄石 2022 took 农村常住居民 income for the whole population's."""
+    from pipeline.parse.bulletin import parse_fields
+    from pipeline.sources.local_bulletins import reflow
+    full = "初步核算，全市地区生产总值达到三千八百零六亿元以上水平"   # a full line sets the page's width
+    yibin = "\n".join([full, full, "其中，第一产业增加值 404.18亿元，增长 4.3%；第二产", "业增加值 1888.89 亿元，增长 7.8%；第三产业增加",
+                       "值 1513.57亿元，增长 8.0%。", full, "民营经济增加值2194.89亿元。其中，第二产业增加值 1286.67 亿元。"])
+    f = parse_fields(reflow(yibin), 2023)
+    assert f["gdp_secondary"]["value"] == 1888.89 and f["gdp_tertiary"]["value"] == 1513.57
+    # a figure at the start of a line is not a numbered heading
+    masan = "\n".join([full, full, "经济总量稳步提升。初步核算，全年实现生产总值（GDP）", "2520.96 亿元，按可比价格计算，比上年增长 4.6%。", full])
+    assert parse_fields(reflow(masan), 2022)["gdp"]["value"] == 2520.96
+    huangshi = "\n".join([full, full, "2022 年，城镇居民人均可支配收入 44417 元，增长 6.8%；农村常", "住居民人均可支配收入 20127 元，增长 8.3%。", full])
+    f = parse_fields(reflow(huangshi), 2022)
+    assert f["income"] is None and f["income_rural"]["value"] == 20127 and f["income_urban"]["value"] == 44417
+    # headings, sentence ends and table rows keep their breaks
+    assert reflow("\n".join([full, "一、综合", full])).split("\n")[1] == "一、综合"
+    assert reflow("\n".join([full + "。", full])).count("\n") == 1
+    table = "地区生产总值 亿元 2520.96 4.6 3.1 2.2 1.0 0.5 0.7 9.9"
+    assert reflow("\n".join([table, table, table])).count("\n") == 2
+
+
+def test_pdf_that_gives_every_fragment_a_line_is_rejoined():
+    from pipeline.parse.bulletin import parse_fields
+    from pipeline.sources.local_bulletins import reflow
+    page = "\n".join(["初步核算", "，", "全年实现生产总值（", "GDP", "）", "2439.33亿元", "，", "按可比价格计算", "，", "比上年增长", "9.1", "%", "。",
+                      "其中", "，", "第一", "产业增加值", "104.23", "亿元", "。"])
+    f = parse_fields(reflow(page), 2021)
+    assert f["gdp"]["value"] == 2439.33 and f["gdp_growth"]["value"] == 9.1 and f["gdp_primary"]["value"] == 104.23
+
+
+def test_a_document_fetched_on_its_own_gives_its_address_and_title(tmp_path, monkeypatch):
+    """Known attachments (the 2026-11-28 run) have no article page: the record's source is the document itself, and its
+    title is the document's own first heading, so the city and year can be checked against it."""
+    import pipeline.sources.local_bulletins as lb
+    from pipeline.parse.places import PlaceMatcher
+    monkeypatch.setattr(lb, "RAW", tmp_path)
+    folder = tmp_path / "local_bulletins" / "out" / "2022" / "130100"
+    folder.mkdir(parents=True)
+    body = ["—1—", "石家庄市2022年国民经济", "和社会发展统计公报", "初步核算，全年全市生产总值 7100.6 亿元，比上年增长6.4%。"]
+    body += ["全市坚持稳中求进工作总基调，经济运行总体平稳，社会大局保持稳定，人民生活持续改善。"] * 12   # a bulletin's length of prose
+    xml = "".join(f"<w:p><w:r><w:t>{t}</w:t></w:r></w:p>" for t in body)
+    with zipfile.ZipFile(folder / "known_001.docx", "w") as z:
+        z.writestr("word/document.xml", f"<w:document><w:body>{xml}</w:body></w:document>")
+    url = "https://tjj.sjz.gov.cn/files/gb2022.docx"
+    (folder / "manifest.json").write_text(json.dumps({"status": "done", "files": [
+        {"role": "known", "url": url, "final_url": url, "path": "known_001.docx", "sha256": "x", "bytes": 1}]}), encoding="utf-8")
+    rec = lb.LocalBulletins().read_folder(folder, "130100", 2022, PlaceMatcher(), lb._tool())
+    assert rec["url"] == url and rec["title"] == "石家庄市2022年国民经济和社会发展统计公报" and "title_mismatch" not in rec["flags"]
+    assert rec["fields"]["gdp"]["value"] == 7100.6
+    # it signs nowhere: the bureau is the government site that published it, and the record says so
+    assert rec["bureau"] == "石家庄市统计局（文件未署名，据发布网站 tjj.sjz.gov.cn）"
+    # a document whose fonts read as noise is not the bulletin's text: it stays an attachment
+    with zipfile.ZipFile(folder / "known_001.docx", "w") as z:
+        noise = "Ꭰ͈Ⱝ៑Ꭻ㐋䃍ᅬ 2022 ᅖ࿌ 135673.16 ēΑ౨ભ 䄯ᴑᕧ䭋 生产总值 㐨ऴസē 2023Պಬຣԙ" * 20    # 广东 2023: even a key word or two survive
+        z.writestr("word/document.xml", f"<w:document><w:body><w:p><w:r><w:t>{noise}</w:t></w:r></w:p></w:body></w:document>")
+    assert lb.LocalBulletins().read_folder(folder, "130100", 2022, PlaceMatcher(), lb._tool())["status"] != "text"

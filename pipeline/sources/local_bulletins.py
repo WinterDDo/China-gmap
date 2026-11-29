@@ -27,12 +27,13 @@ import re
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 from ..core import fetch
 from ..core.paths import RAW, ROOT
 from ..core.source import Source, SourceInfo
 from ..core.store import atomic_write_text
-from ..parse import records
+from ..parse import bulletin, records
 from ..parse.places import PlaceMatcher, bulletin_units
 
 TOOL = ROOT / "tools" / "local_fetch" / "fetch_bulletins.py"
@@ -86,15 +87,58 @@ def docx_text(path: Path) -> str:
     return "\n".join(paras)
 
 
+# a heading opens with 一、 （一） 1、 1． or "1." not followed by a digit (2520.96 亿元 is a figure, not a heading)
+_HEADING = re.compile(r"^\s*(?:[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\(\s*[一二三四五六七八九十]+\s*\)|\d+(?:[、．]|\.(?!\d))|注[:：])")
+_CJK_OR_DIGIT = re.compile(r"[\u4e00-\u9fff0-9（(“%‰.]")
+
+
+def _width(s: str) -> float:
+    """How wide a line is printed: a Latin letter, digit or space takes about half a Chinese character."""
+    return sum(0.5 if ord(ch) < 0x2E80 else 1 for ch in s)
+
+
+def reflow(page: str) -> str:
+    """Join the lines of a PDF page that the layout wrapped in mid-sentence. A PDF breaks prose wherever the line is
+    full ("第二产" / "业增加值 1888.89 亿元"), and the bulletin parser ends a sentence at every line break, so a key
+    word cut in two is missed and a later sentence with the same words (a sector's own 第二产业增加值) is read instead.
+    A line is joined to the next when it is about as wide as the page's full lines, does not end a sentence, holds no
+    run of figures set apart like a table row, and the next line does not open a heading. Some PDFs give every text
+    fragment a line of its own (全年实现生产总值（ / GDP / ） / 2439.33亿元); on such a page any break that does not end
+    a sentence is joined."""
+    lines = [x.strip() for x in page.split("\n")]
+    widths = sorted(_width(x) for x in lines if x)
+    if not widths:
+        return page
+    fragments = widths[len(widths) // 2] <= 4
+    full = widths[int(len(widths) * 0.75)] if len(widths) >= 5 else widths[-1]
+    table = re.compile(r"(?:\d[\d.,%]*\s+){3,}")
+    out, last = [], ""
+    for s in lines:
+        if not s:
+            if not fragments:
+                out.append(s)
+                last = ""
+            continue
+        joinable = (out and last and last[-1] not in "。！？!?；;：:" and not _HEADING.match(s)
+                    and (fragments or (_width(last) >= 0.8 * full and not table.search(last) and _CJK_OR_DIGIT.match(s))))
+        if joinable:
+            out[-1] += s
+        else:
+            out.append(s)
+        last = s
+    return "\n".join(out)
+
+
 def pdf_text(path: Path) -> str:
-    """Text of a .pdf if the optional pypdf package is installed, else ""."""
+    """Text of a .pdf if the optional pypdf package is installed, else "": each page's lines rejoined where the
+    layout wrapped them in mid-sentence (reflow)."""
     try:
         from pypdf import PdfReader  # optional
     except ImportError:
         return ""
     try:
         reader = PdfReader(str(path))
-        return "\n".join((page.extract_text() or "") for page in reader.pages[:80])
+        return "\n".join(reflow(page.extract_text() or "") for page in reader.pages[:80])
     except Exception as exc:  # noqa: BLE001 - a broken PDF is just unreadable data
         print(f"    ! {path.name}: {exc}")
         return ""
@@ -212,7 +256,7 @@ class LocalBulletins(Source):
         pages = [f for f in files if f["role"] in ("page", "subpage")]
         if m.get("status") != "done" and not files:
             return records.missing_record(base, note=f"本地采集：{m.get('status')}")
-        texts, title, meta = [], m.get("page_title") or (m.get("chosen") or {}).get("title"), {}
+        texts, title, meta, doc_file = [], m.get("page_title") or (m.get("chosen") or {}).get("title"), {}, None
         for f in pages:
             raw = (folder / f["path"]).read_bytes()
             page = tool.decode_page(raw, f.get("content_type") or "")
@@ -228,14 +272,37 @@ class LocalBulletins(Source):
                     continue
                 p = folder / f["path"]
                 doc = docx_text(p) if p.suffix == ".docx" else pdf_text(p) if p.suffix == ".pdf" else ""
-                if records.classify(doc, [], []) == "text":
-                    text, used = doc, used + [rel(f["path"])]
+                # a PDF whose fonts carry no usable encoding reads as noise (广东 2023): it counts as the bulletin's text only
+                # when the words of a bulletin are in it and at least one figure can be read from it
+                if (records.classify(doc, [], []) == "text" and re.search(r"生产总值|统计公报|常住人口", doc)
+                        and bulletin.fields_found(bulletin.parse_fields(doc, year))):
+                    text, used, doc_file = doc, used + [rel(f["path"])], f
                     break
         if not meta.get("bureau") and title:  # "…统计公报 - 国家统计局", "…_石家庄市统计局"
             tail = re.split(r"\s*[-_|—]\s*", title)[-1]
             if re.fullmatch(r"[\u4e00-\u9fff]{2,20}(?:统计局|调查队|人民政府)", tail):
                 meta["bureau"] = tail
+        if doc_file and not meta.get("bureau"):   # and its bureau is the one it prints under the title, or at its end:
+            flat = re.sub(r"\s+", "", text)         # this place's own 统计局, and the national survey team when it signs too
+            own = re.escape(base["name"][:2])
+            for part in (flat[:400], flat[-600:]):
+                found = list(dict.fromkeys(m.group(0) for m in re.finditer(
+                    rf"{own}[\u4e00-\u9fff]{{0,8}}?统计局|国家统计局{own}[\u4e00-\u9fff]{{0,4}}?调查队",
+                    re.sub(r"统计公报|情况公报|国民经济和社会发展", "|", part))))
+                if found:
+                    meta["bureau"] = "、".join(found[:2])
+                    break
+        if doc_file and not meta.get("bureau"):   # a document that signs nowhere: the government site that published it,
+            host = urlparse(doc_file.get("final_url") or doc_file["url"]).hostname or ""     # said as such
+            if host.endswith(".gov.cn"):
+                who = "统计局" if host.split(".")[0] in ("tj", "tjj") else "人民政府"
+                meta["bureau"] = f"{base['name']}{who}（文件未署名，据发布网站 {host}）"
+        if doc_file and not title:     # a document fetched on its own (a known attachment): its title is its own first heading
+            head = re.search(r"(?:20\d\d年)?[^。：:，,—]{0,30}?统计公报", re.sub(r"\s+", "", text[:800]))
+            title = head[0] if head else None
         page_url = next((f.get("final_url") or f["url"] for f in pages if f["role"] == "page"), None)
+        if not page_url and doc_file:  # the numbers come from this document: its address is the source
+            page_url = doc_file.get("final_url") or doc_file["url"]
         rec = records.build_record(
             base, url=page_url or (m.get("chosen") or {}).get("url"), title=title, bureau=meta.get("bureau"),
             published=meta.get("published"), text=text, media=media,

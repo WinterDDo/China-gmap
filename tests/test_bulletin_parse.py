@@ -372,3 +372,9 @@ def test_gdp_per_capita_as_stated():
     assert values("全年人均地区生产总值达到62771元，比上年增长5.1%。", 2023)["gdp_per_capita"] == 62771
     # income per head is a different keyword and must not leak into it
     assert "gdp_per_capita" not in values("全年全体居民人均可支配收入35339元，比上年增长5.2%。", 2023)
+
+
+def test_per_capita_gdp_with_a_space_is_not_gdp():
+    # 马鞍山 2022: "人均 GDP11.61 万元" was read as GDP (0.001161 亿元) when the real GDP sentence was missed
+    f = parse_fields("三次产业增加值比重为 4.3：49.2：46.5。人均 GDP11.61 万元，增长 4.0%。", 2022)
+    assert f["gdp"] is None and f["gdp_per_capita"]["value"] == 116100
