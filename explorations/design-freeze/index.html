@@ -3476,7 +3476,7 @@ const pinsAttr = fs => ` data-pins="${fs.filter(f => f.go).map(f => [f.pin, f.go
 /* a city's faces in card order: standing, food, then named places; each {k: mark, col, b: name, s: small print, go: [x, y] | null} */
 function facesOf(c) { const out = [], st = standingOf(c); if (st) out.push({ k: "位", col: "#5d4e40", b: st.b, s: st.s, go: null });
   const fd = foodItems(c); if (fd.length) out.push({ k: "吃", col: "#3d7a4f", b: fd.map(f => EN() && f[1] ? f[1] : f[0]).join(ZH("、", ", ")), s: [...new Set(fd.map(f => f[2] === "标" ? ZH("国家地理标志", "geographical indication") : ZH("国家级非遗", "national intangible heritage")))].join(" · "), go: null });
-  for (const r of prideItems(c)) out.push({ k: r[1][0] === "5A" ? "景" : r[1][0], col: TG[r[1][0]][0], b: prName(r), s: r[1].map(k => ZH(...TG[k][1])).join(" · "), go: r[2] != null ? [r[2], r[3]] : null });
+  for (const r of prideItems(c)) if (!EN() || r[4]) out.push({ k: r[1][0] === "5A" ? "景" : r[1][0], col: TG[r[1][0]][0], b: prName(r), s: r[1].map(k => ZH(...TG[k][1])).join(" · "), go: r[2] != null ? [r[2], r[3]] : null });
   return out; }
 const faceSeal = f => `<i class="tg" style="background:${f.col}">${f.k}</i>`;
 const tgSeal = r => { const k = r[1][0], ch = k === "5A" ? "景" : k; return `<i class="tg" style="background:${TG[k][0]}">${ch}</i>`; };

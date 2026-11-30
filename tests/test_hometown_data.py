@@ -333,13 +333,12 @@ def test_a_5a_mark_comes_from_the_ministrys_list_and_says_which_row():
                     assert r[1] == ["5A"] and r[4] == "" and len(n5) == 1 and r[0] == ba.shown(rec[n5[0]][0], cities[cid], counties.get(cid, ())), r
                     assert r[3] is None
     assert seen >= 300
-    # every area of the list filed under one of the 338 cities is on that city's card or in its draw, unless the
-    # city's twelve are already full (北京 has more 5A areas and World Heritage entries than that)
+    # every area of the list filed under one of the 338 cities is on that city's card or in its draw: a listed area
+    # comes before a plain protected site, and no city has twelve listed ones
     on = {(cid, x) for cid, d in doc["a5"].items() for xs in d.values() for x in xs}
-    full = {cid for cid in cities if len(doc["pride"].get(cid, [])) + len(doc["more"].get(cid, [])) >= 12}
     for x, (n, where) in rec.items():
         for c in where:
-            assert (by_n[c]["id"], x) in on or by_n[c]["id"] in full, (c, n)
+            assert (by_n[c]["id"], x) in on, (c, n)
     # the cities this was for (TODOS.md, 2026-11-28): their 5A areas, named as the list names them
     card = {(cities[cid]["n"], r[0]) for key in ("pride", "more") for cid, rs in doc[key].items() for r in rs}
     assert {("伊春", "林海奇石景区"), ("大兴安岭", "北极村旅游景区"), ("鸡西", "虎头旅游景区"), ("阳江", "海陵岛大角湾海上丝路旅游区"),
@@ -347,3 +346,9 @@ def test_a_5a_mark_comes_from_the_ministrys_list_and_says_which_row():
     assert ba.shown("宁德市（白水洋•鸳鸯溪）旅游景区", by_n["宁德"]) == "白水洋•鸳鸯溪旅游景区"
     assert ba.shown("九江市庐山市庐山风景名胜区", by_n["九江"], counties[by_n["九江"]["id"]]) == "庐山风景名胜区"
     assert ba.shown("黄河壶口瀑布旅游区(陕西省延安市·山西省临汾市)", by_n["延安"]) == "黄河壶口瀑布旅游区"
+    assert ba.shown("毕节市黔西县百里杜鹃景区", by_n["毕节"], counties[by_n["毕节"]["id"]]) == "百里杜鹃景区"     # 黔西市 since 2021
+    assert ba.shown("兵团十师185团白沙湖景区（阿勒泰地区）", by_n["阿勒泰"]) == "白沙湖景区"
+    # a pair of a part with a whole would carry the mark onto the whole (八达岭 onto 长城): not paired, two lines
+    # a place named as a 5A area takes a protected site's mark only by name or pair (喀纳斯景区 beside 大喀纳斯景区墓葬群)
+    assert {(cities[cid]["n"], r[0]): r[1] for cid, rs in doc["pride"].items() for r in rs}[("阿勒泰", "喀纳斯景区")] == ["5A"]
+    assert ("北京", "八达岭—慕田峪长城旅游区") in card and "5A" not in {(cities[cid]["n"], r[0]): r[1] for cid, rs in doc["pride"].items() for r in rs}[("北京", "长城")]

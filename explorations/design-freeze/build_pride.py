@@ -188,6 +188,9 @@ def one_place(p, e, city):
         return p["name"] == e["name"]          # one name is one line on a card, wherever its two records lie
                                                # (a listed 5A area with no pin was paired by build_a5.py or not at all)
     plain = lambda z: z["kinds"] == ["guobao"]      # a World Heritage entry or a 5A area still gathers its parts by name
+    if (p.get("named5") and plain(e)) or (e.get("named5") and plain(p)):
+        return p["name"] == e["name"]          # but a place named as a 5A area lends its mark to, or takes one from, a protected
+                                               # site only by its very name or a reader's pair (喀纳斯景区 is not 大喀纳斯景区墓葬群)
     if plain(p) and plain(e) and (p.get("src") or e.get("src")) and math.hypot(p["x"] - e["x"], p["y"] - e["y"]) > 5:
         return False
     return same(p["name"], e["name"], city)
@@ -279,39 +282,44 @@ def build(src, out_dir):
     out, more, marks5 = {}, {}, {}
     # name, marks, x, y, English name, record; a protected site named from the lists carries the listed row as a seventh
     row = lambda p: [p["name"], [KINDS[k][0] for k in KINDS if k in p["kinds"]], p["x"], p["y"], p["en"], p["q"]] + ([p["src"]] if p.get("src") else [])
-    for cid in set(found) | set(own):
+    for cid in sorted(set(found) | set(own)):          # sorted: the same input writes the same file
         rows = sorted(found.get(cid, {}).values(), key=lambda e: -(e["links"] + sum(BONUS[k] for k in e["kinds"])))
         picked = [dict(e) for e in own.get(cid, [])][:3]
         # next door, or a plain protected site beside a World Heritage entry: parts of one site (孔府 and 曲阜三孔), one line
         near = lambda p, e: p["x"] is not None and e["x"] is not None and math.hypot(p["x"] - e["x"], p["y"] - e["y"]) < (5 if "whs" in p["kinds"] and e["kinds"] == ["guobao"] else 1.2)
-        # a listed 5A area is an entry of its own list: a neighbour without the mark does not swallow it (台儿庄古城 beside
-        # the pin of 大运河); one of the same place is paired with it by name or in sources/a5_pairs.tsv
-        listed5 = lambda p, e: bool(e.get("a5src")) and "a5" not in p["kinds"]
+        # a listed 5A area is an entry of its own list: a neighbour does not swallow it (台儿庄古城 beside the pin of 大运河);
+        # one of the same place is paired with it by name or in sources/a5_pairs.tsv, and merging keeps its record
+        listed5 = lambda p, e: bool(e.get("a5src"))
+        lend = lambda p, e: (p["kinds"].extend(k for k in e["kinds"] if k not in p["kinds"]),
+                             p.__setitem__("a5src", p.get("a5src", []) + [r for r in e.get("a5src", []) if r not in p.get("a5src", [])]))
         for e in rows:
             twin = next((p for p in picked if one_place(p, e, cities[cid]["n"]) or (near(p, e) and not listed5(p, e))), None)
             if twin:  # the 5A area and the protected site of one name share their marks; a neighbour of another name
                 if one_place(twin, e, cities[cid]["n"]):   # lends none (东方明珠 is not a protected site)
-                    twin["kinds"] += [k for k in e["kinds"] if k not in twin["kinds"]]
-                    twin["a5src"] = twin.get("a5src", []) + [r for r in e.get("a5src", []) if r not in twin.get("a5src", [])]
+                    lend(twin, e)
                 continue
             plain = e["kinds"] == ["guobao"]
             if len(picked) >= 3 or (plain and e["links"] < (FAMOUS if picked else ALONE)) or SOMBRE.search(e["name"]):
                 continue
             picked.append(dict(e))
-        if picked:
-            out[cid] = [row(p) for p in picked[:3]]
-            marks5[cid] = {p["name"]: p["a5src"] for p in picked[:3] if "a5" in p["kinds"]}
-        # the card draw turns up more than the three best known: every other place that passed the same two checks
+        # the card draw turns up more than the three best known: every other place that passed the same two checks, the
+        # listed ones (World Heritage, 5A) before plain protected sites, so a city's twelve never drop a listed area for them
         deep = []
-        for e in rows:
+        for e in sorted(rows, key=lambda e: e["kinds"] == ["guobao"]):
             if len(picked) + len(deep) >= POOL:
                 break
             # beside one of the three it is a part of that site; among themselves two old-town sites a street apart are two sites
             twin = lambda p, km: one_place(p, e, cities[cid]["n"]) or (p["x"] is not None and e["x"] is not None and math.hypot(p["x"] - e["x"], p["y"] - e["y"]) < km and not listed5(p, e))
             # (a temple inside a World Heritage landscape stays: 灵隐寺 and 留园 are highlights in their own right)
-            if any(twin(p, 1.2) for p in picked) or any(twin(p, 0.3) for p in deep) or (e["kinds"] == ["guobao"] and e["links"] < DEEP) or SOMBRE.search(e["name"]):
+            same = next((p for p in picked + deep if one_place(p, e, cities[cid]["n"])), None)
+            if same and e.get("a5src"):
+                lend(same, e)       # the same place already on the list: it carries this area's mark and record
+            if same or any(twin(p, 1.2) for p in picked) or any(twin(p, 0.3) for p in deep) or (e["kinds"] == ["guobao"] and e["links"] < DEEP) or SOMBRE.search(e["name"]):
                 continue
             deep.append(dict(e))
+        if picked:
+            out[cid] = [row(p) for p in picked[:3]]
+            marks5[cid] = {p["name"]: p["a5src"] for p in picked[:3] if "a5" in p["kinds"]}
         if deep:
             more[cid] = [row(p) for p in deep]
             marks5.setdefault(cid, {}).update({p["name"]: p["a5src"] for p in deep if "a5" in p["kinds"]})

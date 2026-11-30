@@ -13,8 +13,9 @@ A row names its area with the prefecture in front (伊春市林海奇石景区),
 name begins with the full name of exactly one prefecture of its province, or with its short name and 州/地区/市
 (延边州…). A municipality's rows are the municipality's. Rows that name two prefectures or a county-level city
 are filed by hand in FILE, each with its reason; the rest file nowhere (神农架林区 and Hainan's counties are not
-among the 338 cities; 青海湖 and 沂蒙山 lie across two prefectures and the list does not say which) and reach a
-card only through a reader's pair in sources/a5_pairs.tsv.
+among the 338 cities, nor is 兵团's 阿拉尔市; 青海湖 and 沂蒙山 lie across two prefectures and the list does not say
+which) and reach a card only through a reader's pair in sources/a5_pairs.tsv (沂蒙山 to 临沂, where its point is;
+青海湖 to none, so the lake loses Wikidata's 5A mark).
 
 On a card an area is named as the list names it, less the prefecture and county in front (林海奇石景区), unless the
 place it is paired with already carries an official name from another list (a World Heritage entry, a protected
@@ -36,6 +37,7 @@ FILE = {  # rows the prefix rule cannot file, and where the row's own words put 
     "黄河壶口瀑布旅游区(陕西省延安市·山西省临汾市)": ["延安", "临汾"],     # the row names both
     "福建土楼（永定•南靖）旅游景区": ["龙岩", "漳州"],                   # 永定区 is 龙岩's, 南靖县 漳州's
     "腾冲市和顺古镇景区": ["保山"],                                      # 腾冲市 is a county-level city of 保山
+    "兵团十师185团白沙湖景区（阿勒泰地区）": ["阿勒泰"],                   # the row names 阿勒泰地区 itself
 }
 # what a name is stripped of to compare it with another: brackets, joiners, and the generic word for a scenic area
 SUFFIX = re.compile(r"(风景名胜旅游区|风景名胜区|风景旅游区|旅游风景区|生态旅游区|文化旅游区|文化生态旅游区|旅游景区|风景区|旅游区|景区|游览区|旅游度假区|文物景区|公园)$")
@@ -94,11 +96,14 @@ def shown(name, city, counties=()):
         if s.startswith(h) and len(s) > len(h) + 1:
             s = s[len(h):]
             break
-    for k in sorted(counties, key=len, reverse=True):
+    # a county in front, also under the name it had when the row was written (黔西县, 黔西市 since 2021)
+    heads = {h for k in counties for c in [re.sub(r"(自治县|县|区|市|旗)$", "", k)] if len(c) >= 2 for h in (k, c + "县", c + "市", c + "区")}
+    for k in sorted(heads, key=len, reverse=True):
         if s.startswith(k) and len(s) > len(k) + 1:
             s = s[len(k):]
             break
-    s = re.sub(r"[(（][^()（）]*(省|市)[^()（）]*[)）]$", "", s)          # the places a row names in brackets at its end
+    s = re.sub(r"^兵团[^团]{1,8}团(?=[\u4e00-\u9fff]{2})", "", s)        # 兵团十师185团白沙湖景区: the 兵团 regiment that runs it
+    s = re.sub(r"[(（][^()（）]*(省|市|地区|州)[^()（）]*[)）]$", "", s)    # the places a row names in brackets at its end
     m = re.fullmatch(r"（([^（）]+)）(.+)", s)                            # a name that is all brackets once the city is gone
     return m.group(1) + m.group(2) if m else s
 
@@ -162,7 +167,7 @@ def attach(found, own, cities, counties):
             hits[(cid, k)] = (record, look)
         if not got:
             unpinned[cid].append({"name": look, "en": "", "kinds": ["a5"], "links": 0, "x": None, "y": None,
-                                  "q": "MCT:" + name, "mct": True, "a5src": [record]})
+                                  "q": "MCT:" + name, "mct": True, "named5": True, "a5src": [record]})
     lost = 0
     for cid in set(found) | set(own):
         for k, e in entries(cid):
@@ -172,14 +177,14 @@ def attach(found, own, cities, counties):
                     e["kinds"].append("a5")
                 e["a5src"] = [record]
                 if "whs" not in e["kinds"] and not e.get("src"):
-                    e["label"], e["name"] = e.get("label", e["name"]), look
+                    e["label"], e["name"], e["named5"] = e.get("label", e["name"]), look, True
             elif "a5" in e["kinds"]:
                 e["kinds"].remove("a5")
                 lost += 1
         for k in [k for k, e in found.get(cid, {}).items() if not e["kinds"]]:
             del found[cid][k]
     print(f"5A: {len(rows)} listed; paired with a place on the map: {len(hits)}; named without a pin: {sum(map(len, unpinned.values()))}; "
-          f"Wikidata 5A marks not on the list, dropped: {lost}")
+          f"Wikidata 5A marks with no row filed in their city, dropped: {lost}; rows on no card: {[r[0] for r in rows if not r[3] and not any(n == r[0] for n, _ in pairs)]}")
     return unpinned
 
 
