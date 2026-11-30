@@ -110,6 +110,7 @@ def build(out, with_fonts=True):
             shutil.copy2(p, os.path.join(out, "data", f))
     for f in sorted(os.listdir(os.path.join(SRC, "data", "counties"))):
         shutil.copy2(os.path.join(SRC, "data", "counties", f), os.path.join(out, "data", "counties", f))
+    shutil.copy2(os.path.join(ROOT, "tools", "site", "about.html"), os.path.join(out, "about.html"))   # sources, licences, privacy
     if with_fonts:
         print("font files:", fonts(out))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)

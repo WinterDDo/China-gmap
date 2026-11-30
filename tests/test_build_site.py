@@ -24,6 +24,12 @@ def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(tmp_path
             served = f[:-4] + ".webp" if f in build_site.WEBP else f
             assert (tmp_path / "data" / served).stat().st_size > 0, served
     assert len(list((tmp_path / "data" / "counties").glob("*.json"))) >= 30
+    # an about page with every source and licence, linked from the app
+    about = (tmp_path / "about.html").read_text(encoding="utf-8")
+    assert 'href="about.html"' in html and "fonts.googleapis" not in about
+    for source in ["统计公报", "第七次全国人口普查", "全国重点文物保护单位", "5A", "非物质文化遗产", "地理标志", "世界遗产", "DataV.GeoAtlas",
+                   "Terrain Tiles", "ESA WorldCover", "CC BY 4.0", "Natural Earth", "Wikidata", "Open Font License", "浏览器"]:
+        assert source in about, source
     # the beta shows real data only (owner, 2026-11-30): the history views are hidden in site mode
     for sec in ("s-gujin", "s-gov", "s-xiang", "s-share"):
         assert f'html[data-site] [data-sec="{sec}"]' in html

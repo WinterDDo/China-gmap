@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关于江山图鉴 · 数据来源与许可</title>
+<meta name="description" content="江山图鉴公测版：每个数字从哪里来、用的什么许可、你的数据存在哪里。">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root { --ground: #efe4ca; --leaf: #f4ecd9; --ink: #2b231d; --ink-2: #5d4e40; --ink-3: #7d6d5c; --rule: rgba(58,46,38,.2); --accent: #b23a2b; --accent-ink: #fbf1e4;
+  --serif: "Noto Serif SC", "Songti SC", "SimSun", serif; --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; --brush: "Ma Shan Zheng", "Noto Serif SC", "KaiTi", serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 15px/1.75 var(--sans); }
+main { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+a { color: var(--accent); }
+.back { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 500; }
+.seal { display: inline-grid; place-items: center; width: 46px; height: 46px; background: var(--accent); color: var(--accent-ink); font: 400 17px/1.05 var(--brush); border-radius: 4px; text-align: center; }
+header { display: flex; align-items: center; gap: 14px; margin: 22px 0 8px; }
+h1 { margin: 0; font: 900 28px/1.3 var(--serif); }
+h2 { margin: 34px 0 10px; font: 600 20px/1.4 var(--serif); padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.beta { background: var(--leaf); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+dl { margin: 0; display: grid; grid-template-columns: minmax(7.5em, 10em) 1fr; gap: 8px 16px; }
+dt { color: var(--ink-2); font-weight: 500; }
+dd { margin: 0; }
+small, .note { color: var(--ink-3); }
+.en { margin-top: 44px; padding-top: 8px; border-top: 1px dashed var(--rule); }
+@media (max-width: 520px) { dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 10px; } h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← 回到地图</a>
+<header><span class="seal">图<br>鉴</span><div><h1>关于江山图鉴</h1><span class="note">数据来源、许可，以及你的数据存在哪里</span></div></header>
+
+<div class="beta"><b>这是公测版。</b>一张千里江山画风的中国城市地图：338 座城的人口、收入、产业和山水，数字都取自官方公开发布的原文，在页面上点 ⓘ 能看到原句和出处。缺数的地方就空着，不填 0，也不拿别的年份补。本站不以营利为目的。</div>
+
+<h2>数字从哪里来</h2>
+<dl>
+<dt>城市人口、经济、收入</dt><dd>国家统计局和各地统计局的《2023 年国民经济和社会发展统计公报》（政府公开信息）。部分城市的数字经 chinaciv 汇编（MIT 许可）。</dd>
+<dt>人口从哪来、到哪去</dt><dd>第七次全国人口普查（国家统计局）。</dd>
+<dt>全国重点文物保护单位</dt><dd>国务院公布的名单原文：第一至第六批、第八批；第七批原文正在补。</dd>
+<dt>国家 5A 级旅游景区</dt><dd>文化和旅游部官网的 5A 级旅游景区名录（2026 年 11 月 30 日读取，358 处；公示中的不收）。</dd>
+<dt>国家级非物质文化遗产</dt><dd>国务院公布的五批国家级非物质文化遗产代表性项目名录。</dd>
+<dt>地理标志产品</dt><dd>商务部公布的中欧地理标志协定保护名录。</dd>
+<dt>世界遗产</dt><dd>联合国教科文组织《世界遗产名录》。</dd>
+<dt>机场、港口、电站和矿山</dt><dd>chinaciv 汇编（MIT 许可）：中国民用航空局《2025 年民航机场生产统计公报》、主要港口吞吐量、Global Energy Monitor（CC BY 4.0）。</dd>
+<dt>车牌字头</dt><dd>逐城核对公开资料，查不到的空着。</dd>
+<dt>地点的位置和英文名</dt><dd>维基数据（Wikidata，CC0）；位置和行政归属两边对得上才用。</dd>
+</dl>
+
+<h2>地图怎么画的</h2>
+<dl>
+<dt>行政区划边界</dt><dd>阿里云 DataV.GeoAtlas（依据国家标准地图）。本站地图仅作示意，不作为划界依据。</dd>
+<dt>地形高程</dt><dd>AWS Terrain Tiles（开放数据）。</dd>
+<dt>土地覆盖</dt><dd>ESA WorldCover 2021 v200，© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium，CC BY 4.0。</dd>
+<dt>河流、湖泊、邻国</dt><dd>Natural Earth（公有领域）。</dd>
+<dt>字体</dt><dd>马善政毛笔楷书（Ma Shan Zheng）、思源黑体（Noto Sans SC）、思源宋体（Noto Serif SC），SIL Open Font License 1.1；文件来自 Fontsource。</dd>
+</dl>
+
+<h2>你的数据</h2>
+<p>不用注册，不读你的位置。你认的家乡、打卡、收藏、猜城成绩只存在你自己的浏览器里，本站服务器上没有；在「我的」里点「清除本机数据」就全部删掉。本站不放统计或广告代码。</p>
+
+<h2>还没有的</h2>
+<p>历代沿革、名人和行迹等历史内容，等相关数据的许可落定后再上。2024、2025 年的城市数据还在整理。</p>
+
+<h2>代码</h2>
+<p>网站和数据整理的代码公开在 <a href="https://github.com/WinterDDo/China-gmap">GitHub</a>（MIT 许可）。</p>
+
+<section class="en" lang="en">
+<h2>About (English)</h2>
+<p><b>This is a public beta</b> of a map of China's 338 prefecture-level cities in the style of the Song painting <i>A Thousand Li of Rivers and Mountains</i>. Every number comes from an official publication (2023 statistical communiqués of the National Bureau of Statistics and city statistics bureaus; the 2020 census), with the original sentence one tap away. Missing values stay empty. Places come from the State Council's lists of protected heritage sites and of intangible heritage, the Ministry of Culture and Tourism's list of 5A scenic areas, UNESCO's World Heritage List and the China–EU geographical indications. Boundaries: Aliyun DataV.GeoAtlas (based on the national standard map; for illustration, not a reference for boundaries). Elevation: AWS Terrain Tiles. Land cover: ESA WorldCover 2021 (CC BY 4.0). Rivers, lakes, neighbours: Natural Earth. Positions and English names: Wikidata (CC0). Fonts: SIL Open Font License. Your hometown, stamps and scores stay in your own browser; nothing is collected. Non-commercial. Code on <a href="https://github.com/WinterDDo/China-gmap">GitHub</a> (MIT).</p>
+</section>
+</main>
+</body>
+</html>
