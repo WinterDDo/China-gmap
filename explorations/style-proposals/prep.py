@@ -196,7 +196,7 @@ def clip_lonlat(geom):
 nbrs = []
 for f in ne("ne_10m_admin_0_countries_chn")["features"]:
     p = f["properties"]
-    if p.get("ADM0_A3") in ("CHN", "TWN", "HKG", "MAC") or not in_bbox(f["geometry"]):
+    if p.get("ADM0_A3") in ("CHN", "TWN", "HKG", "MAC", "SCR") or not in_bbox(f["geometry"]):   # SCR: 黄岩岛 is China's
         continue
     nbrs.append({"name": p.get("NAME_ZH") or p.get("NAME"), "iso": p.get("ADM0_A3"),
                  "rings": proj_rings(clip_lonlat(f["geometry"]), 3.0, min_area=30)})

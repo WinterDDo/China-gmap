@@ -2,7 +2,7 @@
 
 China's own outline and borders never come from here (they come from DataV, based on the standard map). Natural
 Earth's "China POV" admin-0 file is used only for the neighbours drawn as background; its CHN/TWN/HKG/MAC features
-are dropped.
+and 黄岩岛 (SCR) are dropped.
 """
 
 from __future__ import annotations
@@ -11,6 +11,9 @@ import json
 
 from ..core.source import Source, SourceInfo
 
+# China's own territory in that file, never a neighbour: the mainland, Taiwan, Hong Kong, Macao, and 黄岩岛 (Scarborough
+# Reef, SCR), which the file keeps as a feature of its own
+OURS = ("CHN", "TWN", "HKG", "MAC", "SCR")
 TAG = "v5.1.2"
 BASE = f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector/{TAG}/geojson"
 FILES = {
@@ -58,7 +61,7 @@ class NaturalEarth(Source):
         neighbours = []
         for f in load("countries_chn")["features"]:
             p = f["properties"]
-            if p.get("ADM0_A3") in ("CHN", "TWN", "HKG", "MAC") or not _touches_bbox(f["geometry"]):
+            if p.get("ADM0_A3") in OURS or not _touches_bbox(f["geometry"]):
                 continue
             neighbours.append({"iso": p.get("ADM0_A3"), "name_zh": p.get("NAME_ZH"), "name_en": p.get("NAME_EN") or p.get("NAME"),
                                "geometry": f["geometry"]})
