@@ -10,3 +10,6 @@ __pycache__/
 
 # tools/shots.js 的截图输出
 shots/
+
+# tools/build_site.py 生成的公测网站（GitHub Actions 发布时现场生成）
+web/

@@ -1,4 +1,8 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>江山图鉴设计定稿</title>
+<script>/* 网站模式：只留地图应用本身、铺满屏幕（公测版，docs/plans/2026-11-30-public-beta.md）。tools/build_site.py 生成的网站自带这个标记；原型里加 ?site 也能看 */
+if (/[?&]site(&|=|$)/.test(location.search)) document.documentElement.setAttribute("data-site", "");</script>
 <meta name="theme-color" content="#e8dcc0">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1345,6 +1349,22 @@ i.tg { display: inline-grid; place-items: center; width: 18px; height: 18px; bor
 .d-sharepop .dsh-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .d-sharepop .dsh-acts .btn { justify-content: center; height: 38px; } .d-sharepop .dsh-acts .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .m-quizshare { margin: 0; padding: 14px 16px; background: var(--leaf-raise); border: 1px solid var(--rule); border-radius: 10px; font: 500 15px/1.7 var(--sans); white-space: pre-wrap; text-align: center; }
 [data-sharebar] button { border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; display: grid; justify-items: center; gap: 4px; padding: 0; }
+/* ---------- 网站模式：窄屏用手机版，宽屏用电脑版，设计说明一概不出现 ---------- */
+html[data-site], html[data-site] body { height: 100%; margin: 0; overflow: hidden; background: var(--ground); }
+/* Narrow: the phone app, laid out natively at the screen's own size. Wide: one 1440×900 desktop screen at a time (the
+   map, or whatever its menu opens), scaled to fit the window; the menu swaps screens instead of scrolling. */
+html[data-site] .doc > *, html[data-site] .sec-head, html[data-site] .m-side, html[data-site] .phone-cap, html[data-site] .m-status { display: none !important; }
+html[data-site] .site-on { display: block !important; position: fixed; inset: 0; margin: 0; padding: 0; border: 0; max-width: none; }
+html[data-site] .site-on > :not(.device):not(.m-stage) { display: none !important; }
+html[data-site] .m-stage { display: block; }
+html[data-site] .m-phone-wrap { position: absolute; inset: 0; width: auto; margin: 0; }
+html[data-site] .phone { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+html[data-site] .phone > .screen { width: 100%; height: 100%; transform: none !important; }
+/* the beta shows real data only (owner, 2026-11-30): no history views, whose names and years are illustrative and wait
+   for a licence; no buttons to screens that have no desktop frame of their own */
+html[data-site] [data-sec="s-gujin"], html[data-site] [data-sec="s-gov"], html[data-site] [data-sec="s-xiang"], html[data-site] [data-sec="s-share"],
+html[data-site] [data-arc-tab="zl"], html[data-site] [data-arc-tab="yg"] { display: none !important; }
+html[data-site] .site-on > .device.desk { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(100vw, 160vh); max-width: none; border: 0; border-radius: 0; box-shadow: none; }
 .lang-note { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1001; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 12px; background: rgba(32,24,18,.95); color: #f6efe0; font-size: 14px; box-shadow: 0 14px 34px -12px rgba(0,0,0,.55); max-width: min(94vw, 640px); animation: unroll .3s var(--ease); }
 .lang-note .btn { height: 34px; white-space: nowrap; } .lang-note [data-lang-switch] { background: #f6efe0; color: #2b231d; border-color: #f6efe0; font-weight: 600; } .lang-note .btn.ghost { color: #d8c9ad; background: transparent; border-color: rgba(246,239,224,.25); }
 @media (max-width: 560px) { .lang-note { flex-wrap: wrap; bottom: 12px; } .lang-note span { flex-basis: 100%; } }
@@ -2256,7 +2276,18 @@ function selectCity(id, fly = true) { const had = !!S.city; S.city = id; S.count
     if (a.cfg === DESK && fly) flyTo(a, prefFit(a, c) || viewOn(a, c, 2.4)); else if (a.cfg === PHONE) { a.view = { ...a.home }; full(a); } else full(a); } }
 function lensChange(id) { S.lens = id; dPush(true); renderLensDock(); snd("flip"); for (const a of APPS.filter(x => !x.cfg.lens)) { const anim = !RM(); if (anim) { const f = a.fade.getContext("2d"); f.setTransform(1, 0, 0, 1, 0, 0); f.clearRect(0, 0, a.fade.width, a.fade.height); f.drawImage(a.canvas, 0, 0); }
   full(a); if (anim) inkReveal(a, a.cfg === DESK ? 190 : 60, a.cfg === DESK ? 770 : 720); } }
-function scaleScreens() { $$(".device, .phone, .frame").forEach(d => { const sc = d.querySelector(".screen"); const w = d.getBoundingClientRect().width - (d.classList.contains("phone") ? 16 : 2); sc.style.transform = `scale(${w / parseFloat(getComputedStyle(sc).width)})`; }); }
+const SITE = document.documentElement.hasAttribute("data-site");
+/* site mode: which one screen is on. Narrow windows get the phone app; wide ones a desktop screen, the map unless the
+   address names another one (#s-archive) that has a desktop frame */
+const SITE_WIDE = () => matchMedia("(min-width: 900px)").matches;
+const siteScreens = () => $$(".doc > .sec").filter(s => s.querySelector(":scope > .device.desk")).map(s => s.id);
+function siteShow(id, push) { if (!SITE) return; const want = SITE_WIDE() ? (siteScreens().includes(id) ? id : "s-desk") : "s-mobile";
+  const was = $(".site-on"); if (was && was.id === want) return; if (was) was.classList.remove("site-on"); document.getElementById(want).classList.add("site-on");
+  if (push && SITE_WIDE()) history.pushState(null, "", want === "s-desk" ? location.pathname + location.search : "#" + want);
+  if (was) { window.dispatchEvent(new Event("resize"));     // a screen that was hidden has no size yet: lay it out now
+    setTimeout(() => { if (SHADE) for (const k in V4APPS) if (V4APPS[k].root && V4APPS[k].root.closest(".site-on")) v4Refresh(k, true); }, 300); } }
+if (SITE) { siteShow(location.hash.slice(1)); addEventListener("popstate", () => siteShow(location.hash.slice(1))); addEventListener("resize", () => siteShow(($(".site-on") || {}).id)); }
+function scaleScreens() { $$(SITE ? ".site-on > .device" : ".device, .phone, .frame").forEach(d => { const sc = d.querySelector(".screen"); const w = d.getBoundingClientRect().width - (d.classList.contains("phone") ? 16 : 2); sc.style.transform = `scale(${w / parseFloat(getComputedStyle(sc).width)})`; }); }
 function bind() {
   document.addEventListener("click", e => { const b = e.target.closest("button, a"); if (!b) return;
     if (b.dataset.setLang) setLang(b.dataset.setLang);
@@ -2323,7 +2354,8 @@ function bind() {
     if (g) S.countyNext = g.dataset.dcty || null; if (g && g.dataset.dq) dSaveQ(g.dataset.dq); });
   document.addEventListener("click", e => { if (!e.target.closest("[data-search], [data-search-pop]") || e.target.closest("[data-search-pop] button")) pop.hidden = true; });
   document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement.tagName !== "INPUT") { const r = a.root.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { e.preventDefault(); inp.focus(); } } if (e.key === "Escape") { ALM = null; renderAlmanac(); S.board = null; renderBoard(); } });
-  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { scaleScreens(); for (const x of APPS) { layout(x, true); full(x); } drawLettering(); drawInkDemo(0); drawBannerSpec(); }, 250); });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { scaleScreens(); if (!SHADE) return;   // the terrain is not in yet: the first full draw comes after it
+    for (const x of APPS) { layout(x, true); full(x); } drawLettering(); drawInkDemo(0); drawBannerSpec(); }, 250); });
 }
 
 /* ================= 第 4 版 · new screens ================= */
@@ -2676,6 +2708,7 @@ function renderV4() { if (!CITIES) return; v4Prepare(); renderToc();
 function bindV4() {
   document.addEventListener("click", e => { const b = e.target.closest("[data-sec],[data-v4],[data-arc-tab],[data-arc-city],[data-su],[data-dyn],[data-tl-year],[data-duel-x]"); if (!b) return;
     if (b.dataset.v4 === "stamp") { V4.stamped = true; renderXiang(); v4Refresh("x1"); v4Refresh("x3"); return; }
+    if (b.dataset.sec && SITE) { e.preventDefault(); siteShow(b.dataset.sec, true); return; }
     if (b.dataset.sec) { e.preventDefault(); const s = document.getElementById(b.dataset.sec); if (s) s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
     if (b.dataset.arcTab) { V4.tab = b.dataset.arcTab; renderArc(); return; }
     if (b.dataset.arcCity) { V4.city = b.dataset.arcCity; renderArc(); renderShare(); v4Refresh("arc", true); v4Refresh("c9", true); return; }
