@@ -1826,15 +1826,18 @@ async function loadImg(src) { const img = new Image(); img.src = src; await img.
   const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0); return cx.getImageData(0, 0, img.width, img.height); }
 async function load() {
   const j = p => fetch(p).then(r => { if (!r.ok) throw new Error(p + " " + r.status); return r.json(); });
-  try { SEARCH = await j("data/search.json"); } catch (e) { SEARCH = null; } const [g, c, pv, n, dj] = await Promise.all([j("data/geo.json"), j("data/cities.json"), j("data/provinces.json"), j("data/nation.json"), j("data/dem.json")]); try { FLOWS = await j("data/flows.json"); } catch (e) { FLOWS = null; } try { CV = await j("data/cityview.json"); } catch (e) { CV = null; } setTimeout(trLoad, 600);
+  // every file is asked for at once (one after another cost a round trip each on a phone); each is still read in order
+  const pics = { dem: loadImg("data/dem.png"), lc: loadImg("data/lc.png"), lc2: loadImg("data/lc2.png") }; for (const k in pics) pics[k].catch(() => null);
+  const searchP = j("data/search.json"), flowsP = j("data/flows.json"), cvP = j("data/cityview.json");
+  try { SEARCH = await searchP; } catch (e) { SEARCH = null; } const [g, c, pv, n, dj] = await Promise.all([j("data/geo.json"), j("data/cities.json"), j("data/provinces.json"), j("data/nation.json"), j("data/dem.json")]); try { FLOWS = await flowsP; } catch (e) { FLOWS = null; } try { CV = await cvP; } catch (e) { CV = null; } setTimeout(trLoad, 600);
   G = g; CITIES = c; PROVS = pv; NATION = n; FR = g.frame; BYID = new Map(c.map(x => [x.id, x]));
   const Rr = 6371.0088, P1 = 25 * D, P2 = 47 * D, L0 = 105 * D, N = (Math.sin(P1) + Math.sin(P2)) / 2, C = Math.cos(P1) ** 2 + 2 * N * Math.sin(P1), RHO0 = Rr * Math.sqrt(C) / N;
   proj = (lon, lat) => { const rho = Rr * Math.sqrt(C - 2 * N * Math.sin(lat * D)) / N, th = N * (lon * D - L0); return [rho * Math.sin(th) - FR.x0, FR.y1 - (RHO0 - rho * Math.cos(th))]; };
-  const im = await loadImg("data/dem.png"); const z = new Float32Array(dj.w * dj.h);
+  const im = await pics.dem; const z = new Float32Array(dj.w * dj.h);
   for (let i = 0; i < z.length; i++) z[i] = im.data[i * 4] * 256 + im.data[i * 4 + 1] - dj.offset;
   DEM = { w: dj.w, h: dj.h, km: dj.km_per_px, z };
-  try { const a = await loadImg("data/lc.png"); LC = new Uint8Array(z.length); for (let i = 0; i < z.length; i++) LC[i] = a.data[i * 4]; } catch (e) { LC = null; }
-  try { const a = await loadImg("data/lc2.png"); LC2 = { w: a.width, h: a.height, km: DEM.km / 2, d: new Uint8Array(a.width * a.height) }; for (let i = 0; i < LC2.d.length; i++) LC2.d[i] = a.data[i * 4]; } catch (e) { LC2 = null; }
+  try { const a = await pics.lc; LC = new Uint8Array(z.length); for (let i = 0; i < z.length; i++) LC[i] = a.data[i * 4]; } catch (e) { LC = null; }
+  try { const a = await pics.lc2; LC2 = { w: a.width, h: a.height, km: DEM.km / 2, d: new Uint8Array(a.width * a.height) }; for (let i = 0; i < LC2.d.length; i++) LC2.d[i] = a.data[i * 4]; } catch (e) { LC2 = null; }
   prepare();
 }
 const P = {};
@@ -3914,7 +3917,8 @@ async function fontsReady() { const txt = CITIES.map(c => c.n + (c.en || "")).jo
   // maps are drawn again when they do (a phone on 4G spent seconds here on seven weights it did not need yet)
   const want = SITE ? ['600 16px "Noto Serif SC"', '16px "Ma Shan Zheng"'] : fams;
   if (SITE && !fontsReady.hooked) { fontsReady.hooked = true; let ft; document.fonts.addEventListener("loadingdone", () => { clearTimeout(ft); ft = setTimeout(() => window.dispatchEvent(new Event("resize")), 400); }); }
-  try { await Promise.race([Promise.all(want.map(f => document.fonts.load(f, txt))), new Promise(r => setTimeout(r, SITE ? 2500 : 6000))]); } catch (e) { } }
+  if (SITE) { want.forEach(f => document.fonts.load(f, txt).catch(() => null)); return; }
+  try { await Promise.race([Promise.all(want.map(f => document.fonts.load(f, txt))), new Promise(r => setTimeout(r, 6000))]); } catch (e) { } }
 async function main() {
   makeApp($("[data-app=desk]"), DESK); makeApp($("[data-app=phone]"), PHONE); initV4(); bindV4(); initV5(); bindV5(); initV6(); initMob();
   langInit(); scaleScreens(); bind(); renderI18n();
