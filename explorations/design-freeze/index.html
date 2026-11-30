@@ -2875,7 +2875,7 @@ function cardArt(cv, c) { const ctx = cv.getContext("2d"), W = cv.width, H = cv.
     ctx.fillStyle = "rgba(240,231,210,.74)"; ctx.fill(veil, "evenodd"); ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(201,162,74,.5)"; ctx.lineWidth = 4.5 * u; ctx.stroke(line); ctx.strokeStyle = "#b23a2b"; ctx.lineWidth = 1.4 * u; ctx.stroke(line); }
   else { const g = ctx.createRadialGradient(W / 2, H * .55, H * .25, W / 2, H * .55, W * .72); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(40,25,10,.38)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   ctx.fillStyle = "#2b231d"; ctx.strokeStyle = "#f6efe0"; ctx.lineWidth = 1.2 * u; ctx.beginPath(); ctx.arc(c.x * sc + ox, c.y * sc + oy, 2.6 * u, 0, 7); ctx.fill(); ctx.stroke();
-  const pins = cv.dataset && cv.dataset.pins != null ? cv.dataset.pins.split(";").filter(Boolean).map(t => { const a = t.split(","); return [0, [a[0]], +a[1], +a[2]]; }) : prideItems(c);
+  const pins = cv.dataset && cv.dataset.pins != null ? cv.dataset.pins.split(";").filter(Boolean).map(t => { const a = t.split(","); return [0, [a[0]], +a[1], +a[2]]; }) : prideItems(c).filter(r => r[2] != null);   // a listed 5A area with no pin is named, not drawn
   for (const r of pins) { const kk = r[1][0], x = clamp(r[2] * sc + ox, 9 * u, W - 9 * u), y = clamp(r[3] * sc + oy, 9 * u, H - 9 * u), rad = 7.5 * u; ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 3 * u; ctx.fillStyle = TG[kk][0]; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fbf1e4"; ctx.lineWidth = 1.1 * u; ctx.stroke();
     ctx.fillStyle = "#fbf1e4"; ctx.font = `${rad * 1.15}px "Ma Shan Zheng", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(kk === "5A" ? "景" : kk, x, y + rad * .06); ctx.restore(); } }
 function paintArts(root) { if (!root || !CITIES) return; $$("canvas[data-art]", root).forEach(cv => { const c = BYID.get(cv.dataset.art); if (c) cardArt(cv, c); }); }
@@ -3456,7 +3456,7 @@ const LORE = [["文", "民间文学", "folk literature"], ["乐", "传统音乐"
 function poolOf(c) { const P = POOL && POOL !== "pending" ? POOL : null, out = [];
   for (const st of standings(c)) out.push({ id: "位:" + st.id, g: "位", k: "位", col: "#5d4e40", b: st.b, s: st.s, go: null });
   for (const f of (P && P.food[c.id]) || foodItems(c)) out.push({ id: "吃:" + f[0], g: "吃", k: "吃", col: "#3d7a4f", b: EN() && f[1] ? f[1] : f[0], s: f[2] === "标" ? ZH("国家地理标志", "geographical indication") : ZH("国家级非遗 · 传统技艺", "national intangible heritage · craft"), go: null });
-  for (const r of [...prideItems(c), ...((P && P.more[c.id]) || [])]) { if (EN() && !r[4]) continue; out.push({ id: "地:" + r[0], g: "地", k: r[1][0] === "5A" ? "景" : r[1][0], col: TG[r[1][0]][0], b: prName(r), s: r[1].map(k => ZH(...TG[k][1])).join(" · "), go: [r[2], r[3]], pin: r[1][0] }); }
+  for (const r of [...prideItems(c), ...((P && P.more[c.id]) || [])]) { if (EN() && !r[4]) continue; out.push({ id: "地:" + r[0], g: "地", k: r[1][0] === "5A" ? "景" : r[1][0], col: TG[r[1][0]][0], b: prName(r), s: r[1].map(k => ZH(...TG[k][1])).join(" · "), go: r[2] != null ? [r[2], r[3]] : null, pin: r[1][0] }); }
   for (const r of (P && P.lore[c.id]) || []) { const L = LORE[r[2]], cty = r[3] && countiesOf(c).find(k => k[1] === r[3]);
     out.push({ id: "文:" + r[0], g: "文", k: L[0], col: "#7a4a6e", b: EN() ? r[1] : r[0], s: ZH(`国家级非遗 · ${L[1]}${r[3] ? " · " + r[3] : ""}`, `national intangible heritage · ${L[2]}${cty && cty[5] ? " · " + cty[5] : ""}`), go: null }); }
   return out; }
@@ -3476,7 +3476,7 @@ const pinsAttr = fs => ` data-pins="${fs.filter(f => f.go).map(f => [f.pin, f.go
 /* a city's faces in card order: standing, food, then named places; each {k: mark, col, b: name, s: small print, go: [x, y] | null} */
 function facesOf(c) { const out = [], st = standingOf(c); if (st) out.push({ k: "位", col: "#5d4e40", b: st.b, s: st.s, go: null });
   const fd = foodItems(c); if (fd.length) out.push({ k: "吃", col: "#3d7a4f", b: fd.map(f => EN() && f[1] ? f[1] : f[0]).join(ZH("、", ", ")), s: [...new Set(fd.map(f => f[2] === "标" ? ZH("国家地理标志", "geographical indication") : ZH("国家级非遗", "national intangible heritage")))].join(" · "), go: null });
-  for (const r of prideItems(c)) out.push({ k: r[1][0] === "5A" ? "景" : r[1][0], col: TG[r[1][0]][0], b: prName(r), s: r[1].map(k => ZH(...TG[k][1])).join(" · "), go: [r[2], r[3]] });
+  for (const r of prideItems(c)) out.push({ k: r[1][0] === "5A" ? "景" : r[1][0], col: TG[r[1][0]][0], b: prName(r), s: r[1].map(k => ZH(...TG[k][1])).join(" · "), go: r[2] != null ? [r[2], r[3]] : null });
   return out; }
 const faceSeal = f => `<i class="tg" style="background:${f.col}">${f.k}</i>`;
 const tgSeal = r => { const k = r[1][0], ch = k === "5A" ? "景" : k; return `<i class="tg" style="background:${TG[k][0]}">${ch}</i>`; };
@@ -3583,7 +3583,7 @@ function cvOver(app, ctx, u, v, z, sel, Lb, tu) { if (!CV) return; const c = BYI
     const label = EN() ? (en || nm) : nm, w = ctx.measureText(label).width, box = [px - 3 * u, py - 7 * tu, w + 10 * u, 14 * tu]; if (!on && !Lb.free(box)) continue; Lb.add(box);
     ctx.fillStyle = "#6b5040"; ctx.beginPath(); ctx.arc(px, py, 2.4 * u, 0, 7); ctx.fill(); ctx.strokeStyle = "#f6efe0"; ctx.lineWidth = 1 * u; ctx.stroke();
     ctx.textAlign = "left"; haloText(ctx, label, px + 5 * u, py, on ? "#b23a2b" : "#4a3628", "rgba(246,239,224,.92)", 3 * tu); }
-  const had = new Set(st.map(r => r[1])), prd = prideItems(c).filter(r => !had.has(r[0])).map(r => [r[1][0] === "遗" ? "whs" : r[1][0] === "5A" ? "a5" : "relic", r[0], r[2], r[3], null, null, r[4]]);
+  const had = new Set(st.map(r => r[1])), prd = prideItems(c).filter(r => !had.has(r[0]) && r[2] != null).map(r => [r[1][0] === "遗" ? "whs" : r[1][0] === "5A" ? "a5" : "relic", r[0], r[2], r[3], null, null, r[4]]);
   for (const [kind, zh, x, y, , , en] of [...prd, ...st]) { const k = CVK[cvKind(kind)]; if (!k) continue; const nm = EN() && en ? cvShort(en) : zh, [px, py] = toPx(v, x, y), r = 8 * tu; ctx.font = `600 ${11 * tu}px "Noto Serif SC", serif`;
     const w = ctx.measureText(nm).width, box = [px - r, py - r, r * 2 + w + 8 * u, r * 2]; if (!Lb.free(box)) { if (!Lb.free([px - r, py - r, r * 2, r * 2])) continue; Lb.add([px - r, py - r, r * 2, r * 2]); cvBadge(ctx, px, py, r, k, tu); continue; } Lb.add(box);
     cvBadge(ctx, px, py, r, k, tu); ctx.textAlign = "left"; haloText(ctx, nm, px + r + 4 * u, py, "#2b231d", "rgba(246,239,224,.92)", 3 * tu); }

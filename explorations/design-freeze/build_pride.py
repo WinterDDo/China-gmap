@@ -4,11 +4,13 @@ The owner's verdict on the first card (2026-11-28): forest share and population 
 show "真正值得自豪的东西". So the card names places that carry a national or world designation and lie in the city:
 
   遗   UNESCO World Heritage            Wikidata P1435 = Q9259, in China
-  5A   5A scenic area                   Wikidata P31 = Q6838244          (文化和旅游部 评定)
+  5A   5A scenic area                   文化和旅游部's own list (build_a5.py, sources/a5_mct.tsv); Wikidata P31 = Q6838244 for the pin
   保   全国重点文物保护单位               Wikidata P1435 = Q1188574        (国务院 公布)
 
 Wikidata is a compiled copy of those lists, and it is incomplete (about 220 of some 360 5A areas; World Heritage
 component sites are thin), so the card never counts ("N 处") and never says a city has none: it only names.
+Since 2026-11-30 the 5A mark itself is the ministry's list (358 rows): a place carries it only when a listed area pairs
+with it (build_a5.attach), and a listed area that pairs with no place on the map is still named, without a pin.
 
 World Heritage comes first from the project's own list (cityview.json "sites", UNESCO's list with the year of
 inscription, one city per site), since Wikidata marks few of them.
@@ -182,8 +184,9 @@ def one_place(p, e, city):
     """same(), for two entries of a city's list. Two units of the State Council's lists are two places whatever their
     names share (贵池清溪塔 and 贵池百牙山塔; 渠县汉阙 twice is one). A listed unit with a bare name does not swallow a
     place of a longer name that lies elsewhere in the city (玉皇庙 at 府城 and 石掌玉皇庙, ten kilometres off)."""
-    if p["name"] == e["name"] or (p.get("src") and e.get("src")):
+    if p["name"] == e["name"] or (p.get("src") and e.get("src")) or p.get("mct") or e.get("mct"):
         return p["name"] == e["name"]          # one name is one line on a card, wherever its two records lie
+                                               # (a listed 5A area with no pin was paired by build_a5.py or not at all)
     plain = lambda z: z["kinds"] == ["guobao"]      # a World Heritage entry or a 5A area still gathers its parts by name
     if plain(p) and plain(e) and (p.get("src") or e.get("src")) and math.hypot(p["x"] - e["x"], p["y"] - e["y"]) > 5:
         return False
@@ -261,24 +264,35 @@ def build(src, out_dir):
                     f.write("\t".join(["UNMATCHED", cities[cid]["n"], q, found[cid][q]["name"], str(found[cid][q]["links"])]) + "\n")
     # World Heritage from the project's own list leads; Wikidata fills in 5A areas and well-known protected sites
     own = defaultdict(list)
-    sites = json.load(open(os.path.join(out_dir, "cityview.json"), encoding="utf-8")).get("sites", {})
-    for cid, rows in sites.items():
+    cv = json.load(open(os.path.join(out_dir, "cityview.json"), encoding="utf-8"))
+    for cid, rows in cv.get("sites", {}).items():
         for r in rows:
             if r[0] == "whs":
                 own[cid].append({"name": OWN_FIX.get(r[1], r[1]), "en": r[6] or "", "kinds": ["whs"], "links": 0, "x": r[2], "y": r[3], "q": f"UNESCO {r[4]}"})
-    out, more = {}, {}
+    # the 5A mark comes from the ministry's own list (build_a5.py); Wikidata keeps the pin. A listed area that pairs
+    # with no place on the map is still named, without a pin
+    import build_a5
+    counties = {cid: [r[1] for r in rows] for cid, rows in cv.get("counties", {}).items()}
+    for cid, es in build_a5.attach(found, own, cities, counties).items():
+        for e in es:
+            found[cid][e["q"]] = e
+    out, more, marks5 = {}, {}, {}
     # name, marks, x, y, English name, record; a protected site named from the lists carries the listed row as a seventh
     row = lambda p: [p["name"], [KINDS[k][0] for k in KINDS if k in p["kinds"]], p["x"], p["y"], p["en"], p["q"]] + ([p["src"]] if p.get("src") else [])
     for cid in set(found) | set(own):
         rows = sorted(found.get(cid, {}).values(), key=lambda e: -(e["links"] + sum(BONUS[k] for k in e["kinds"])))
         picked = [dict(e) for e in own.get(cid, [])][:3]
         # next door, or a plain protected site beside a World Heritage entry: parts of one site (孔府 and 曲阜三孔), one line
-        near = lambda p, e: math.hypot(p["x"] - e["x"], p["y"] - e["y"]) < (5 if "whs" in p["kinds"] and e["kinds"] == ["guobao"] else 1.2)
+        near = lambda p, e: p["x"] is not None and e["x"] is not None and math.hypot(p["x"] - e["x"], p["y"] - e["y"]) < (5 if "whs" in p["kinds"] and e["kinds"] == ["guobao"] else 1.2)
+        # a listed 5A area is an entry of its own list: a neighbour without the mark does not swallow it (台儿庄古城 beside
+        # the pin of 大运河); one of the same place is paired with it by name or in sources/a5_pairs.tsv
+        listed5 = lambda p, e: bool(e.get("a5src")) and "a5" not in p["kinds"]
         for e in rows:
-            twin = next((p for p in picked if one_place(p, e, cities[cid]["n"]) or near(p, e)), None)
+            twin = next((p for p in picked if one_place(p, e, cities[cid]["n"]) or (near(p, e) and not listed5(p, e))), None)
             if twin:  # the 5A area and the protected site of one name share their marks; a neighbour of another name
                 if one_place(twin, e, cities[cid]["n"]):   # lends none (东方明珠 is not a protected site)
                     twin["kinds"] += [k for k in e["kinds"] if k not in twin["kinds"]]
+                    twin["a5src"] = twin.get("a5src", []) + [r for r in e.get("a5src", []) if r not in twin.get("a5src", [])]
                 continue
             plain = e["kinds"] == ["guobao"]
             if len(picked) >= 3 or (plain and e["links"] < (FAMOUS if picked else ALONE)) or SOMBRE.search(e["name"]):
@@ -286,19 +300,21 @@ def build(src, out_dir):
             picked.append(dict(e))
         if picked:
             out[cid] = [row(p) for p in picked[:3]]
+            marks5[cid] = {p["name"]: p["a5src"] for p in picked[:3] if "a5" in p["kinds"]}
         # the card draw turns up more than the three best known: every other place that passed the same two checks
         deep = []
         for e in rows:
             if len(picked) + len(deep) >= POOL:
                 break
             # beside one of the three it is a part of that site; among themselves two old-town sites a street apart are two sites
-            twin = lambda p, km: one_place(p, e, cities[cid]["n"]) or math.hypot(p["x"] - e["x"], p["y"] - e["y"]) < km
+            twin = lambda p, km: one_place(p, e, cities[cid]["n"]) or (p["x"] is not None and e["x"] is not None and math.hypot(p["x"] - e["x"], p["y"] - e["y"]) < km and not listed5(p, e))
             # (a temple inside a World Heritage landscape stays: 灵隐寺 and 留园 are highlights in their own right)
             if any(twin(p, 1.2) for p in picked) or any(twin(p, 0.3) for p in deep) or (e["kinds"] == ["guobao"] and e["links"] < DEEP) or SOMBRE.search(e["name"]):
                 continue
             deep.append(dict(e))
         if deep:
             more[cid] = [row(p) for p in deep]
+            marks5.setdefault(cid, {}).update({p["name"]: p["a5src"] for p in deep if "a5" in p["kinds"]})
     food, by_name = {}, {c["n"]: cid for cid, c in cities.items()}
     here = os.path.dirname(os.path.abspath(__file__))
     for line in open(os.path.join(here, "sources", "feiyi_food.tsv"), encoding="utf-8"):
@@ -338,12 +354,14 @@ def build(src, out_dir):
             rows += [v[depth] for v in cats.values() if len(v) > depth]
             depth += 1
         lore[cid] = rows[:LORE]
-    doc = {"note": "世界遗产（联合国教科文组织）、5A 景区（文化和旅游部）、全国重点文物保护单位（国务院）；位置取自维基数据，坐标与行政归属一致才收；全国重点文物保护单位的名字取自国务院公布名单原文（每行第七项是名单上的那一行），还没对上名单的沿用维基数据的名字；名录不全，只列名字，不计数",
+    doc = {"note": "世界遗产（联合国教科文组织）、5A 景区（文化和旅游部名录原文，见 a5）、全国重点文物保护单位（国务院）；位置取自维基数据，坐标与行政归属一致才收；5A 景区在地图上没有对应点的照样列名，只是没有坐标（x、y 为 null）；全国重点文物保护单位的名字取自国务院公布名单原文（每行第七项是名单上的那一行），还没对上名单的沿用维基数据的名字；名录不全，只列名字，不计数",
            "pride": out,
            "food_note": "遗：列入国家级非物质文化遗产代表性项目名录（传统技艺）的饮食项目，国务院五批公布通知（www.gov.cn），按申报地区归到地级市；标：中欧地理标志协定保护的中国地理标志产品（商务部 ipr.mofcom.gov.cn，按原产地）",
            "food": food,
            "pool_note": "抽卡用的更深一层：more 是前三名之外通过同样两项核对的景点古迹；food_all 是全部饮食项目；lore 是国家级非遗名录里饮食以外的项目（前四批，按门类轮流取）",
-           "more": more, "food_all": food_all, "lore": lore}
+           "more": more, "food_all": food_all, "lore": lore,
+           "a5_note": "每个带 5A 标记的地方，文化和旅游部 5A级旅游景区名录上的那一行（https://www.mct.gov.cn/tourism/#/list ，2026-11-30 读）：城市 → 卡上的名字 → 名录原文",
+           "a5": {cid: v for cid, v in marks5.items() if v}}
     json.dump(doc, open(os.path.join(out_dir, "pride.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     # what the page fetches when someone first draws a card: names only, no provenance (that stays in pride.json)
     pool = {"more": {cid: [r[:5] for r in rows] for cid, rows in more.items()},

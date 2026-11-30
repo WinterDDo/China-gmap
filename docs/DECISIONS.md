@@ -345,3 +345,11 @@
 - 谁定的：用户（2026-11-28，回复「A」）
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：explorations/design-freeze/build_guobao.py, explorations/design-freeze/build_pride.py, explorations/design-freeze/sources/guobao_all.tsv, explorations/design-freeze/sources/guobao_pairs.tsv, tests/test_hometown_data.py, TODOS.md
+
+### 2026-11-30 · 5A 景区也改读官方名录：文化和旅游部官网的总表
+- 决定：5A 标记和卡上的名字按文化和旅游部官网的 5A 级旅游景区名录（358 条，2026-11-30 在浏览器里逐页读）。维基数据只留下来提供图钉位置和英文名；它标成 5A、名录上找不到的点去掉 5A 标记。名录上有、地图上没有对应点的 5A 照样上卡、进抽卡池，只是不画图钉。名字对不上但是同一处的，逐对写进 sources/a5_pairs.tsv（带理由，交独立读者复核）。
+- 为什么：用户 2026-11-28 选 A 时定的原则是每个名字都能点回官方原文；5A 是景点古迹里剩下的二手来源。顺带补上了亮点少的城：伊春、大兴安岭、鸡西、阳江、克拉玛依都有 5A，之前卡上没有；卡上有景点古迹这一行的城从 211 座增加到 255 座。
+- 放弃了：直接调用官网后台的数据接口一次取完（被安全规则拦下，没有绕开，改成像普通访客一样逐页读）；按历年公告一批批拼名单（会漏掉中途摘牌、恢复的）；没有对应点的 5A 不上卡（那样伊春、合肥这类城还是空着）。
+- 谁定的：Claude，按用户 2026-11-28 定的原则；用户说「please continue」后接着做的
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/build_a5.py, explorations/design-freeze/build_pride.py, explorations/design-freeze/sources/a5_mct.tsv, explorations/design-freeze/sources/a5_pairs.tsv, explorations/design-freeze/index.html, tests/test_hometown_data.py

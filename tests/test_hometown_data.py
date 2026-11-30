@@ -5,6 +5,7 @@ province, no two cities of a province share one, each carries where it was confi
 you pick has an outline to light up."""
 
 import json
+import re
 
 from conftest import ROOT
 
@@ -166,9 +167,9 @@ def test_the_draw_pool_only_holds_what_the_provenance_file_holds():
     assert not [x for x in names if trad.search(x[1]) or any(ord(ch) > 0xFFFF for ch in x[1]) or x[1] in bp.GENERIC]
     # a mark belongs to the place itself: a neighbour does not lend its own (东方明珠 is a 5A area, not a protected site)
     marks = {(cities[cid]["n"], r[0]): r[1] for cid, rows in doc["pride"].items() for r in rows}
-    assert marks[("上海", "东方明珠广播电视塔")] == ["5A"] and marks[("开封", "清明上河园")] == ["5A"] and marks[("南昌", "滕王阁")] == ["5A"]
+    assert marks[("上海", "东方明珠广播电视塔")] == ["5A"] and marks[("开封", "清明上河园景区")] == ["5A"] and marks[("南昌", "滕王阁旅游区")] == ["5A"]
     assert marks[("天水", "麦积山石窟")] == ["5A", "保"]      # one place under two records still carries both
-    assert ("泉州", "泉州") not in marks and ("马鞍山", "采石矶") in marks and ("韶关", "丹霞山") not in marks
+    assert ("泉州", "泉州") not in marks and ("马鞍山", "长江采石矶文化生态旅游区") in marks and ("韶关", "丹霞山") not in marks
     for cid, rows in doc["more"].items():
         assert all(r[5] for r in rows), cid       # each carries its record
     for cid, rows in pool["food"].items():
@@ -285,3 +286,64 @@ def test_a_protected_site_on_a_card_is_named_as_its_list_names_it():
     # a unit a later list renamed goes by that name, and the row says which list renamed it
     assert "杨粲墓" in names[("遵义", "杨氏土司墓群")][6] and names[("遵义", "杨氏土司墓群")][6].endswith("改称杨氏土司墓群")
 
+
+
+def test_a_5a_mark_comes_from_the_ministrys_list_and_says_which_row():
+    """Since 2026-11-30 the 5A mark is the Ministry of Culture and Tourism's own list (sources/a5_mct.tsv, read off
+    www.mct.gov.cn), not Wikidata's copy: a card names an area as the list does, and a mark with no row is gone."""
+    import sys
+    sys.path.insert(0, str(DATA.parent))
+    import build_a5 as ba
+    rows = ba.listed()
+    cities = {c["id"]: c for c in load("cities.json")}
+    by_n = {c["n"]: c for c in cities.values()}
+    counties = {cid: [r[1] for r in rs] for cid, rs in load("cityview.json")["counties"].items()}
+    # the list as the page gave it: 358 rows, one name each; a row is filed by the prefecture its name begins with
+    assert len(rows) == ba.TOTAL == 358 and len({r[0] for r in rows}) == 358 and all(re.fullmatch(r"20\d\d(/20\d\d)?年", r[2]) for r in rows)
+    for name, prov, year, filed in rows:
+        assert filed == ba.FILE.get(name, filed) and all(c in by_n for c in filed), name
+        if name not in ba.FILE and filed and by_n[filed[0]]["kind"] != "municipality":
+            c = by_n[filed[0]]
+            assert len(filed) == 1 and re.sub(f"^{prov}", "", name).startswith((c["full"], c["n"] + "州", c["n"] + "地区", c["n"] + "市")), name
+    assert sum(1 for r in rows if r[3]) >= 345
+    # a reader's pair is a listed row, a city and a place, with a reason
+    pairs = ba.read_pairs()
+    lines = [l for l in open(SRC / "a5_pairs.tsv", encoding="utf-8") if l.strip() and not l.startswith("#")]
+    assert all(len(l.rstrip("\n").split("\t")) == 5 and l.rstrip("\n").split("\t")[4] for l in lines) and len(lines) >= 40
+    assert all(any(r[0] == n for r in rows) and c in by_n for n, c in pairs)
+    doc = load("pride.json")
+    rec = {f"文化和旅游部 5A级旅游景区名录｜{y}评定｜{n}": (n, set(f) | {c for (m, c) in pairs if m == n}) for n, p, y, f in rows}
+    seen = 0
+    for key in ("pride", "more"):
+        for cid, rs in doc[key].items():
+            for r in rs:
+                n5 = doc["a5"].get(cid, {}).get(r[0])
+                if "5A" not in r[1]:
+                    assert n5 is None, (cities[cid]["n"], r[0])
+                    if r[2] is None:
+                        raise AssertionError(f"{cities[cid]['n']} {r[0]}: only a listed 5A area may go without a pin")
+                    continue
+                seen += 1
+                assert n5, f"{cities[cid]['n']} {r[0]}: a 5A mark with no row of the ministry's list"
+                for x in n5:
+                    listed_name, where = rec[x]
+                    assert cities[cid]["n"] in where, (cities[cid]["n"], r[0], x)
+                # an area with no pin is named exactly as its row, less the prefecture and county in front
+                if r[2] is None:
+                    assert r[1] == ["5A"] and r[4] == "" and len(n5) == 1 and r[0] == ba.shown(rec[n5[0]][0], cities[cid], counties.get(cid, ())), r
+                    assert r[3] is None
+    assert seen >= 300
+    # every area of the list filed under one of the 338 cities is on that city's card or in its draw, unless the
+    # city's twelve are already full (北京 has more 5A areas and World Heritage entries than that)
+    on = {(cid, x) for cid, d in doc["a5"].items() for xs in d.values() for x in xs}
+    full = {cid for cid in cities if len(doc["pride"].get(cid, [])) + len(doc["more"].get(cid, [])) >= 12}
+    for x, (n, where) in rec.items():
+        for c in where:
+            assert (by_n[c]["id"], x) in on or by_n[c]["id"] in full, (c, n)
+    # the cities this was for (TODOS.md, 2026-11-28): their 5A areas, named as the list names them
+    card = {(cities[cid]["n"], r[0]) for key in ("pride", "more") for cid, rs in doc[key].items() for r in rs}
+    assert {("伊春", "林海奇石景区"), ("大兴安岭", "北极村旅游景区"), ("鸡西", "虎头旅游景区"), ("阳江", "海陵岛大角湾海上丝路旅游区"),
+            ("克拉玛依", "世界魔鬼城景区"), ("南昌", "滕王阁旅游区")} <= card
+    assert ba.shown("宁德市（白水洋•鸳鸯溪）旅游景区", by_n["宁德"]) == "白水洋•鸳鸯溪旅游景区"
+    assert ba.shown("九江市庐山市庐山风景名胜区", by_n["九江"], counties[by_n["九江"]["id"]]) == "庐山风景名胜区"
+    assert ba.shown("黄河壶口瀑布旅游区(陕西省延安市·山西省临汾市)", by_n["延安"]) == "黄河壶口瀑布旅游区"
