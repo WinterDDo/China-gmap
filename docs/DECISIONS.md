@@ -362,3 +362,12 @@
 - 谁定的：用户（2026-11-30，两道选择题：「只上真数据部分」「直接公开推广」）
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：docs/plans/2026-11-30-public-beta.md, docs/PRODUCT.md, STATUS.md
+
+### 2026-11-30 · 公测版公开发布
+- 决定：公测版网站在 GitHub Pages 上公开（仓库的 Pages 打开，来源用 GitHub Actions；发布流程仍是手动运行）。之后每次并进主线要不要自动发布，另问。
+- 为什么：用户看过「公测版样子」对照图说可以并进主线后，单独回复「发布嘛」。
+- 放弃了：先只给朋友看（用户 2026-11-30 选了直接公开推广）。
+- 风险（问的时候讲过）：地图没有审图号，公开传播后可能被当成「问题地图」举报、要求下线；下线后别人保存的截图和缓存仍可能在；GitHub 的网址在国内可能慢或偶尔打不开；网址里带用户的 GitHub 用户名。
+- 谁定的：用户（2026-11-30，回复「发布嘛」）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：.github/workflows/pages.yml, tools/build_site.py, docs/plans/2026-11-30-public-beta.md
