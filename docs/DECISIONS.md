@@ -353,3 +353,12 @@
 - 谁定的：Claude，按用户 2026-11-28 定的原则；用户说「please continue」后接着做的
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：explorations/design-freeze/build_a5.py, explorations/design-freeze/build_pride.py, explorations/design-freeze/sources/a5_mct.tsv, explorations/design-freeze/sources/a5_pairs.tsv, explorations/design-freeze/index.html, tests/test_hometown_data.py
+
+### 2026-11-30 · 正式开发从「尽快上线公测版」开始：只上真数据部分，直接公开推广
+- 决定：先上线公测版。范围只放用官方真数据的部分：地图、城市档案、家乡卡、抽卡、猜城、对决（手机版和电脑版）；「古今同图」「历代治理」里人名、年份是示意数据，历史层许可也还没到，先不放。公测版直接公开推广（比如发小红书），不只给朋友看。地址先用 GitHub 的免费网址（上线路线 2026-11-27 定的第一步）。
+- 为什么：用户说「现在我们正式开始开发了，我想让这个网站先尽快上线」。只上真数据部分最快，也守住北极星第一句（可信排在好看前面）。
+- 放弃了：等一期全部做完再上（多几周，还要先定访客数据怎么存）；先只给朋友看（风险最低，但用户要直接推广）。
+- 风险（问的时候讲过）：地图没有审图号，公开传播越广，被当成「问题地图」举报、要求下线的风险越大；GitHub 的网址在国内可能慢或偶尔打不开。所以上线前先把国界、南海诸岛、台湾等画法对照自然资源部标准地图核一遍；公开地址由用户说「发布」才打开。
+- 谁定的：用户（2026-11-30，两道选择题：「只上真数据部分」「直接公开推广」）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：docs/plans/2026-11-30-public-beta.md, docs/PRODUCT.md, STATUS.md
