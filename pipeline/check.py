@@ -18,6 +18,12 @@
    - Numbers found in none of the city's sentences are counted per field. Those counts may only go down:
      PROTOTYPE_UNQUOTED is the ceiling, and a change that adds sentences lowers it.
 
+3. Historical people from CBDB, data/interim/cbdb.json (when it has been processed):
+   - Only the 2025-10-10 standalone release, recorded as CC BY-NC-SA 4.0 (the licence it was published under).
+   - History only: nobody born after 1900 or dead after 1949; every year between -3000 and 1949, never 0 for unknown.
+   - Every person is linked to Wikidata with at least one Wikipedia article (the rule for who is shown); every place
+     a person points to is in the address table.
+
 Exit status 1 when any rule is broken. tests/test_data_rules.py runs the same checks on every commit.
 """
 
@@ -194,6 +200,40 @@ def check_prototype(cities: list[dict]) -> tuple[list[str], dict[str, int]]:
     return problems, unquoted
 
 
+# ------------------------------------------------------------------------------ 3. CBDB people
+
+CBDB_INTERIM = INTERIM / "cbdb.json"
+CBDB_RELEASE, CBDB_LICENCE = "2025-10-10", "CC BY-NC-SA 4.0"
+
+
+def check_cbdb(data: dict) -> list[str]:
+    problems = []
+    rel = data.get("release") or {}
+    if rel.get("date") != CBDB_RELEASE or rel.get("licence") != CBDB_LICENCE:
+        problems.append(f"CBDB 版本或许可不对：{rel.get('date')} {rel.get('licence')}（只用 {CBDB_RELEASE} 版，{CBDB_LICENCE}）")
+    addresses = data.get("addresses") or {}
+    ok_year = lambda y: y is None or (isinstance(y, int) and y != 0 and -3000 <= y <= 1949)  # noqa: E731
+    for a, row in addresses.items():
+        if not (ok_year(row[1]) and ok_year(row[2])):
+            problems.append(f"地点 {a} {row[0]}：年份 {row[1]}–{row[2]} 不合规则（不详应为空）")
+    for p in data.get("people") or []:
+        who = f"{p.get('name')}（{p.get('id')}）"
+        if not p.get("wikidata") or not (p.get("sitelinks") or 0) >= 1:
+            problems.append(f"{who}：没有维基百科词条，不该收")
+        if (p.get("birth") or 0) > 1900 or (p.get("death") or 0) > 1949:
+            problems.append(f"{who}：生于 {p.get('birth')}、卒于 {p.get('death')}，超出「只讲历史」的范围")
+        for key in ("birth", "death", "index_year"):
+            if not ok_year(p.get(key)):
+                problems.append(f"{who}：{key}={p.get(key)} 不合规则（不详应为空）")
+        for kind in ("places", "posts"):
+            for r in p.get(kind) or []:
+                if str(r[1]) not in addresses and r[1] not in addresses:
+                    problems.append(f"{who}：{kind} 指向的地点 {r[1]} 不在地点表里")
+                if not (ok_year(r[2]) and ok_year(r[3])):
+                    problems.append(f"{who}：{kind} 年份 {r[2]}–{r[3]} 不合规则（不详应为空）")
+    return problems
+
+
 # ------------------------------------------------------------------------------ report
 
 SHOW = 30  # problems listed per section; the count is always complete
@@ -225,4 +265,15 @@ def main() -> int:
     if lower:
         print("    这些已经比上限少了，把 PROTOTYPE_UNQUOTED 调低到：" + "，".join(f"{k}={n}" for k, n in lower.items()))
     failed |= bool(problems)
+
+    print("三、历史人物（CBDB）")
+    if not CBDB_INTERIM.exists():
+        print(f"    没有找到 {CBDB_INTERIM.relative_to(ROOT)}：先运行 python -m pipeline fetch cbdb && python -m pipeline process cbdb。本项跳过。")
+    else:
+        data = json.loads(CBDB_INTERIM.read_text(encoding="utf-8"))["data"]
+        problems = check_cbdb(data)
+        print(f"    {len(data.get('people') or [])} 人，{'全部守规则' if not problems else f'{len(problems)} 处违反'}")
+        for p in problems[:SHOW]:
+            print(f"      ! {p}")
+        failed |= bool(problems)
     return 1 if failed else 0
