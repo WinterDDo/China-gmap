@@ -1,0 +1,291 @@
+<title>江山交互手册</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday, a playable handbook for one owner deciding how the site should feel
+   IDEA a game's tutorial: each page is a small level you can play, borrowed from map games
+   PICTURE the first screen is the map itself: hover a province, click, the camera flies, the province is painted in
+   COLOUR silk ground, burnt ink, cinnabar for what matters, azurite and malachite from the painting
+   TYPE Ma Shan Zheng for names on the map + Noto Serif SC headings + Noto Sans SC text
+   LAYOUT laptop: title row, the map full width, notes in a row under it; phone: title, map, notes stacked */
+:root{color-scheme:light dark;--bg:light-dark(#efe4ca,#0d1118);--leaf:light-dark(#f7f0de,#151b26);--sunk:light-dark(#e6d8b8,#1d2533);--ink:light-dark(#2b231d,#ece4d2);--ink2:light-dark(#5d4e40,#b9b2a2);--ink3:light-dark(#7d6d5c,#8d8778);--rule:light-dark(rgba(58,46,38,.2),rgba(236,228,210,.16));--accent:light-dark(#b23a2b,#e0614f);--accent-ink:#fbf1e4;--qing:light-dark(#2d5e78,#7fb2cf);--lv:light-dark(#5b927f,#7fc0a8);--water:light-dark(#d3dfd2,#162230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:900 clamp(32px,4.6vw,48px)/1.1 "Noto Serif SC","Songti SC",serif;letter-spacing:-.01em;margin:0 0 8px}
+h2{font:600 clamp(22px,2.6vw,28px)/1.25 "Noto Serif SC","Songti SC",serif;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}
+.lead{font-size:17px;color:var(--ink2)}
+.chosen{display:inline-block;background:var(--leaf);border:1px solid var(--rule);border-radius:20px;padding:5px 14px;font-size:14px;margin-top:6px}
+.chosen b{color:var(--accent)}
+.brush{font-family:"Ma Shan Zheng","Kaiti SC","STKaiti","KaiTi",serif;font-weight:400}
+.stage{position:relative;aspect-ratio:1440/900;max-height:78vh;width:100%;margin-inline:auto;overflow:hidden;border-radius:10px;background:var(--water);border:1px solid var(--rule);touch-action:manipulation;user-select:none}
+.cam{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+.cam img{position:absolute;inset:0;width:1440px;height:900px;display:block}
+.cam img.sketch{filter:grayscale(1) sepia(.28) contrast(.92) brightness(1.07)}
+.cam svg{position:absolute;inset:0;width:1440px;height:900px;overflow:visible}
+.prov{fill:transparent;stroke:transparent;cursor:pointer;transition:fill .12s,stroke .12s}
+.prov.hov{fill:rgba(255,248,230,.22);stroke:rgba(43,35,29,.55)}
+.prov.sel{stroke:var(--accent)}
+.ov{position:absolute;pointer-events:none}
+.crumb{left:12px;top:12px;pointer-events:auto;display:flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--leaf) 92%,transparent);border:1px solid var(--rule);border-radius:18px;padding:6px 12px;font-size:14px}
+.crumb button{all:unset;cursor:pointer;color:var(--qing)}.crumb button:hover{text-decoration:underline}.crumb b{color:var(--ink)}
+.tip{padding:4px 10px;border-radius:6px;background:rgba(32,24,18,.88);color:#f6efe0;font-size:14px;transform:translate(14px,14px);opacity:0;transition:opacity .1s;white-space:nowrap}
+.insc{right:clamp(10px,3%,40px);top:clamp(10px,6%,60px);text-align:right;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.insc.on{opacity:1;transform:none}
+.insc .nm{font-size:clamp(34px,6vw,72px);line-height:1;color:var(--ink);text-shadow:0 0 18px var(--bg),0 0 6px var(--bg)}
+.insc .ln{font:500 clamp(13px,1.5vw,16px)/1.5 "Noto Serif SC",serif;background:color-mix(in srgb,var(--leaf) 88%,transparent);padding:3px 10px;border-radius:4px;display:inline-block;margin-top:6px}
+.next{right:12px;bottom:12px;pointer-events:auto}
+.next button{font:600 15px/1 "Noto Sans SC",sans-serif;color:var(--accent-ink);background:var(--accent);border:0;border-radius:22px;padding:12px 18px;min-height:44px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.next button:hover{filter:brightness(1.08)}.next button:active{transform:translateY(1px)}
+.count{left:12px;bottom:12px;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--leaf) 92%,transparent);border:1px solid var(--rule);border-radius:18px;padding:6px 12px;font-size:14px}
+.seal{display:inline-grid;place-items:center;background:var(--accent);color:var(--accent-ink);border-radius:4px;font-family:"Ma Shan Zheng","Kaiti SC","KaiTi",serif}
+.count .seal{width:26px;height:26px;font-size:15px}
+.count .seal.pop{animation:stamp .32s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{0%{transform:scale(1.9) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0 0;font-size:15px;color:var(--ink2)}
+.ctl label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.ctl input{width:18px;height:18px;accent-color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
+.note{background:var(--leaf);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.note h3{font:600 16px/1.3 "Noto Serif SC",serif;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+.note h3 i{font-style:normal;font:700 13px "Noto Sans SC";color:var(--accent)}
+.note p{font-size:14.5px;margin:0;color:var(--ink2)}
+.note .g{display:block;font-size:13px;color:var(--ink3);margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.mini{position:relative;aspect-ratio:1440/900;overflow:hidden;border-radius:10px;border:1px solid var(--rule);background:var(--water)}
+.mini .cam img{filter:none}
+.hot{position:absolute;width:104px;height:42px;margin-left:-52px;border:2px solid transparent;border-radius:6px;background:transparent;cursor:pointer;padding:0}
+.hot:hover,.hot.on{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.mark{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;font-size:17px;opacity:0;pointer-events:none}
+.mark.on{opacity:1;animation:stamp .34s cubic-bezier(.3,1.6,.5,1)}
+.jian{position:relative;background:light-dark(#fbf6ea,#161d29);border:1px solid var(--rule);border-radius:3px;padding:20px 20px 16px;box-shadow:0 18px 40px -22px rgba(0,0,0,.55);transform-origin:0 0;min-height:200px}
+.jian::before{content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);pointer-events:none;border-radius:2px}
+.jian.empty{display:grid;place-items:center;color:var(--ink3);text-align:center;font-size:15px}
+.jian .in{transition:opacity .2s}
+.jh{display:flex;gap:12px;align-items:center}.jh .seal{width:44px;height:44px;font-size:24px}
+.jh .nm{font-size:40px;line-height:1}.jh .sub{font-size:13.5px;color:var(--ink2)}
+.head{margin:14px 0 6px;font:600 18px/1.45 "Noto Serif SC",serif}
+.head small{display:block;font:500 12.5px "Noto Sans SC";color:var(--ink3);margin-bottom:2px}
+.met{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px dotted var(--rule)}
+.met .k{font-size:14px;color:var(--ink2);align-self:end}
+.met .v{all:unset;cursor:pointer;font:700 22px/1.1 "Noto Serif SC",serif;font-variant-numeric:tabular-nums;justify-self:end;border-bottom:1px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
+.met .v small{font:500 12.5px "Noto Sans SC";color:var(--ink2);margin-left:3px}
+.met .bar{grid-column:1/3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12.5px;color:var(--ink3)}
+.met .t{height:7px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.met .t i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,#d9a43c),var(--accent));transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.pop{position:absolute;z-index:5;left:16px;right:16px;background:rgba(32,24,18,.96);color:#f6efe0;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.6;box-shadow:0 16px 30px -12px rgba(0,0,0,.6)}
+.pop q{display:block;font-family:"Noto Serif SC",serif;quotes:"“" "”"}
+.pop .src{display:block;margin-top:6px;font-size:12.5px;color:#cbbd9f}
+.pop button.term{all:unset;cursor:pointer;border-bottom:1px dashed #f2c14e;color:#f2c14e}
+.pop .deep{margin-top:8px;padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.08);font-size:13.5px}
+.h4{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 8px;font:600 15px "Noto Serif SC",serif}.h4 span{font:400 12.5px "Noto Sans SC";color:var(--ink3)}
+.sites{display:flex;flex-wrap:wrap;gap:8px}
+.site{display:inline-flex;gap:8px;align-items:center;min-height:40px;padding:5px 12px 5px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--leaf);cursor:pointer;font:500 14px "Noto Sans SC";color:var(--ink)}
+.site .seal{width:28px;height:28px;font-size:15px}.site:hover{border-color:var(--accent)}.site.on{background:color-mix(in srgb,var(--accent) 10%,var(--leaf));border-color:var(--accent)}
+.say{font-size:13.5px;color:var(--ink2);min-height:1.6em;margin-top:6px}
+.acts{display:flex;gap:8px;margin-top:14px}.acts button{flex:1;min-height:44px;border-radius:6px;border:1px solid var(--rule);background:var(--leaf);color:var(--ink);font:600 15px "Noto Sans SC";cursor:pointer}
+.acts button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.toast{margin-top:8px;font-size:13.5px;color:var(--qing);min-height:1.4em}
+.fixes{margin:10px 0 0;padding-left:20px;color:var(--ink2);font-size:15px}.fixes li{margin:2px 0}.fixes b{color:var(--ink)}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:12px}
+.mv{background:var(--leaf);border:1px solid var(--rule);border-radius:8px;padding:14px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}
+.mv .box{width:76px;height:76px;border-radius:8px;background:var(--sunk);display:grid;place-items:center;overflow:hidden}
+.mv .box .seal{width:46px;height:46px;font-size:24px}
+.mv h3{font:600 16px "Noto Serif SC",serif;margin:0}.mv p{font-size:13.5px;color:var(--ink2);margin:2px 0 8px}
+.mv button{font:600 13.5px "Noto Sans SC";padding:6px 12px;min-height:36px;border-radius:16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.scroll{overflow-x:auto;margin-top:12px;border:1px solid var(--rule);border-radius:8px;background:var(--leaf)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 13.5px "Noto Sans SC";color:var(--ink3)}td:first-child{white-space:nowrap;font-weight:600}
+.when{white-space:nowrap;color:var(--accent);font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
+.opt{background:var(--leaf);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.opt h3{font:600 18px "Noto Serif SC",serif;margin:0 0 8px}.opt .pick{font-size:13px;color:var(--accent);font-weight:700}
+.post{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.post span{font:500 14px "Noto Serif SC",serif;border:1px solid var(--rule);border-radius:4px;padding:6px 10px;background:var(--bg)}
+.opt .en{font:600 20px/1.3 "Noto Serif SC",serif}
+.opt p{font-size:14px;color:var(--ink2)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>江山交互手册</h1>
+<p class="lead">你说要像《文明》那样连贯、丝滑。下面是从地图游戏里学来的做法，每个都能直接点着试：先玩上面这张图，再看城市小笺。</p>
+<span class="chosen">已定：<b>方案三「游记」为底</b>，城市小笺用<b>方案二的排名条</b></span>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="stage" id="stage">
+  <div class="cam" id="cam"><img class="sketch" id="base" src="map.jpg" alt="千里江山画风的中国地图"><svg id="sv" viewBox="0 0 1440 900"><defs id="defs"><radialGradient id="ink"><stop offset="0" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect id="sea" width="1440" height="900" fill="transparent"/><g id="paint"></g><g id="hit"></g></svg></div>
+  <div class="ov crumb" id="crumb"></div>
+  <div class="ov tip" id="tip"></div>
+  <div class="ov insc" id="insc"><div class="nm brush" id="inscN"></div><div class="ln" id="inscL"></div></div>
+  <div class="ov count" id="count"><span class="seal">画</span><span id="countT">入画 0 / 34</span></div>
+  <div class="ov next" id="next"><button id="nextB" type="button">从浙江开始 ›</button></div>
+</div>
+<div class="ctl"><label><input type="checkbox" id="old"> 对照：换成现在网站的做法（瞬移、不上色）</label><span>鼠标移到省上先亮；点省飞过去、上色；点海回全国；顶上的「全国」也能回去。</span></div>
+<div class="notes">
+  <div class="note"><h3><i>①</i>悬停先亮，点了才算</h3><p>手还没点，省已经亮起来、写出名字，你知道点下去会发生什么。</p><span class="g">《文明 6》：光标移到格子上，格子先亮、显示产出</span></div>
+  <div class="note"><h3><i>②</i>点哪都有反应</h3><p>点城是城，点空地是它所在的省，点海回全国。没有「点了没反应」的地方。</p><span class="g">Karpathy 的原版：点空地选中所在的州</span></div>
+  <div class="note"><h3><i>③</i>镜头不瞬移</h3><p>先略微拉远、再推近落到目标上，眼睛一直跟得上自己在哪。</p><span class="g">《文明 6》选中单位时镜头平移；地图软件的「飞过去」</span></div>
+  <div class="note"><h3><i>④</i>江山入画</h3><p>没看过的省是白描，看过就晕染上色。逛得越多，画越完整，自然想再点一个。</p><span class="g">《文明 6》：没探索的地方是一张旧地图，走过才显出真地形</span></div>
+  <div class="note"><h3><i>⑤</i>永远有「下一站」</h3><p>右下角的按钮总给你一个去处：离这最近、还没入画的省。</p><span class="g">《文明》系列：右下角的大按钮永远告诉你下一步做什么</span></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--leaf);border-block:1px solid var(--rule)"><div class="wrap">
+<h2>城市小笺：点牌子，小笺从牌子里长出来</h2>
+<p>点地图上杭州、苏州、宁波的牌子试试。换一座城时，数字和排名条滚到新值，看得见差了多少。</p>
+<ul class="fixes"><li><b>每个数字都写了是什么</b>，不只是一个图标</li><li><b>没数据的块直接不出现</b>，没有「采集中」</li><li><b>宝藏点能点</b>：地图飞过去，盖一个章，说一句它是什么</li><li><b>一键到完整档案</b>，停在同一座城</li><li><b>点数字看公报原句</b>，原句里的词还能再点</li></ul>
+<div class="two">
+  <div class="mini" id="mini"><div class="cam" id="cam2"><img src="zj.jpg" alt="浙江一带的地图"><span class="seal mark" id="mark">遗</span></div><button class="ov crumb" id="whole" type="button" hidden style="pointer-events:auto;cursor:pointer;color:var(--qing)">‹ 回到全图</button></div>
+  <div class="jian empty" id="jian"><div>点左边地图上一座城的牌子</div></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>一套动作语言，不再突然冒东西</h2>
+<p>整站只用三种动作，节奏固定：悬停 0.1 秒内有反应，盖章 0.3 秒，展开 0.45 秒，镜头 0.9 到 1.2 秒。同一时间只动一样东西，只开一个弹窗；人口流向的线只在你点「人从哪来」时一笔一笔画出来。</p>
+<div class="moves">
+  <div class="mv"><div class="box"><span class="seal" id="m1">印</span></div><div><h3>钤印 · 选中</h3><p>选中一座城、集到一处宝藏</p><button type="button" data-mv="m1">再演一次</button></div></div>
+  <div class="mv"><div class="box"><div id="m2" style="width:56px;height:56px;background:var(--leaf);border:1px solid var(--rule)"></div></div><div><h3>展卷 · 打开</h3><p>小笺、档案、比一比</p><button type="button" data-mv="m2">再演一次</button></div></div>
+  <div class="mv"><div class="box"><div id="m3" style="width:76px;height:76px;background:radial-gradient(circle,var(--qing) 0 45%,transparent 70%)"></div></div><div><h3>晕墨 · 切换</h3><p>换透镜、换年份、省上色</p><button type="button" data-mv="m3">再演一次</button></div></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>从游戏里借来的，和什么时候做</h2>
+<div class="scroll"><table>
+<thead><tr><th>出处</th><th>游戏里是这样</th><th>江山图鉴这样用</th><th>何时</th></tr></thead>
+<tbody>
+<tr><td>《文明 6》</td><td>光标下的格子先亮、显示产出；点了才选中</td><td>悬停省先亮、写名字；点了才飞过去</td><td class="when">先做</td></tr>
+<tr><td>《文明 6》</td><td>选中单位或城市，镜头平移过去</td><td>镜头先拉远再推近，不瞬移</td><td class="when">先做</td></tr>
+<tr><td>《文明 6》</td><td>没探索的地方画成旧地图，走过才显出真地形</td><td>江山入画：白描的省，看过就上色</td><td class="when">先做</td></tr>
+<tr><td>《文明》系列</td><td>右下角大按钮永远告诉你下一步</td><td>「下一站」按钮，永远给一个去处</td><td class="when">先做</td></tr>
+<tr><td>《文明 6》</td><td>战略视图：拉远后变成简洁的图标地图</td><td>放大即下钻：全国看省，省看城，城看县</td><td class="when">先做</td></tr>
+<tr><td>《王国风云 3》</td><td>提示里的词还能再悬停，层层展开</td><td>点数字看公报原句，原句里的词再点看解释</td><td class="when">先做</td></tr>
+<tr><td>卡牌游戏、手机系统</td><td>卡片从被点的东西里长出来，关掉缩回去</td><td>城市牌子展开成小笺</td><td class="when">先做</td></tr>
+<tr><td>游戏手感</td><td>每个动作都有即时、一致的反馈（GDC 演讲「Juice it or lose it」）</td><td>钤印、展卷、晕墨三种动作，节奏固定</td><td class="when">先做</td></tr>
+<tr><td>《文明 6》</td><td>透镜：同一张地图换一层颜色看宗教、宜居度</td><td>保留现在的透镜，切换改成晕墨过渡</td><td class="when">后做</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" style="background:var(--leaf);border-top:1px solid var(--rule)"><div class="wrap">
+<h2>还要你定：英文访客第一屏问什么</h2>
+<p>中文访客照旧问「你从哪儿来？」，下面一行「随便逛逛」。英文访客大多不来自中国，问家乡会懵，两种开场：</p>
+<div class="opts">
+  <div class="opt"><span class="pick">我的推荐</span><h3>A · 从一座城开始</h3><div class="en">Where shall we start?</div><div class="post"><span>Beijing</span><span>Shanghai</span><span>Xi'an</span><span>Chengdu</span><span>Hangzhou</span><span>Guilin</span></div><p>六张城市明信片，加一行「去过中国？找你去过的城」。改动小，一眼就懂。</p></div>
+  <div class="opt"><h3>B · 先飞一圈</h3><div class="en">A 30-second flight over China</div><p>自动从北京飞到西安再到杭州，每站一句话，飞完自由逛，随时可跳过。最惊艳，但多做两三天；常来的人会觉得慢。</p></div>
+</div>
+</div></section>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+let D = null;
+const stage = $("stage"), cam = $("cam"), hit = $("hit"), paint = $("paint"), defs = $("defs"), tip = $("tip");
+const st = { sel: null, hov: null, painted: new Set(), view: { x: 720, y: 450, z: 1 }, anim: 0 };
+function clampV(v) { const hw = 720 / v.z, hh = 450 / v.z; return { z: v.z, x: Math.min(1440 - hw, Math.max(hw, v.x)), y: Math.min(900 - hh, Math.max(hh, v.y)) }; }
+function place(el, v, box) { const W = box.clientWidth, H = box.clientHeight, s = W / 1440 * v.z; el.style.transform = `translate(${W / 2 - v.x * s}px,${H / 2 - v.y * s}px) scale(${s})`; }
+function fly(to, ms = 1000) {
+  to = clampV(to); cancelAnimationFrame(st.anim); const from = { ...st.view };
+  if ($("old").checked || RM) { st.view = to; place(cam, to, stage); return; }
+  const dist = Math.hypot(to.x - from.x, to.y - from.y) / 1440, dip = Math.min(.55, dist * 1.4), t0 = performance.now();
+  const step = now => { const t = Math.max(0, Math.min(1, (now - t0) / ms)), e = ease(t), lz = Math.log(from.z) + (Math.log(to.z) - Math.log(from.z)) * e - dip * Math.sin(Math.PI * t);
+    st.view = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, z: Math.exp(lz) }; place(cam, st.view, stage); if (t < 1) st.anim = requestAnimationFrame(step); };
+  st.anim = requestAnimationFrame(step);
+}
+function fit(bb) { const w = bb[2] - bb[0], h = bb[3] - bb[1]; return { x: (bb[0] + bb[2]) / 2, y: (bb[1] + bb[3]) / 2, z: Math.max(1, Math.min(2.6, 1440 / (w * 1.9), 900 / (h * 1.9))) }; }
+function crumb() { const p = st.sel && D.provs.find(x => x.id === st.sel); $("crumb").innerHTML = p ? `<button type="button" data-home>全国</button>›<b>${esc(p.n)}</b>` : `<b>全国</b>`; }
+function insc() { const p = st.sel && D.provs.find(x => x.id === st.sel), el = $("insc"); el.classList.remove("on"); if (!p) return; void el.offsetWidth; $("inscN").textContent = p.n; $("inscL").textContent = p.line; el.classList.add("on"); }
+function nextLabel() {
+  const b = $("nextB"), left = D.provs.filter(p => !st.painted.has(p.id));
+  if (!left.length) { b.textContent = "江山已全部入画"; b.dataset.go = ""; return; }
+  const from = st.sel ? D.provs.find(p => p.id === st.sel).c : null;
+  const nx = from ? left.reduce((a, p) => Math.hypot(p.c[0] - from[0], p.c[1] - from[1]) < Math.hypot(a.c[0] - from[0], a.c[1] - from[1]) ? p : a) : D.provs.find(p => p.id === "33");
+  b.textContent = (st.sel ? "下一站：" : "从") + nx.n + (st.sel ? " ›" : "开始 ›"); b.dataset.go = nx.id;
+}
+function reveal(p, at) {
+  if (st.painted.has(p.id)) return; st.painted.add(p.id);
+  const cp = document.createElementNS(NS, "clipPath"); cp.id = "cp" + p.id; cp.innerHTML = `<path d="${p.d}"/>`; defs.appendChild(cp);
+  const mk = document.createElementNS(NS, "mask"); mk.id = "mk" + p.id; const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", at[0]); c.setAttribute("cy", at[1]); c.setAttribute("fill", "url(#ink)"); c.setAttribute("r", 0); mk.appendChild(c); defs.appendChild(mk);
+  const im = document.createElementNS(NS, "image"); im.setAttribute("href", "map.jpg"); im.setAttribute("width", 1440); im.setAttribute("height", 900); im.setAttribute("clip-path", `url(#cp${p.id})`); im.setAttribute("mask", `url(#mk${p.id})`); paint.appendChild(im);
+  const R = Math.hypot(p.bb[2] - p.bb[0], p.bb[3] - p.bb[1]) * 1.1 + 20, t0 = performance.now(), ms = RM ? 1 : 1300;
+  const step = now => { const t = Math.max(0, Math.min(1, (now - t0) / ms)); c.setAttribute("r", R * (1 - Math.pow(1 - t, 3))); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  $("countT").textContent = `入画 ${st.painted.size} / ${D.provs.length}`; const s = $("count").querySelector(".seal"); s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop");
+}
+function select(id, at) {
+  const p = D.provs.find(x => x.id === id); if (!p) return; st.sel = id;
+  hit.querySelectorAll(".prov").forEach(e => e.classList.toggle("sel", e.dataset.id === id)); hit.querySelectorAll(".prov").forEach(e => e.setAttribute("stroke-width", (e.dataset.id === id ? 2.6 : 1.2) / fit(p.bb).z));
+  fly(fit(p.bb)); if (!$("old").checked) reveal(p, at || p.c); crumb(); insc(); nextLabel();
+}
+function home() { st.sel = null; hit.querySelectorAll(".prov").forEach(e => { e.classList.remove("sel"); e.setAttribute("stroke-width", 1.2); }); fly({ x: 720, y: 450, z: 1 }); crumb(); insc(); nextLabel(); }
+function mapXY(e) { const r = stage.getBoundingClientRect(), v = st.view, s = r.width / 1440 * v.z; return [v.x + (e.clientX - r.left - r.width / 2) / s, v.y + (e.clientY - r.top - r.height / 2) / s]; }
+function boot(d) {
+  D = d; hit.innerHTML = D.provs.map(p => `<path class="prov" data-id="${esc(p.id)}" d="${p.d}" stroke-width="1.2"/>`).join("");
+  hit.addEventListener("pointermove", e => { const t = e.target.closest(".prov"); if (e.pointerType === "touch") return; if (st.hov && st.hov !== t) st.hov.classList.remove("hov"); st.hov = t; if (t) { t.classList.add("hov"); const r = stage.getBoundingClientRect(); tip.textContent = D.provs.find(p => p.id === t.dataset.id).n; tip.style.left = e.clientX - r.left + "px"; tip.style.top = e.clientY - r.top + "px"; tip.style.opacity = 1; } });
+  stage.addEventListener("pointerleave", () => { if (st.hov) st.hov.classList.remove("hov"); st.hov = null; tip.style.opacity = 0; });
+  $("sv").addEventListener("click", e => { tip.style.opacity = 0; const t = e.target.closest(".prov"); if (t) select(t.dataset.id, mapXY(e)); else home(); });
+  $("crumb").addEventListener("click", e => { if (e.target.closest("[data-home]")) home(); });
+  $("nextB").addEventListener("click", () => { const g = $("nextB").dataset.go; if (g) select(g); });
+  $("old").addEventListener("change", e => { $("base").classList.toggle("sketch", !e.target.checked); paint.style.display = e.target.checked ? "none" : ""; });
+  new ResizeObserver(() => { place(cam, st.view, stage); place($("cam2"), mv, $("mini")); }).observe(stage);
+  crumb(); nextLabel(); place(cam, st.view, stage);
+  bootCard();
+}
+/* ---------- city note ---------- */
+const mini = $("mini"), cam2 = $("cam2"), jian = $("jian"); let mv = { x: 560, y: 321.5, z: 1.4 }, cur = null, mvAnim = 0;
+function fly2(to, ms = 800) { to = clampV(to); cancelAnimationFrame(mvAnim); const from = { ...mv }, t0 = performance.now(); if (RM) { mv = to; place(cam2, mv, mini); return; }
+  const step = now => { const t = Math.max(0, Math.min(1, (now - t0) / ms)), e = ease(t); mv = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, z: from.z + (to.z - from.z) * e }; place(cam2, mv, mini); if (t < 1) mvAnim = requestAnimationFrame(step); }; mvAnim = requestAnimationFrame(step); }
+const SEALS = { whs: ["遗", "世界遗产", y => `${y} 年列入《世界遗产名录》`], uni: ["学", "大学", () => "高校"], air: ["港", "机场", () => "民航机场"] };
+function card(c, fromEl) {
+  const first = fromEl && fromEl.getBoundingClientRect(), was = cur; cur = c;
+  if (!was) {
+    jian.classList.remove("empty");
+    jian.innerHTML = `<div class="in"><div class="jh"><span class="seal" data-f="seal"></span><div><div class="nm brush" data-f="n"></div><div class="sub" data-f="sub"></div></div></div>
+      <div class="head"><small>这座城最厉害的一件事</small><span data-f="head"></span></div><div data-f="mets"></div>
+      <div data-f="sitesbox"><div class="h4">宝藏点 <span>点一下，地图飞过去</span></div><div class="sites" data-f="sites"></div><div class="say" data-f="say"></div></div>
+      <div class="acts"><button class="pri" type="button" data-act="arc">看完整档案 ›</button><button type="button" data-act="pk">比一比</button></div><div class="toast" data-f="toast"></div></div>`;
+    jian.querySelector('[data-f="mets"]').innerHTML = c.m.map((m, i) => `<div class="met"><span class="k">${esc(m[0])}</span><button class="v" type="button" data-q="${i}"><span data-num>${esc(m[1])}</span><small>${esc(m[2])}</small></button><div class="bar"><span class="t"><i style="width:0%"></i></span><span data-rk></span></div></div>`).join("");
+    if (first && !RM) { const last = jian.getBoundingClientRect(); jian.style.transition = "none"; jian.style.transform = `translate(${first.left - last.left}px,${first.top - last.top}px) scale(${first.width / last.width},${first.height / last.height})`; jian.querySelector(".in").style.opacity = 0; void jian.offsetWidth; jian.style.transition = "transform .42s cubic-bezier(.2,.7,.2,1)"; jian.style.transform = "none"; setTimeout(() => jian.querySelector(".in").style.opacity = 1, 200); }
+  }
+  const f = k => jian.querySelector(`[data-f="${k}"]`);
+  f("seal").textContent = c.n[0]; f("n").textContent = c.n; f("sub").textContent = `${c.counties} 个区县 · ${c.bureau}公报，2023`; f("head").textContent = c.head; f("toast").textContent = ""; f("say").textContent = "";
+  jian.querySelectorAll(".met").forEach((row, i) => { const m = c.m[i], el = row.querySelector("[data-num]"), to = parseFloat(m[1].replace(/,/g, "")), dec = (m[1].split(".")[1] || "").length, fromV = parseFloat(el.textContent.replace(/,/g, "")) || 0, t0 = performance.now();
+    const step = now => { const t = Math.max(0, Math.min(1, (now - t0) / 520)), v = fromV + (to - fromV) * ease(t); el.textContent = v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+    row.querySelector("i").style.width = ((1 - (m[3] - 1) / m[4]) * 100).toFixed(0) + "%"; row.querySelector("[data-rk]").textContent = `全国第 ${m[3]} / ${m[4]}`; });
+  const box = f("sitesbox"); box.hidden = !c.sites.length;
+  f("sites").innerHTML = c.sites.map((s, i) => `<button class="site" type="button" data-site="${i}"><span class="seal">${SEALS[s.k][0]}</span>${esc(s.n)}</button>`).join("");
+  jian.querySelector(".pop")?.remove(); document.querySelectorAll(".hot").forEach(h => h.classList.toggle("on", h.dataset.id === c.id));
+  fly2({ x: c.p[0] + 60, y: 200, z: 1.5 }); $("whole").hidden = true;
+}
+function bootCard() {
+  cam2.insertAdjacentHTML("beforeend", D.cities.map(c => `<button class="hot" type="button" data-id="${esc(c.id)}" aria-label="${esc(c.n)}" style="left:${c.p[0]}px;top:${c.p[1] - 54}px"></button>`).join(""));
+  place(cam2, mv, mini);
+  $("whole").addEventListener("click", () => { fly2({ x: 560, y: 200, z: 1.4 }); $("whole").hidden = true; $("mark").classList.remove("on"); });
+  cam2.addEventListener("click", e => { const h = e.target.closest(".hot"); if (h) card(D.cities.find(c => c.id === h.dataset.id), h); });
+  jian.addEventListener("click", e => {
+    const q = e.target.closest("[data-q]"), s = e.target.closest("[data-site]"), a = e.target.closest("[data-act]"), term = e.target.closest(".term");
+    if (term) { const p = term.closest(".pop"); if (!p.querySelector(".deep")) p.insertAdjacentHTML("beforeend", `<div class="deep">常住人口：在这座城实际住了半年以上的人，不管户口在哪。（示意；正式版放国家统计局的指标解释原文）</div>`); return; }
+    if (q) { const m = cur.m[+q.dataset.q]; jian.querySelector(".pop")?.remove(); if (!m[5]) return; let txt = esc(m[5]); if (m[0] === "常住人口") txt = txt.replace("常住人口", `<button type="button" class="term">常住人口</button>`);
+      const r = q.closest(".met"); r.insertAdjacentHTML("afterend", `<div class="pop" style="top:${r.offsetTop + r.offsetHeight}px"><q>${txt}</q><span class="src">《${esc(cur.title)}》· ${esc(cur.bureau)}</span></div>`); return; }
+    if (s) { const it = cur.sites[+s.dataset.site], k = SEALS[it.k]; jian.querySelectorAll(".site").forEach(b => b.classList.toggle("on", b === s)); jian.querySelector('[data-f="say"]').textContent = `${it.n} · ${k[1]} · ${k[2](it.y)}`;
+      fly2({ x: it.p[0], y: it.p[1], z: 2.6 }); $("whole").hidden = false; const mk = $("mark"); mk.textContent = k[0]; mk.style.left = it.p[0] + "px"; mk.style.top = it.p[1] + "px"; mk.classList.remove("on"); setTimeout(() => { void mk.offsetWidth; mk.classList.add("on"); }, RM ? 0 : 650); return; }
+    if (a) jian.querySelector('[data-f="toast"]').textContent = a.dataset.act === "arc" ? `正式版：直接打开${cur.n}的档案页，停在同一座城` : `正式版：${cur.n}和你选的城并排比`;
+    if (!e.target.closest(".pop")) jian.querySelector(".pop")?.remove();
+  });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-mv]"); if (!b) return; const el = $(b.dataset.mv), A = { m1: "stamp .32s cubic-bezier(.3,1.6,.5,1)", m2: "unroll .45s cubic-bezier(.2,.7,.2,1)", m3: "ink .6s ease-out" }[b.dataset.mv]; el.style.animation = "none"; void el.offsetWidth; el.style.animation = A; });
+const ks = document.createElement("style"); ks.textContent = "@keyframes unroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes ink{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}"; document.head.appendChild(ks);
+fetch("data.json").then(r => r.json()).then(boot).catch(() => { $("crumb").textContent = "地图数据没加载出来，刷新一下试试"; });
+}
+</script>
