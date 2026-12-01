@@ -1,6 +1,8 @@
 # 交互方案三选一（2026-12-01）
 
-状态：**等用户挑方案或混搭**。图在 `explorations/interaction-options/sheets/`。
+状态：**用户已选（2026-12-01）：方案三「游记」为底，城市卡用方案二的排名条**，见 `docs/DECISIONS.md`。图在 `explorations/interaction-options/sheets/`。
+
+同时提出的两件事：英文用户不来自中国，「你从哪儿来」要另想；比视觉更重要的是交互的连贯和丝滑，参考《文明》这类地图游戏（见 `docs/plans/2026-12-01-game-feel.md`）。
 
 ## 用户的反馈（2026-12-01，看过公测版后）
 

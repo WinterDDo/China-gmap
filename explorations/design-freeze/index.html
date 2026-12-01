@@ -2173,7 +2173,7 @@ function renderBoard() { const el = $("[data-board]"); if (!S.board) { el.hidden
   const provs = PROVS.filter(p => all.some(c => c.prov === p.id));
   const btn = $(`[data-board-key="${k}"]`), rr = $("[data-app=desk]").getBoundingClientRect(), bb = btn.getBoundingClientRect(), kf = 1440 / rr.width; el.style.left = ((bb.left - rr.left) * kf) + "px";
   el.innerHTML = `<div class="bh">${medalSVG(k, "lg")}<b>${t(Y.tk)}</b>${EXPL[Y.key] ? `<button class="m-i" data-dexp="${Y.key}" aria-label="${ZH("这是什么", "What is this")}">ⓘ</button>` : ""}<span>${ZH(`${all.length} 座城有数据 · 2023`, `${all.length} cities · 2023`)}</span></div>
-    <div class="bctl"><select data-dbprov aria-label="${ZH("按省筛选", "Filter by province")}"><option value="">${ZH("全国", "All China")}</option>${provs.map(p => `<option value="${p.id}" ${p.id === S.boardProv ? "selected" : ""}>${EN() ? p.en : p.zh}</option>`).join("")}</select><button class="btn" data-dcsv title="${ZH("下载表格（CSV，含出处）", "Download CSV with sources")}">⇩ CSV</button></div>
+    <div class="bctl"><select data-dbprov aria-label="${ZH("按省筛选", "Filter by province")}"><option value="">${ZH("全国", "All China")}</option>${provs.map(p => `<option value="${p.id}" ${p.id === S.boardProv ? "selected" : ""}>${EN() ? p.en : p.zh}</option>`).join("")}</select></div>
     ${home ? `<div class="bhome">${ZH(`吾乡 ${home.n}：全国第 ${rk.get(home.id)} / ${all.length}`, `Your ${home.en}: #${rk.get(home.id)} of ${all.length}`)}</div>` : ""}
     <div class="blist">${show.map(c => { const r = rk.get(c.id); return `<button data-goto="${c.id}"><span class="no ${r <= 3 ? "g" + r : ""}">${r}</span><img src="${TIER_IMG[c.tier]}" alt=""><span class="nm"><b>${cname(c)}</b><span class="bar" style="width:${Math.abs(c[Y.key]) / mx * 100}%;background:${Y.col}"></span></span><em class="num">${Y.short(c[Y.key])}</em></button>`; }).join("")}</div>
     ${S.boardProv && CITIES.filter(c => c.prov === S.boardProv).length > list.length ? `<p class="note" style="margin:6px">${ZH(`${(PROVS.find(p => p.id === S.boardProv) || {}).zh || ""}共 ${CITIES.filter(c => c.prov === S.boardProv).length} 座城，${list.length} 座的公报写了这个数；其余正在从统计年鉴补，补齐前不排名`, `${list.length} of ${CITIES.filter(c => c.prov === S.boardProv).length} cities in this province report it; the rest are being filled from yearbooks`)}</p>` : ""}
@@ -2504,7 +2504,7 @@ function renderArc() { const c = BYID.get(V4.city); if (!c) return; const prov =
   $("[data-arc-yields]").innerHTML = yieldsRow(c);
   $("[data-arc-actions]").innerHTML = `<button class="btn wide" data-sec="s-xiang">${seal("吾乡", 24)}${ZH("这是我老家 · 盖个章", "Stamp · this is my hometown")}</button>
     <button class="btn" data-v4="arc-duel">${icon("i-versus")}${ZH("拉去 PK", "Add to compare")}</button><button class="btn" data-sec="s-share">${icon("i-share")}${ZH("分享长卷", "Share card")}</button>
-    <button class="btn" data-arcdl>${icon("i-download")}${ZH("下载数据", "Download data")}</button><button class="btn" data-arcembed>${icon("i-link")}${ZH("嵌入卡片", "Embed")}</button>`;
+    <button class="btn" data-arcembed>${icon("i-link")}${ZH("嵌入卡片", "Embed")}</button>`;
   $("[data-arc-tabs]").innerHTML = ARC_TABS.map(([id, ic, zh, en]) => `<button role="tab" data-arc-tab="${id}" aria-selected="${V4.tab === id}">${icon(ic, "")}${ZH(zh, en)}</button>`).join("") + `<span class="tab-note note">${ZH("每城一页 · /city/", "One page per city · /city/")}${c.id}</span>`;
   $("[data-arc-body]").innerHTML = arcBody(c); }
 
@@ -3336,7 +3336,7 @@ const RUBRIC = [
   ["D", ["留得住、会回来", "Stay and return"], [["D1", "每天回来的理由", "每日 5 题、今日宝藏城、红点"], ["D2", "进度与收集", "打卡地图、完整图鉴页（按省进度、稀有度筛选）、成就"], ["D3", "分享回流", "保存的是 1080×1440 真图，二维码是真的，扫码打开这座城；能系统分享就系统分享，微信里给分享引导"], ["D4", "连续性", "日印周历、连对"]]],
   ["E", ["手机好用", "Mobile ergonomics"], [["E1", "拇指区操作", "底部 Tab、底部抽屉、底部操作栏"], ["E2", "点击 ≥44px、字号 ≥12px", "按钮 44–50px；正文 14px；地图注记 ×1.15，大字模式 ×1.32"], ["E3", "动效有反馈、可减弱", "盖章、飞行、翻卡；跟随系统减弱动效"]]]];
 const BASICS = [["P0", "搜索：拼音、首字母、县名、最近搜过", 1], ["P0", "最近看过 + 收藏", 1], ["P0", "榜单：按指标排序、按省筛选、吾乡名次", 1], ["P0", "手机上切换透镜与年份（含图例）", 1], ["P0", "每个数字点 ⓘ：定义、算法、出处原文", 1], ["P0", "链接回到同一画面；返回键逐层后退", 1], ["P0", "微信：标题栏、分享引导、聊天卡片（正式版接 JS-SDK，需备案域名）", 1], ["P0", "加载、无结果、出错时都有提示", 1], ["P0", "数据截至日期 + 纠错入口", 1],
-  ["P1", "大字模式", 1], ["P1", "清除我的数据 + 隐私说明", 1], ["P1", "帮助 / 常见问题；教学可重看", 1], ["P1", "加到主屏幕、弱网离线（说明已写；缓存要 Service Worker，正式版做）", .5], ["P1", "复制链接、复制引用格式、榜单导出 CSV（带出处列）", 1], ["P1", "同省城市切换：地图上浮签 ‹ ›，城页左右滑", 1]];
+  ["P1", "大字模式", 1], ["P1", "清除我的数据 + 隐私说明", 1], ["P1", "帮助 / 常见问题；教学可重看", 1], ["P1", "加到主屏幕、弱网离线（说明已写；缓存要 Service Worker，正式版做）", .5], ["P1", "复制链接、复制引用格式（不提供数据下载，用户 2026-12-01 定）", 1], ["P1", "同省城市切换：地图上浮签 ‹ ›，城页左右滑", 1]];
 const SCORE = { history: [["底分", 40], ["第 1 轮", 84], ["第 2 轮", 96], ["第 3 轮", 97], ["第 4 轮", 99], ["第 5 轮", 0]], items: {
   A1: [5, ""], A2: [5, ""], A3: [5, ""], A4: [5, ""], A5: [5, ""],
   B1: [5, ""], B2: [5, ""], B3: [5, ""], B4: [5, ""],
@@ -3401,7 +3401,7 @@ function mRankHTML() { const R = RANKS.find(r => r[0] === M.rankK), asc = M.rank
   const row = c => `<button class="m-rk" data-mgo="${c.id}"><span class="no ${c._rk <= 3 ? "g" + c._rk : ""}">${c._rk}</span>${tierImg(c)}<span class="nm"><b>${cname(c)}</b><i style="width:${Math.abs(c[M.rankK]) / mx * 100}%"></i></span><em class="num">${f(c[M.rankK])}</em></button>`;
   return `<div class="m-title"><button class="btn icon ghost" data-m="back" aria-label="${ZH("返回", "Back")}" style="width:44px;height:44px;margin-left:-10px">${icon("i-chev", "")}</button><b>${ZH("榜单", "Rankings")}</b><span>${ZH(`${all.length} 座城有数据`, `${all.length} cities with data`)}</span><button class="btn icon ghost m-exp-btn" data-mexp="${M.rankK}" aria-label="${ZH("这是什么", "What is this")}">ⓘ</button></div>
     <div class="m-hot">${RANKS.map(([k, y, lab]) => `<button class="chip ${k === M.rankK ? "on" : ""}" data-mrank="${k}">${y ? medalSVG(y, "sm") : ""}${ZH(...lab)}</button>`).join("")}</div>
-    <div class="row-gap"><label class="field" style="flex:1;height:40px">${icon("i-map")}<select data-mprov aria-label="${ZH("按省筛选", "Filter by province")}" style="flex:1;border:0;background:transparent;color:var(--ink);font:inherit"><option value="">${ZH("全国", "All China")}</option>${provs.map(p => `<option value="${p.id}" ${p.id === M.rankProv ? "selected" : ""}>${EN() ? p.en : p.zh}</option>`).join("")}</select></label><button class="btn icon" data-m="csv" style="height:40px;width:40px" aria-label="${ZH("下载表格", "Download table")}" title="${ZH("下载表格（CSV，含出处）", "Download CSV with sources")}">⇩</button><button class="btn" data-m="rank-flip" style="height:40px">${asc ? ZH("↑ 从低到高", "↑ Low first") : ZH("↓ 从高到低", "↓ High first")}</button></div>
+    <div class="row-gap"><label class="field" style="flex:1;height:40px">${icon("i-map")}<select data-mprov aria-label="${ZH("按省筛选", "Filter by province")}" style="flex:1;border:0;background:transparent;color:var(--ink);font:inherit"><option value="">${ZH("全国", "All China")}</option>${provs.map(p => `<option value="${p.id}" ${p.id === M.rankProv ? "selected" : ""}>${EN() ? p.en : p.zh}</option>`).join("")}</select></label><button class="btn" data-m="rank-flip" style="height:40px">${asc ? ZH("↑ 从低到高", "↑ Low first") : ZH("↓ 从高到低", "↓ High first")}</button></div>
     ${home ? `<div class="m-rk-home">${ZH(`吾乡 ${home.n}：全国第 ${home._rk} / ${all.length}`, `Your ${home.en}: #${home._rk} of ${all.length}`)}</div>` : ""}
     <div class="m-rklist">${list.slice(0, 60).map(row).join("")}</div>${list.length > 60 ? `<p class="note" style="text-align:center">${ZH(`只列前 60 座；用省份筛选看更多`, "Top 60 shown; filter by province for more")}</p>` : ""}`; }
 /* ---- lens & year on the phone ---- */
@@ -3726,7 +3726,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-lang
   const [l, why] = pickLang({ tz: "", langs: sig.langs, wx: !!sig.wx, wxl: sig.wxl || "", q: "", inCN: sig.inCN }, sig.saved || null); const host = document.querySelector("[data-langsec]"); if (host) host.dataset.sim = sim[0];
   S.lang = l; refresh(); langNotice(why === "saved" ? null : why); });
 /* ================= 桌面 · 逐页评分 ================= */
-const DBASICS = [["搜索：拼音、首字母、县名；空搜索时列出最近搜过、收藏、最近看过"], ["↑↓ 选、回车进、Esc 关；/ 一键搜索"], ["城市页：收藏 ☆、同省 ‹ ›、复制链接"], ["榜单：全量、按省筛选、吾乡名次、导出 CSV（带出处列）"], ["透镜 + 年份（人口：2020 七普 / 2023 公报；其余年份标“采集中”）"], ["每个板块 ⓘ：定义、算法、出处原文、复制引用"], ["链接回到同一座城、同一透镜；浏览器后退逐步退回"], ["加载中、没找到、加载失败都有提示和出路"], ["数据截至日期 + 纠错入口（纠错不公开显示）"]];
+const DBASICS = [["搜索：拼音、首字母、县名；空搜索时列出最近搜过、收藏、最近看过"], ["↑↓ 选、回车进、Esc 关；/ 一键搜索"], ["城市页：收藏 ☆、同省 ‹ ›、复制链接"], ["榜单：全量、按省筛选、吾乡名次"], ["透镜 + 年份（人口：2020 七普 / 2023 公报；其余年份标“采集中”）"], ["每个板块 ⓘ：定义、算法、出处原文、复制引用"], ["链接回到同一座城、同一透镜；浏览器后退逐步退回"], ["加载中、没找到、加载失败都有提示和出路"], ["数据截至日期 + 纠错入口（纠错不公开显示）"]];
 const DPAGES = [
   ["s-desk", ["地图 + 城市面板", "Map + city panel"], 82, 97, "上轮：拼音/县名搜不到，没有收藏、最近、全量榜单、深链、纠错（P0 未齐，封顶 90）；人口流向标签压在省会名牌上；“全国”刻度字压住指标名。本轮全部补齐。仍扣 3：顶栏信息偏挤（B）；桌面首次进入没有引导浮层，只有底部快捷键说明（A）；顶栏没有“已打卡 / 吾乡”入口，和其他页不一致（D）"],
   ["s-life", ["宝藏点与生活账本", "Gems & everyday numbers"], 93, 96, "上轮：每张卡两行斜线占位（“第 2 期”），“全国”刻度字和指标名重叠。本轮：占位行移到话题页路线图，刻度字放到条下方。仍扣：没数据的城市仍有一行“正在从年鉴补”（这是诚实，保留）"],
@@ -3734,8 +3734,8 @@ const DPAGES = [
   ["s-guess", ["今日猜城", "Daily quiz"], 96, 96, "一屏一题、主按钮明确、连对和进度点清楚；扣分：牌面下方留白偏多"],
   ["s-cards", ["卡牌与打卡地图", "Cards & stamp map"], 95, 96, "本轮：完整图鉴页（按省进度、稀有度筛选）补上了“只能看最近几张”的缺口"],
   ["s-duel", ["城市 PK", "City PK"], 95, 95, "七回合逐个揭晓、缺数据不计分；扣分：开局前满屏问号格偏重，可以先只露第一行"],
-  ["s-archive", ["城市档案", "City archive"], 95, 96, "六个分页、下载与嵌入都有；本轮滚动区加了底部渐隐，看得出还能往下滚"],
-  ["s-share", ["分享长卷", "Share sheets"], 96, 97, "本轮：“保存图片”生成 1080×1440 真图，二维码是真的（扫码打开这座城）；“复制链接”“系统分享”都能用；档案页“下载数据”导出带公报原文的 CSV，“嵌入卡片”复制 iframe 代码。仍扣：正式版要换成小程序码"],
+  ["s-archive", ["城市档案", "City archive"], 95, 96, "六个分页、嵌入卡片都有（下载数据按用户 2026-12-01 的意见拿掉了）；本轮滚动区加了底部渐隐，看得出还能往下滚"],
+  ["s-share", ["分享长卷", "Share sheets"], 96, 97, "本轮：“保存图片”生成 1080×1440 真图，二维码是真的（扫码打开这座城）；“复制链接”“系统分享”都能用；“嵌入卡片”复制 iframe 代码。仍扣：正式版要换成小程序码"],
   ["s-xiang", ["钤印认乡", "Hometown seals"], 95, 95, "认乡 → 老乡在哪 → 钤印卡三步清楚，隐私说明到位；扣分：手机三屏并排，桌面上缺一张对应的大屏布局"],
   ["s-gujin", ["古今同图", "Then & now"], 95, 96, "行迹逐站可点、朝代轴清楚；本轮行迹列表加底部渐隐"],
   ["s-gov", ["历代治理", "Governance through history"], 95, 96, "只讲历代建置和名宦，层级图 + 数量柱一眼看懂；本轮侧栏加底部渐隐"],
@@ -3748,15 +3748,13 @@ function renderDScore() { const el = $("[data-dscore]"); if (!el) return; const 
 function dShareToggle() { const app = $("#desk .app"); if (!app) return; let el = $(".d-sharepop", app); if (el) { el.remove(); return; } const c = BYID.get(S.city || M.home || "310000"); if (!c) return;
   el = document.createElement("div"); el.className = "leaf d-sharepop"; el.dataset.city = c.id;
   el.innerHTML = `<div class="dsh-h"><b>${ZH("分享", "Share")} · ${cname(c)}</b><button class="btn icon ghost" data-dsh="close" aria-label="${ZH("关闭", "Close")}">${icon("i-close")}</button></div><div class="dsh-prev" data-dshprev><span class="note">${ZH("正在出图…", "Rendering…")}</span></div>
-    <div class="dsh-acts"><button class="btn primary" data-dsh="save">${icon("i-download")}${ZH("保存图片", "Save image")}</button><button class="btn" data-dsh="link">${icon("i-link")}${ZH("复制链接", "Copy link")}</button>${navigator.share ? `<button class="btn" data-dsh="send">${icon("i-share")}${ZH("系统分享", "Share…")}</button>` : ""}<button class="btn" data-dsh="csv">⇩ ${ZH("这座城的数据（CSV）", "City data (CSV)")}</button></div>
+    <div class="dsh-acts"><button class="btn primary" data-dsh="save">${icon("i-download")}${ZH("保存图片", "Save image")}</button><button class="btn" data-dsh="link">${icon("i-link")}${ZH("复制链接", "Copy link")}</button>${navigator.share ? `<button class="btn" data-dsh="send">${icon("i-share")}${ZH("系统分享", "Share…")}</button>` : ""}</div>
     <p class="note" style="margin:0">${SITE ? ZH("图片 1080×1440，小红书比例；二维码扫了打开这座城", "1080×1440 image; the QR code opens this city") : ZH("图片 1080×1440，小红书比例；二维码扫了打开这座城（原型里指向这份设计稿）", "1080×1440 image; the QR code opens this city (in the prototype, this design page)")}</p>`;
   app.appendChild(el); shareCanvas(c).then(cv => { const pv = $("[data-dshprev]", el); if (pv) { pv.innerHTML = ""; cv.style.cssText = "width:100%;height:auto;display:block;border-radius:6px"; pv.appendChild(cv); } }); }
-document.addEventListener("click", e => { const t = e.target.closest("[data-dshare],[data-dsh],[data-arcdl],[data-arcembed],[data-xshare]"); if (!t) { const pop = $("#desk .d-sharepop"); if (pop && e.isTrusted && !e.target.closest(".d-sharepop")) pop.remove(); return; }
+document.addEventListener("click", e => { const t = e.target.closest("[data-dshare],[data-dsh],[data-arcembed],[data-xshare]"); if (!t) { const pop = $("#desk .d-sharepop"); if (pop && e.isTrusted && !e.target.closest(".d-sharepop")) pop.remove(); return; }
   if (t.hasAttribute("data-dshare")) { dShareToggle(); return; }
   if (t.dataset.dsh) { const pop = t.closest(".d-sharepop"), c = pop && BYID.get(pop.dataset.city), k = t.dataset.dsh; if (k === "close") { pop.remove(); return; }
-    if (k === "csv") { dlCSV(cityCSV(c), `jiangshan-${c.id}.csv`, st => dToast(`<span>${st === "saved" ? ZH("已导出这座城的数据，含出处和公报原文", "Exported with sources") : st === "copied" ? ZH("这里存不了文件，已复制到剪贴板", "Copied to the clipboard") : ZH("已取消", "Cancelled")}</span>`)); return; }
     shareAct(k, c, { toast: (h, ms) => dToast(h, ms) }); return; }
-  if (t.hasAttribute("data-arcdl")) { const c = BYID.get(V4.city); if (c) dlCSV(cityCSV(c), `jiangshan-${c.id}.csv`, st => pageToast(`<span>${st === "saved" ? ZH(`已导出${cname(c)}的数据，含出处和公报原文`, "Exported with sources") : st === "copied" ? ZH("这里存不了文件，已复制到剪贴板", "Copied to the clipboard") : ZH("已取消", "Cancelled")}</span>`)); return; }
   if (t.hasAttribute("data-arcembed")) { const c = BYID.get(V4.city); if (!c) return; mCopy(`<iframe src="${location.origin}/embed/city/${c.id}" width="360" height="480" style="border:0;border-radius:8px" title="${ZH("江山图鉴", "Jiangshan Atlas")} · ${cname(c)}" loading="lazy"></iframe>`); pageToast(`<span>${ZH("嵌入代码已复制：贴进网页就是这张城市卡（正式站上线后生效）", "Embed code copied (works once the site is live)")}</span>`, 3000); return; }
   if (t.dataset.xshare) { const c = BYID.get(V4.home); if (c) shareAct(t.dataset.xshare, c, { toast: (h, ms) => pageToast(h, ms) }); } });
 /* ================= 桌面 · 基础功能 ================= */
@@ -3767,14 +3765,6 @@ function dToolsHTML(c) { const L = mSibs(c), i = L.indexOf(c), on = M.fav.includ
 function dPopHTML() { const kc = M.city, ke = M.exp; M.city = S.city; M.exp = S.dexp; let h = ""; try { h = S.dfix ? mFixHTML() : S.dexp ? mExpHTML() : ""; } finally { M.city = kc; M.exp = ke; } return h.replace(/data-m="/g, 'data-dm="'); }
 function dRenderPop() { $$("[data-panel]:not([hidden]) .d-popwrap").forEach(w => w.innerHTML = dPopHTML()); }
 function dToast(html, ms = 2200) { const app = $("#desk .app"); if (!app) return; let t0 = $(".d-toast", app); if (t0) t0.remove(); t0 = document.createElement("div"); t0.className = "d-toast"; t0.innerHTML = html; app.appendChild(t0); clearTimeout(dToast.t); dToast.t = setTimeout(() => t0.remove(), ms); }
-function dlCSV(rows, fn, ok) { const csv = "﻿" + rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n"), toastFn = (typeof ok === "function" ? ok : () => { });
-  const copyT = () => { mCopy(csv); toastFn("copied"); };
-  if (DLS) DLS.save({ filename: fn, data: csv }).then(() => toastFn("saved"), err => { const c = err && err.code; if (c === "declined") toastFn("declined"); else if (c === "rate_limited") toastFn("busy"); else copyT(); });
-  else if (!(window.claude && window.claude.use)) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toastFn("saved"); } catch (x) { copyT(); } }
-  else copyT(); }
-function dBoardCSV() { const Y = YIELDS[S.board], ex = EXPL[Y.key], all = CITIES.filter(c => c[Y.key] != null && isFinite(c[Y.key])).sort((a, b) => b[Y.key] - a[Y.key]);
-  const rows = [[ZH("名次", "rank"), ZH("城市", "city"), ZH("省份", "province"), "adcode", t(Y.tk), ZH("出处", "source")]].concat(all.filter(c => !S.boardProv || c.prov === S.boardProv).map(c => [all.indexOf(c) + 1, cname(c), pvOf(c), c.id, +(+c[Y.key]).toFixed(2), ex ? ZH(...ex[2]) : ZH("各市 2023 年统计公报", "2023 city communiqués")]));
-  const n = rows.length - 1; dlCSV(rows, `jiangshan-${S.board}${S.boardProv ? "-" + S.boardProv : ""}.csv`, st => dToast(st === "saved" ? `<span>${ZH(`已导出 ${n} 行 CSV，含出处列`, `Exported ${n} rows with sources`)}</span>` : st === "copied" ? `<span>${ZH(`这里存不了文件，已把 ${n} 行复制到剪贴板`, `Copied ${n} rows to the clipboard`)}</span>` : st === "busy" ? `<span>${ZH("上一个下载还没确认", "Another download is pending")}</span>` : `<span>${ZH("已取消下载", "Download cancelled")}</span>`)); }
 let D_RESTORING = false;
 function dHash() { return "#d/" + (S.city || "-") + (S.lens && S.lens !== "none" ? "/" + S.lens + (S.lens === "pop" && S.year === 2020 ? "/2020" : "") : ""); }
 function dSetYear(y) { S.year = y; LENSES.pop.key = y === 2020 ? "pop20" : "pop"; LENSES.pop.unit = [`人 · ${y}${y === 2020 ? " 七普" : " 公报"}`, `people · ${y}`]; renderLensDock(); renderYields();
@@ -3786,12 +3776,11 @@ function dRestore(h) { const q = (h || "").replace(/^#/, "").split("/"); if (q[0
 window.addEventListener("popstate", () => dRestore(location.hash));
 document.addEventListener("change", e => { if (e.target.matches && e.target.matches("[data-dbprov]")) { S.boardProv = e.target.value; S.boardAll = false; renderBoard(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && (S.dexp || S.dfix)) { S.dexp = null; S.dfix = false; dRenderPop(); } });
-document.addEventListener("click", e => { const b = e.target.closest("[data-dm],[data-dfav],[data-dsib],[data-dexp],[data-dcsv],[data-dball],[data-dyear]"); if (!b || !b.closest(".app") || b.closest(".m-app")) return;
+document.addEventListener("click", e => { const b = e.target.closest("[data-dm],[data-dfav],[data-dsib],[data-dexp],[data-dball],[data-dyear]"); if (!b || !b.closest(".app") || b.closest(".m-app")) return;
   if (b.dataset.dyear) { if (b.getAttribute("aria-disabled")) { dToast(`<span>${ZH(`${b.dataset.dyear} 年正在采集，齐了才能看`, `${b.dataset.dyear} is being collected`)}</span>`, 1600); return; } dSetYear(+b.dataset.dyear); snd("flip"); return; }
   if (b.dataset.dfav) { const id = b.dataset.dfav; M.fav = M.fav.includes(id) ? M.fav.filter(x => x !== id) : [id, ...M.fav]; mSave(); renderPanels(false); snd("tick"); dToast(`<span>${M.fav.includes(id) ? ZH("已收藏：点搜索框就能看到", "Saved: shown when you click search") : ZH("已取消收藏", "Removed")}</span>`, 1800); return; }
   if (b.dataset.dsib) { const c = BYID.get(S.city); if (!c) return; const L = mSibs(c), i = L.indexOf(c); selectCity(L[(i + +b.dataset.dsib + L.length) % L.length].id); return; }
   if (b.dataset.dexp) { S.dexp = b.dataset.dexp; S.dfix = false; S.board = null; renderBoard(); renderYields(); dRenderPop(); return; }
-  if (b.hasAttribute("data-dcsv")) { dBoardCSV(); return; }
   if (b.hasAttribute("data-dball")) { S.boardAll = !S.boardAll; renderBoard(); return; }
   const k = b.dataset.dm;
   if (k === "link") { mCopy(location.href.split("#")[0] + dHash()); dToast(`${icon("i-link", "")}<span>${ZH("链接已复制：打开就是这座城、这个透镜", "Link copied: opens this city and lens")}</span>`); }
@@ -3825,14 +3814,6 @@ document.addEventListener("click", e => { const r = mRoot(); if (!r || !r.contai
   else if (k === "cite") { const ex = EXPL[M.exp], c = M.city && BYID.get(M.city), d = new Date(), ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const t = ZH(`${c ? (c.full || c.n) + " · " : ""}${ex[0][0]}。数据来源：${ex[2][0]}。转引自 江山图鉴（${location.href.split("#")[0] + mHash()}），${ds} 访问。`, `${c ? c.en + " · " : ""}${ex[0][1]}. Source: ${ex[2][1]}. Via Jiangshan Atlas (${location.href.split("#")[0] + mHash()}), accessed ${ds}.`);
     mCopy(t); mToast(`${icon("i-link", "")}<span>${ZH("引用已复制：含出处、链接、访问日期", "Citation copied: source, link and date")}</span>`); }
-  else if (k === "csv") { const R = RANKS.find(r => r[0] === M.rankK), asc = M.rankAsc !== !!R[3], all = CITIES.filter(c => c[M.rankK] != null && isFinite(c[M.rankK])).sort((a, b) => asc ? a[M.rankK] - b[M.rankK] : b[M.rankK] - a[M.rankK]), ex = EXPL[M.rankK];
-    const rows = [[ZH("名次", "rank"), ZH("城市", "city"), ZH("省份", "province"), "adcode", ZH(...R[2]), ZH("出处", "source")]].concat(all.filter(c => !M.rankProv || c.prov === M.rankProv).map(c => [all.indexOf(c) + 1, cname(c), pvOf(c), c.id, +(+c[M.rankK]).toFixed(2), ex ? ZH(...ex[2]) : ZH("各市统计公报", "City communiqués")]));
-    const csv = "\ufeff" + rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n");
-    const fn = `jiangshan-${M.rankK}${M.rankProv ? "-" + M.rankProv : ""}.csv`, n = rows.length - 1, okT = () => mToast(`<span>${ZH(`已导出 ${n} 行 CSV，含出处列；Excel 可直接打开`, `Exported ${n} rows with sources`)}</span>`);
-    const copyT = () => { mCopy(csv); mToast(`<span>${ZH(`这里存不了文件，已把 ${n} 行表格复制到剪贴板`, `Can't save files here; copied ${n} rows to the clipboard`)}</span>`); };
-    if (DLS) DLS.save({ filename: fn, data: csv }).then(okT, err => { const c = err && err.code; if (c === "declined") mToast(`<span>${ZH("已取消下载", "Download cancelled")}</span>`, 1500); else if (c === "rate_limited") mToast(`<span>${ZH("上一个下载还没确认，稍等再试", "Another download is pending")}</span>`, 1800); else copyT(); });
-    else if (!(window.claude && window.claude.use)) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); okT(); } catch (x) { copyT(); } }
-    else copyT(); }
   else if (k === "back") mBack();
   else if (k === "close-exp") { M.exp = null; M.fix = null; renderMob(); }
   else if (k === "fix") { M.fix = true; M.exp = null; renderMob(); }
@@ -3905,12 +3886,6 @@ function quizShareText() { const d = new Date(), ds = `${d.getMonth() + 1}/${d.g
   return `${ZH("江山图鉴 · 今日猜城", "Jiangshan Atlas · daily quiz")} ${ds}\n${(G6.res || []).map(r => r === true ? "🟩" : r === false ? "🟥" : "⬜").join("")} ${sc}/5\n${location.href.split("#")[0]}#m/guess`; }
 /* page-level toast for sections outside the app frames */
 function pageToast(html, ms = 2400) { let t = document.querySelector(".pg-toast"); if (t) t.remove(); t = document.createElement("div"); t.className = "pg-toast"; t.setAttribute("role", "status"); t.innerHTML = html; document.body.appendChild(t); clearTimeout(pageToast.t); pageToast.t = setTimeout(() => t.remove(), ms); }
-/* the city's numbers as a CSV with a source column */
-function cityCSV(c) { const rows = [[ZH("指标", "metric"), ZH("数值", "value"), ZH("单位", "unit"), ZH("出处", "source"), ZH("公报原文", "source sentence")]], q = (c.src && c.src.q) || {};
-  const F = [["popAny", ZH("常住人口", "Resident population"), ZH("人", "people")], ["popReg", ZH("户籍人口", "Registered population"), ZH("人", "people")], ["gdp", ZH("地区生产总值", "GDP"), ZH("元", "yuan")], ["pc", ZH("人均地区生产总值", "GDP per head"), ZH("元", "yuan")], ["month", ZH("每人每月可支配收入", "Disposable income per month"), ZH("元", "yuan")], ["day", ZH("每人每天创造", "Output per person per day"), ZH("元", "yuan")], ["dpop", ZH("三年人口增减（七普→2023）", "Population change 2020→2023"), ZH("人", "people")], ["gg", ZH("经济增速", "GDP growth"), "%"], ["forest", ZH("森林占比（卫星估算）", "Forest share (satellite)"), "%"], ["elev", ZH("平均海拔", "Mean elevation"), ZH("米", "m")], ["coastKm", ZH("离海距离", "Distance to the sea"), ZH("公里", "km")]];
-  for (const [k, lab, unit] of F) { const v = c[k]; if (v == null || !isFinite(v)) { rows.push([lab, ZH("暂无", "n/a"), unit, ZH("这座城的公报没写，正在从统计年鉴补", "Not in this city's communiqué"), ""]); continue; } const ex = EXPL[k] || EXPL[k === "pc" ? "day" : k === "popReg" ? "popAny" : k];
-    const val = k === "forest" || k === "gg" ? +(v * (k === "forest" ? 100 : 1)).toFixed(2) : Math.round(v * 100) / 100; rows.push([lab, val, unit, ex ? ZH(...ex[2]) : ZH("2023 年统计公报", "2023 communiqué"), ex && ex[3] && q[ex[3]] ? q[ex[3]] : ""]); }
-  return rows; }
 
 async function fontsReady() { const txt = CITIES.map(c => c.n + (c.en || "")).join("") + PROVS.map(p => p.zh + p.en).join("") + WONDERS.map(w => w.zh + w.en).join("") + "钱产绿势已游未游对错比古都江南东坡省会万亿青绿初出茅庐略知一二行万里路见多识广江山在胸千里江山中华人民共和国二〇二三年数据图鉴渤黄东南海诸岛公里清淡重浓焦癸卯万亿人金粮工商全国郡州府城郭村都吾乡示意东坡苏轼冠秦汉三国晋南北朝隋唐五代宋元明清今年报0123456789%ILUSTRAVE";
   const fams = ['16px "Ma Shan Zheng"', '400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '600 16px "Noto Sans SC"', '700 16px "Noto Sans SC"', '400 16px "Noto Serif SC"', '600 16px "Noto Serif SC"', '700 16px "Noto Serif SC"', '900 16px "Noto Serif SC"'];

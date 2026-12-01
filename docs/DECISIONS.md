@@ -379,3 +379,19 @@
 - 谁定的：用户（2026-12-01）
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：tools/build_site.py, .github/workflows/pages.yml, PROJECT-CARD.md
+
+### 2026-12-01 · 交互方向：方案三「游记」为底，城市卡用方案二的排名条
+- 决定：网站的进入和浏览方式按方案三「游记」做（画是主角，界面最少；选中的省把字写在画的留白处；城市信息是贴在城边的一张小笺）；小笺里的数字用方案二的排名条（每个数字一条，越满越靠前，标「全国第几」）。三套共有的三条照做：点哪都有反应、放大一级级往下走、不突然冒东西。
+- 为什么：用户看过三套样稿后选的，原话「以三为底，城市卡用二的排名条」。同时提出：比视觉更在意交互的连贯和丝滑，要参考《文明》这类地图游戏；「你从哪儿来」只适合中文用户，英文用户不来自中国，要另想（待定）。
+- 放弃了：方案一「册页」的右侧大面板；方案二的深色游戏面板、领地染色、对手 VS（只取排名条）。
+- 谁定的：用户（2026-12-01）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；样稿 explorations/interaction-options/sheets/
+- 相关文件：explorations/design-freeze/index.html, docs/plans/2026-12-01-interaction-options.md
+
+### 2026-12-01 · 不提供数据下载
+- 决定：网站上不给任何「下载数据」的入口。拿掉四处：档案页「下载数据」、榜单「⇩ CSV」、桌面分享里「这座城的数据（CSV）」、手机榜单的下载按钮，连同背后导出表格的代码；测试守着页面里不再出现表格导出。保存图片、复制链接、嵌入卡片照留。
+- 为什么：用户原话「我觉得不能给‘下载数据’这个按键，这个其实挺敏感的」。
+- 放弃了：PRODUCT.md 里原计划的「开放数据：全部指标表格下载」。
+- 谁定的：用户（2026-12-01）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/index.html, docs/PRODUCT.md, tests/test_build_site.py

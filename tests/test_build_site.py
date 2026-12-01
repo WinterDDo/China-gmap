@@ -33,6 +33,8 @@ def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(tmp_path
     # the beta shows real data only (owner, 2026-11-30): the history views are hidden in site mode
     for sec in ("s-gujin", "s-gov", "s-xiang", "s-share"):
         assert f'html[data-site] [data-sec="{sec}"]' in html
+    # no way to download the data as a table (owner, 2026-12-01: "不能给下载数据这个按键，这个其实挺敏感的")
+    assert not re.search(r"text/csv|\.csv\b|CSV|下载表格|下载数据\"|Download data", html)
 
 
 def test_fonts_are_served_from_the_site_when_a_local_copy_is_at_hand(tmp_path):
