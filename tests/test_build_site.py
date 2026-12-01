@@ -28,7 +28,9 @@ def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(tmp_path
     about = (tmp_path / "about.html").read_text(encoding="utf-8")
     assert 'href="about.html"' in html and "fonts.googleapis" not in about
     for source in ["统计公报", "第七次全国人口普查", "全国重点文物保护单位", "5A", "非物质文化遗产", "地理标志", "世界遗产", "DataV.GeoAtlas",
-                   "Terrain Tiles", "ESA WorldCover", "CC BY 4.0", "Natural Earth", "Wikidata", "Open Font License", "浏览器"]:
+                   "Terrain Tiles", "ESA WorldCover", "CC BY 4.0", "Natural Earth", "Wikidata", "Open Font License", "浏览器",
+                   # CBDB's licence conditions (CC BY-NC-SA 4.0): the release, the licence link, what was changed, no endorsement
+                   "CBDB", "2025-10-10", "creativecommons.org/licenses/by-nc-sa/4.0", "我们做了改动", "非商业", "没有隶属或认可关系"]:
         assert source in about, source
     # the beta shows real data only (owner, 2026-11-30): the history views are hidden in site mode
     for sec in ("s-gujin", "s-gov", "s-xiang", "s-share"):

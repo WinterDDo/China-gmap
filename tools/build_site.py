@@ -27,7 +27,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "explorations", "design-freeze")
 DATA = ["cities.json", "cityview.json", "dem.json", "dem.png", "flows.json", "geo.json", "lc.png", "lc2.png", "nation.json",
-        "pool.json", "provinces.json", "search.json", "transport.json"]
+        "people.json", "pool.json", "provinces.json", "search.json", "transport.json"]
 # the terrain and land-cover pictures are numbers stored as pixels (height = red * 256 + green): the site serves them as
 # lossless WebP, the very same pixels in about two thirds of the bytes (checked pixel for pixel on every build)
 WEBP = ["dem.png", "lc.png", "lc2.png"]
