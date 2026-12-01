@@ -19,7 +19,7 @@
 | 代码和整理好的数据 | `https://github.com/WinterDDo/China-gmap`，主线 `main` | 你 |
 | 设计稿（可以点的样子） | claude.ai 上的私有页面，只有你能打开 | 你 |
 | 下载的原始文件（公报、线路） | 你的 Mac 上和交回来的压缩包里；太大，不进代码库 | 你 |
-| 公测网站 | `https://chinamap.app`（Vercel，生产分支一有新提交就自动更新）；备用 `https://winterddo.github.io/China-gmap/`（GitHub Pages，免费，手动运行「发布公测网站」流程才更新）。两处国内都可能慢 | 你的 Vercel、你的 GitHub |
+| 公测网站 | `https://chinamap.app`（Vercel，主线 `main` 一有新提交就自动更新；工作分支只出预览，不上线）；备用 `https://winterddo.github.io/China-gmap/`（GitHub Pages，免费，手动运行「发布公测网站」流程才更新）。两处国内都可能慢 | 你的 Vercel、你的 GitHub |
 | 国内正式网站 | 还没有（要备案和审图号） | — |
 | 域名 | `chinamap.app`，指向 Vercel；在哪买的、每年多少钱，待你补 | 你 |
 | 数据库 | 没有，也不需要：数据都是文件 | — |
