@@ -371,3 +371,11 @@
 - 谁定的：用户（2026-11-30，回复「发布嘛」）
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：.github/workflows/pages.yml, tools/build_site.py, docs/plans/2026-11-30-public-beta.md
+
+### 2026-12-01 · chinamap.app 显示公测版
+- 决定：Vercel 上的 china-gmap-design-freeze 项目（域名 www.chinamap.app、chinamap.app）改成和 GitHub Pages 一样，用 tools/build_site.py 生成公测版来发布，不再直接发布设计稿原型；正式版的来源分支改成 main（这一步在 Vercel 设置里，由用户改）。
+- 为什么：用户问怎么把 Vercel 项目和 GitHub 绑起来时发现，它早已绑好，但 chinamap.app 公开的是完整设计稿（含示意的历史人物和年份、设计说明），和 2026-11-30「只上真数据部分」的决定相反；而且它把工作分支当正式版，没给用户看过的改动会直接上线。用户回复「要让 chinamap.app 改成显示公测版」。
+- 放弃了：chinamap.app 继续显示设计稿。
+- 谁定的：用户（2026-12-01）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：tools/build_site.py, .github/workflows/pages.yml, PROJECT-CARD.md

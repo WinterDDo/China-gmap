@@ -31,6 +31,11 @@ DATA = ["cities.json", "cityview.json", "dem.json", "dem.png", "flows.json", "ge
 # the terrain and land-cover pictures are numbers stored as pixels (height = red * 256 + green): the site serves them as
 # lossless WebP, the very same pixels in about two thirds of the bytes (checked pixel for pixel on every build)
 WEBP = ["dem.png", "lc.png", "lc2.png"]
+try:        # a build machine without Pillow (Vercel's, if its install step fails) ships the PNGs: the same pixels, larger
+    import PIL.Image  # noqa: F401
+    HAVE_PIL = True
+except ImportError:
+    HAVE_PIL = False
 FONTS = {"ma-shan-zheng": [400], "noto-sans-sc": [300, 400, 500, 700], "noto-serif-sc": [400, 600, 900]}   # what the page asks Google for
 FONT_VERSION = "5.3.1"
 GOOGLE = re.compile(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*|<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">')
@@ -38,15 +43,17 @@ TITLE = "江山图鉴 · 千里江山里的中国城市"
 DESCRIPTION = "一张千里江山画风的中国城市地图：338 座城的人口、收入、产业和山水，每个数字都能点回官方原文。公测版。"
 
 
-def page(src_html):
+def page(src_html, webp_too=None):
     """The prototype's page, marked for site mode, with a proper document head."""
+    webp_too = HAVE_PIL if webp_too is None else webp_too
     body = re.sub(r"<title>[^<]*</title>", "", src_html, count=1)
     body = re.sub(r'<meta charset="utf-8">\s*', "", body, count=1)
     body = re.sub(r'<meta name="viewport"[^>]*>\s*', "", body, count=1)
     assert "data-site" in body, "the prototype has no site mode"
     for f in WEBP:
         assert body.count(f'"data/{f}"') == 1, f
-        body = body.replace(f'"data/{f}"', f'"data/{f[:-4]}.webp"')
+        if webp_too:
+            body = body.replace(f'"data/{f}"', f'"data/{f[:-4]}.webp"')
     body, n = GOOGLE.subn("", body)
     assert n == 3, f"expected Google Fonts' two preconnects and one stylesheet, found {n}"
     head = ("<!doctype html>\n<html lang=\"zh-CN\" data-site>\n<head>\n<meta charset=\"utf-8\">\n"
@@ -104,7 +111,7 @@ def build(out, with_fonts=True):
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page(html))
     for f in DATA:
         p = os.path.join(SRC, "data", f)
-        if f in WEBP:
+        if f in WEBP and HAVE_PIL:
             webp(p, os.path.join(out, "data", f[:-4] + ".webp"))
         elif os.path.exists(p):           # transport.json waits for the owner's download; the page says so when it is missing
             shutil.copy2(p, os.path.join(out, "data", f))
