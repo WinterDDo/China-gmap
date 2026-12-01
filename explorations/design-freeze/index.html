@@ -1407,6 +1407,16 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .insc16 .ln { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 4px; background: color-mix(in srgb, var(--leaf) 90%, transparent); font: 600 17px/1.5 var(--serif); }
 .insc16 .hint { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
 .app[data-app="desk"] .cpanel { bottom: auto; max-height: calc(100% - 72px); background: #fbf6ea; border: 1px solid rgba(58,46,38,.26); border-radius: 3px; box-shadow: 0 22px 46px -24px rgba(40,25,10,.55); }
+/* 5.17: one thing after another. The note waits for the camera to set off, unrolls downward, then its parts rise in turn */
+.app[data-app="desk"] .cpanel.unroll { animation: note-in .42s .22s backwards cubic-bezier(.2,.8,.2,1); }
+@keyframes note-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }   /* transform and opacity only: the compositor moves it, nothing repaints */
+.app[data-app="desk"] .cpanel.intro .jn-head, .app[data-app="desk"] .cpanel.intro .jn > * { animation: rise16 .45s backwards cubic-bezier(.2,.8,.2,1); }
+.app[data-app="desk"] .cpanel.intro .jn-head { animation-delay: .24s; }
+.app[data-app="desk"] .cpanel.intro .jn > :nth-child(1) { animation-delay: .3s; } .app[data-app="desk"] .cpanel.intro .jn > :nth-child(2) { animation-delay: .37s; }
+.app[data-app="desk"] .cpanel.intro .jn > :nth-child(3) { animation-delay: .44s; } .app[data-app="desk"] .cpanel.intro .jn > :nth-child(4) { animation-delay: .51s; }
+.app[data-app="desk"] .cpanel.intro .jn > :nth-child(n+5) { animation-delay: .58s; }
+@keyframes rise16 { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .app[data-app="desk"] .cpanel.unroll, .app[data-app="desk"] .cpanel.intro .jn-head, .app[data-app="desk"] .cpanel.intro .jn > * { animation: none; } }
 .app[data-app="desk"] .cpanel::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(178,58,43,.22); border-radius: 2px; pointer-events: none; }
 .jn-head { padding: 18px 18px 6px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
 .jn-head .seal { --s: 46px; } .jn-head h2 { margin: 0; font: 400 40px/1 var(--brush); } .jn-head .meta { font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
@@ -2166,7 +2176,10 @@ function drawOverlays(app) {
   for (const c of vis) { const [x, y] = toPx(v, c.x, c.y);
     if (c.tier < minTier && c.id !== SEL) { if (app.cfg.noDots) continue; ctx.fillStyle = DAY.seal; ctx.beginPath(); ctx.arc(x, y, 1.8 * u, 0, 7); ctx.fill(); app.hits.push({ x, y, r: 6 * u, city: c }); continue; }
     const kk = kOf(c); drawTown(ctx, x, y, c.tier, kk); const hw = [5, 9, 12, 14][c.tier] * kk, hh = TOWN_H[c.tier] * kk; app.hits.push({ x, y: y - hh / 2, r: Math.max(hw, 7 * u), city: c }); }
-  if (OPEN) drawProvince(app, ctx, u, v, OPEN);
+  { const now = performance.now(), sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+    if (OPEN !== app.openPrev) { if (app.openPrev) app.provOut = { pid: app.openPrev, t0: now }; if (OPEN) app.provIn = now; app.openPrev = OPEN; }
+    if (app.provOut && app.provOut.pid !== OPEN) { const k = 1 - (now - app.provOut.t0) / 450; if (k > 0) drawProvince(app, ctx, u, v, app.provOut.pid, false, sm(k)); else app.provOut = null; }
+    if (OPEN) drawProvince(app, ctx, u, v, OPEN, false, RM() ? 1 : sm((now - app.provIn) / 700)); }
   // 3. banners (least important first so the important ones sit on top)
   for (const [c, x, by] of banners.slice().reverse()) { const isSel = c.id === SEL, sk = springK(app, c.id); if (sk !== 1) { ctx.save(); ctx.translate(x, by); ctx.scale(sk, sk); ctx.translate(-x, -by); } if (cvOn && !isSel) ctx.globalAlpha = .42; const b = drawBanner(ctx, c, x, by, tu, { selected: isSel, yields: withYields || isSel || sk !== 1 }); ctx.globalAlpha = 1; if (sk !== 1) ctx.restore(); app.hits.push({ rect: b, city: c });
     if (isSel) drawSeal(ctx, b[0] - 13 * tu, b[1] + 9 * tu, 22 * tu, (app.cfg.selSeal && app.cfg.selSeal()) || c.n.slice(0, 2), tu, 7); }
@@ -2197,15 +2210,28 @@ function makeApp(root, cfg) { const cv = $$("canvas.map", root), app = { root, c
   app.bctx = app.base.getContext("2d"); app.zoom = () => app.view.s / app.home.s * (cfg.zb || 1); APPS.push(app); return app; }
 function layout(app, keepView) {
   const W0 = app.cfg.w, H0 = app.cfg.h, dpr = Math.min(window.devicePixelRatio || 1, 2), box = app.root.getBoundingClientRect(), u = clamp(dpr * box.width / W0, 1, 2.2);
-  const old = app.u; app.u = u; app.canvas.width = app.base.width = app.fade.width = Math.round(W0 * u); app.canvas.height = app.base.height = app.fade.height = Math.round(H0 * u); if (app.fx) { app.fx.width = app.canvas.width; app.fx.height = app.canvas.height; }
+  const old = app.u; app.u = u; const cw = Math.round(W0 * u), ch = Math.round(H0 * u);
+  // setting a canvas's size wipes it, even to the same size: only on a real resize, so a fly keeps its picture (5.17)
+  if (app.canvas.width !== cw || app.canvas.height !== ch) { app.canvas.width = app.base.width = app.fade.width = cw; app.canvas.height = app.base.height = app.fade.height = ch; app.baseView = null; app.worldKey = null; if (app.fx) { app.fx.width = cw; app.fx.height = ch; } }
   const a = app.cfg.area(), f = fit(app.cfg.bbox ? app.cfg.bbox() : [0, 0, FR.w, FR.h], a[0] * u, a[1] * u, a[2] * u, a[3] * u); app.home = { s: f.s, ox: f.ox, oy: f.oy };
   if (!keepView || !app.view || !old) app.view = { ...app.home }; else { const r = u / old; app.view = { s: app.view.s * r, ox: app.view.ox * r, oy: app.view.oy * r }; }
   app.inset = app.cfg.inset ? app.cfg.inset() : null; app.scale = app.cfg.scale ? app.cfg.scale() : null; app.blocked = app.cfg.blocked ? app.cfg.blocked().map(b => b.map(q => q * u)) : null; }
 function frame(app) { const ctx = app.ctx, b = app.baseView, v = app.view; ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (!b || Math.abs(b.s - v.s) > 1e-9 || b.ox !== v.ox || b.oy !== v.oy) { ctx.fillStyle = "#dfe3d4"; ctx.fillRect(0, 0, app.canvas.width, app.canvas.height); }
+  const W = app.canvas.width, H = app.canvas.height, kb = b ? v.s / b.s : 0, bx = b ? v.ox - b.ox * kb : 0, by = b ? v.oy - b.oy * kb : 0;
+  if (!b || bx > .5 || by > .5 || bx + W * kb < W - .5 || by + H * kb < H - .5) { ctx.fillStyle = "#dfe3d4"; ctx.fillRect(0, 0, W, H);   // the cached picture does not fill the view: the whole map underneath
+    const w = app.world && app.worldView; if (w) { const k = v.s / w.s; ctx.setTransform(k, 0, 0, k, v.ox - w.ox * k, v.oy - w.oy * k); ctx.imageSmoothingEnabled = true; ctx.drawImage(app.world, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0); } }
   if (b) { const k = v.s / b.s; ctx.setTransform(k, 0, 0, k, v.ox - b.ox * k, v.oy - b.oy * k); ctx.imageSmoothingEnabled = true; ctx.drawImage(app.base, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0); }
   drawOverlays(app); if (app.cfg === DESK) { const col = $("[data-colophon]", app.root); if (col) col.style.opacity = app.zoom() > 1.5 ? 0 : 1; } }
-function full(app) { renderBase(app); frame(app); }
+function full(app) { renderBase(app); frame(app); if (app.cfg.world && app.worldKey !== worldKey(app)) { clearTimeout(app.worldT); app.worldT = setTimeout(() => renderWorld(app), 60); } }
+/* the whole map once, at a fixed scale: drawn under the current picture while the camera moves, so a fly never shows bare paper (5.17) */
+function worldKey(app) { return [S.lens, EN() ? 1 : 0, app.canvas.width, app.canvas.height, app.cfg.lens ? app.cfg.lens() : ""].join("|"); }
+function renderWorld(app) { const k = worldKey(app); if (app.worldKey === k) return; const cv = app.world || (app.world = document.createElement("canvas")), W = Math.max(app.canvas.width, app.canvas.height);
+  cv.width = W; cv.height = Math.round(W * FR.h / FR.w); const keep = { base: app.base, bctx: app.bctx, view: app.view, bv: app.baseView }, wv = fit([0, 0, FR.w, FR.h], 0, 0, cv.width, cv.height);
+  app.base = cv; app.bctx = cv.getContext("2d"); app.view = { s: wv.s, ox: wv.ox, oy: wv.oy };
+  try { renderBase(app); app.worldView = { ...app.view }; app.worldKey = k; } finally { app.base = keep.base; app.bctx = keep.bctx; app.view = keep.view; app.baseView = keep.bv; } }
+/* the end of a fly: the soft picture of the last frame melts into the sharp one instead of snapping (5.17) */
+function sharpen(app) { const f = app.fade; if (!f || RM()) { full(app); return; } const fx = f.getContext("2d"); fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, f.width, f.height); fx.drawImage(app.canvas, 0, 0);
+  f.style.webkitMaskImage = f.style.maskImage = ""; f.style.transition = "none"; f.style.opacity = 1; full(app); requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = "opacity .32s ease-out"; f.style.opacity = 0; })); }
 let settleT = new Map();
 function settle(app, ms = 140) { clearTimeout(settleT.get(app)); settleT.set(app, setTimeout(() => full(app), ms)); }
 function clampView(app, v) { const s = clamp(v.s, app.home.s * .85, app.home.s * 9); const k = s / v.s, W = app.canvas.width, H = app.canvas.height, cx = W / 2, cy = H / 2;
@@ -2213,16 +2239,23 @@ function clampView(app, v) { const s = clamp(v.s, app.home.s * .85, app.home.s *
   const mx = FR.w * s, my = FR.h * s; ox = clamp(ox, W * .5 - mx, W * .5); oy = clamp(oy, H * .5 - my, H * .5); return { s, ox, oy }; }
 function zoomAt(app, px, py, f) { const v = app.view, s = clamp(v.s * f, app.home.s * .85, app.home.s * 9), k = s / v.s; app.view = { s, ox: px - (px - v.ox) * k, oy: py - (py - v.oy) * k }; frame(app); settle(app); updateZoomLabel(); }
 let flying = null;
+/* the camera's path: van Wijk and Nuij's smooth zoom, as in map software. It pulls back while it crosses and pushes in on
+   arrival; the point under the centre moves in a straight line, so the view never swerves off to one side (5.17) */
+function zoomPath(c0, w0, c1, w1) { const dx = c1[0] - c0[0], dy = c1[1] - c0[1], d2 = dx * dx + dy * dy, R = Math.SQRT2;
+  if (d2 < 1e-9) { const S = Math.log(w1 / w0) / R; return { S, at: t => [c0[0] + t * dx, c0[1] + t * dy, w0 * Math.exp(R * t * S)] }; }
+  const d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + 4 * d2) / (4 * w0 * d1), b1 = (w1 * w1 - w0 * w0 - 4 * d2) / (4 * w1 * d1), r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (r1 - r0) / R;
+  return { S, at: t => { const s = t * S, ch = Math.cosh(r0), q = w0 / (2 * d1) * (ch * Math.tanh(R * s + r0) - Math.sinh(r0)); return [c0[0] + q * dx, c0[1] + q * dy, w0 * ch / Math.cosh(R * s + r0)]; } }; }
 function flyTo(app, target, ms = 650) { const from = { ...app.view }, t0 = performance.now(); cancelAnimationFrame(flying);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { app.view = target; full(app); updateZoomLabel(); return; }
-  const W = app.canvas.width, fc = [(W / 2 - from.ox) / from.s, (app.canvas.height / 2 - from.oy) / from.s], tc = [(W / 2 - target.ox) / target.s, (app.canvas.height / 2 - target.oy) / target.s], dip = ms >= 500 ? clamp(Math.hypot(fc[0] - tc[0], fc[1] - tc[1]) * Math.min(from.s, target.s) / W * .9, 0, .5) : 0;
-  const step = now => { const raw = clamp((now - t0) / ms, 0, 1), p = ease(raw); const s = Math.exp(Math.log(from.s) + (Math.log(target.s) - Math.log(from.s)) * p - dip * Math.sin(Math.PI * raw));
-    app.view = { s, ox: from.ox + (target.ox - from.ox) * p, oy: from.oy + (target.oy - from.oy) * p }; frame(app); if (p < 1) flying = requestAnimationFrame(step); else { full(app); updateZoomLabel(); } };
+  if (ms <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) { app.view = target; full(app); updateZoomLabel(); return; }
+  const W = app.canvas.width, H = app.canvas.height, mid = v => [(W / 2 - v.ox) / v.s, (H / 2 - v.oy) / v.s], path = zoomPath(mid(from), W / from.s, mid(target), W / target.s);
+  const dur = ms >= 500 ? clamp(520 + Math.abs(path.S) * 430, ms * .85, 1500) : ms;
+  const step = now => { const raw = clamp((now - t0) / dur, 0, 1), [cx, cy, w] = path.at(ease(raw)), s = W / w;
+    app.view = raw < 1 ? { s, ox: W / 2 - cx * s, oy: H / 2 - cy * s } : { ...target }; frame(app); if (raw < 1) flying = requestAnimationFrame(step); else { sharpen(app); updateZoomLabel(); } };
   flying = requestAnimationFrame(step); }
 function viewOn(app, c, zoom) { const a = app.cfg.area(), u = app.u, s = Math.max(app.view.s, app.home.s * zoom); const cx = (a[0] + a[2] / 2) * u, cy = (a[1] + a[3] * .55) * u; return { s, ox: cx - c.x * s, oy: cy - c.y * s }; }
 function updateZoomLabel() { const a = APPS[0]; if (!a || !a.view) return; const z = a.zoom(), i = z < 1.6 ? 0 : z < 2.6 ? 1 : z < 4.5 ? 2 : 3; $$("[data-zoomlv]").forEach(el => el.textContent = T.zoom[EN() ? 1 : 0][i]); }
 
-const DESK = { cityView: true, w: 1440, h: 900, prov: () => S.city ? null : D16.prov, bannerOnly: () => !S.city && D16.prov ? new Set(provCities(D16.prov).map(c => c.id)) : null, person: () => S.city && D16.person, area: () => S.city ? [0, 48, 1440 - 392, 852] : [0, 48, 1440, 852],
+const DESK = { cityView: true, world: true, w: 1440, h: 900, prov: () => S.city ? null : D16.prov, bannerOnly: () => !S.city && D16.prov ? new Set(provCities(D16.prov).map(c => c.id)) : null, person: () => S.city && D16.person, area: () => S.city ? [0, 48, 1440 - 392, 852] : [0, 48, 1440, 852],
   inset: () => ({ x: (S.city ? 1440 - 392 : 1440) - 14, y: 900 - 14, w: 190 }), scale: () => ({ x: (S.city ? 1440 - 392 : 1440) - 214, y: 900 - 22 }),
   blocked: () => [[0, 0, 1440, 54], [0, 900 - 250, 340, 250], [0, 48, 120, 210], ...(S.city ? [[1440 - 392, 48, 392, 852]] : []), [(S.city ? 1440 - 392 : 1440) - 210, 900 - 285, 210, 285], [(S.city ? 1440 - 392 : 1440) - 60, 54, 60, 160]] };
 const PHONE = { w: 390, h: 844, area: () => [0, 134, 390, 844 - 134 - 330], bbox: () => [900, 1500, 5400, 4300], inset: () => ({ x: 390 - 8, y: 844 - 330 - 8, w: 72 }), scale: () => null, blocked: () => [[0, 0, 390, 138], [0, 470, 390, 374], [306, 404, 84, 110]] };
@@ -2281,7 +2314,7 @@ function cityHTML(c, compact) {
     <div class="block"><h4>${ZH("城市家底", "The city's stock")}${iB("gdp")}<small>2023</small></h4>${stockHTML(c)}</div>${peers}${src}</div>`; }
 function renderPanels(anim) { const c = S.city && BYID.get(S.city);
   $$("[data-panel]").forEach(el => { const app = el.closest(".app"); if (!c) { el.hidden = true; app.classList.remove("has-panel"); return; } el.hidden = false; app.classList.add("has-panel"); el.innerHTML = cityHTML(c, false) + `<div class="m-popwrap d-popwrap"></div>`;
-    if (anim) { el.classList.remove("unroll"); void el.offsetWidth; el.classList.add("unroll"); } else { const s = el.querySelector(".seal"); s && s.classList.remove("stamp"); } });
+    if (anim) { el.classList.remove("unroll", "intro"); void el.offsetWidth; el.classList.add("unroll", "intro"); clearTimeout(el._intro); el._intro = setTimeout(() => el.classList.remove("intro"), 1700); } else { const s = el.querySelector(".seal"); s && s.classList.remove("stamp"); } });
   $$("[data-psheet]").forEach(el => { el.innerHTML = `<div class="handle"></div>` + (c ? cityHTML(c, true) : ""); if (!anim) { const s = el.querySelector(".seal"); s && s.classList.remove("stamp"); } }); }
 function almanacHTML(page) { const en = EN(), pages = [["about", "关于", "About"], ["map", "地图说明", "About the map"], ["sources", "数据来源", "Sources"], ["lenses", "透镜", "Lenses"]];
   const body = { about: en ? `<h2>Jiangshan Atlas</h2><p>The real People's Republic of China as a painted, playable map. Terrain comes from elevation and land cover, cities carry real population and output, and lenses colour every prefecture by a figure. Every number traces back to a public source.</p><p>Adapted from Andrej Karpathy's usaciv (MIT).</p>` : `<h2>江山图鉴</h2><p>把真实的中华人民共和国画成一幅可以玩的设色地图：地貌来自高程与土地覆盖，城市带着真实的人口与产出，透镜按指标为每个地级区着色。每一个数字都能追溯到公开出处。</p><p>改编自 Andrej Karpathy 的 usaciv（MIT 许可）。</p>`,
@@ -2346,7 +2379,7 @@ function drawInkDemo(p) { const cv = $("[data-mo-ink]"); const b = cv.getBoundin
 /* ================= interactions ================= */
 function setLang(l) { S.lang = l; try { localStorage.setItem(LANGKEY, l); } catch (e) { } const n = document.querySelector(".lang-note"); if (n) n.remove(); refresh(); }
 function refresh() { const dl = $("[data-dloading]"); if (dl) dl.remove(); renderI18n(); renderYields(); renderBoard(); renderColophon(); renderLensDock(); renderPanels(false); renderAlmanac(); renderSpec(); renderV4(); renderV5(); renderV6(); if (!M.loaded) { M.loaded = true; if (location.hash.startsWith("#m/")) mRestore(location.hash); else if (location.hash.startsWith("#d/")) setTimeout(() => { dRestore(location.hash); const sd = document.getElementById("s-desk"); if (sd) sd.scrollIntoView(); }, 0); } renderMob(); renderScore(); renderDScore(); renderLangSec(); for (const a of APPS) { layout(a, true); full(a); } updateZoomLabel(); }
-function selectCity(id, fly = true) { const had = !!S.city; S.city = id; D16.prov = (BYID.get(id) || {}).prov || D16.prov; D16.person = null; D16.flows = false; D16.q = null; S.county = S.countyNext || (id === dHome() ? S.homeCounty || null : null); S.countyNext = null; S.board = null; S.dexp = null; S.dfix = false; if (BYID.has(id)) { mVisit(id); dPush(); } renderBoard(); renderYields(); renderPanels(true); snd("stamp"); setTimeout(() => { const p = $("[data-panel]:not([hidden])"); if (p) { countUp(p); spatter(p.querySelector(".cp-head .seal"), 16); } }, 90);
+function selectCity(id, fly = true) { const had = !!S.city; S.city = id; D16.prov = (BYID.get(id) || {}).prov || D16.prov; D16.person = null; D16.flows = false; D16.q = null; S.county = S.countyNext || (id === dHome() ? S.homeCounty || null : null); S.countyNext = null; S.board = null; S.dexp = null; S.dfix = false; if (BYID.has(id)) { mVisit(id); dPush(); } renderBoard(); renderYields(); renderPanels(true); snd("stamp"); setTimeout(() => { const p = $("[data-panel]:not([hidden])"); if (p) { countUp(p); spatter(p.querySelector(".jn-head .seal, .cp-head .seal"), 16); } }, RM() ? 90 : 520);
   for (const a of APPS.filter(x => x.cfg === DESK || x.cfg === PHONE)) { const keep = { ...a.view }; layout(a, true); a.view = keep; const c = BYID.get(id);
     if (a.cfg === DESK && fly) flyTo(a, prefFit(a, c) || viewOn(a, c, 2.4), 950); else if (a.cfg === PHONE) { a.view = { ...a.home }; full(a); } else full(a); } renderD16(); }
 function lensChange(id) { S.lens = id; dPush(true); renderLensDock(); snd("flip"); for (const a of APPS.filter(x => !x.cfg.lens)) { const anim = !RM(); if (anim) { const f = a.fade.getContext("2d"); f.setTransform(1, 0, 0, 1, 0, 0); f.clearRect(0, 0, a.fade.width, a.fade.height); f.drawImage(a.canvas, 0, 0); }
@@ -2960,7 +2993,7 @@ function drawCityFlows(app, ctx, u, v, now) { if (!D16.flows) return; const c = 
     const lp = f.inflow ? a : b; if (Math.hypot(x1 - x0, y1 - y0) > 70 * u) { ctx.font = `600 ${11 * u}px "Noto Serif SC", serif`; ctx.textAlign = "center"; ctx.textBaseline = "top"; haloText(ctx, `${PROVNAME(d.p)} ${Math.round(d.s * 100)}%`, lp[0], lp[1] + 7 * u, "#1f4658", "rgba(246,239,224,.92)", 3.2 * u); } ctx.restore(); }); }
 function drawFx(app, now) { const cv = app.fx; if (!cv) return; const ctx = cv.getContext("2d"), v = app.view, u = app.u, z = app.zoom(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
   const dt = FX.last ? Math.min(.1, (now - FX.last) / 1000) : 0; FX.last = now;
-  const ca = clamp((2.8 - z) / 1.3, 0, 1) * .62; if (ca > .01) for (const c of FX.clouds) { c.x += c.v * dt; if (c.x > FR.w + 400) c.x = -400; const [x, y] = toPx(v, c.x, c.y), img = FX.imgs[c.img], w = img.width * c.s * v.s * 2.2, h = img.height * c.s * v.s * 2.2; ctx.globalAlpha = ca; ctx.drawImage(img, x - w / 2, y - h / 2, w, h); }
+  const ca = clamp((2.8 - z) / 1.3, 0, 1) * .62; if (ca > .01) for (const c of FX.clouds) { c.x += c.v * dt; if (c.x > FR.w + 400) c.x = -400; const pz = Math.pow(z, .5), [x0, y0] = toPx(v, c.x, c.y), x = cv.width / 2 + (x0 - cv.width / 2) * pz, y = cv.height / 2 + (y0 - cv.height / 2) * pz, img = FX.imgs[c.img], w = img.width * c.s * v.s * 2.2 * pz, h = img.height * c.s * v.s * 2.2 * pz; ctx.globalAlpha = ca; ctx.drawImage(img, x - w / 2, y - h / 2, w, h); }
   ctx.globalAlpha = 1;
   if (z > 1.15) { const bs = clamp(z * .5, .75, 1.7) * u; for (const b of FX.boats) { b.d += b.v * dt; if (b.d < 0) b.d += b.ln.L; if (b.d > b.ln.L) b.d -= b.ln.L; const p = along(b.ln, b.d), [x, y] = toPx(v, p[0], p[1]); if (x > -20 && y > -20 && x < cv.width + 20 && y < cv.height + 20) drawBoat(ctx, x, y, bs, Math.cos(p[2]) * Math.sign(b.v) >= 0 ? 1 : -1); } }
   if (z < 2.2) for (const b of FX.birds) { b.x += b.v * dt; if (b.x > FR.w + 300) b.x = -300; const [x, y] = toPx(v, b.x, b.y + Math.sin(now / 1600 + b.ph) * 40); drawBirds(ctx, x, y, u, now / 170 + b.ph); }
@@ -3373,7 +3406,7 @@ function mObPick(id, cty) { const c = BYID.get(id); if (!c) return; const hit = 
   setTimeout(() => { full(MAPP); const r = MAPP.canvas.getBoundingClientRect(), k = r.width / MAPP.canvas.width, v = MAPP.view; spatterAt(r.left + (v.ox + c.x * v.s) * k, r.top + (v.oy + c.y * v.s) * k - 20, 22); snd("stamp");
     mToast(`${seal("吾乡")}<span>${SITE ? ZH(`已认 ${c.n} 为家乡`, `${c.en} is your hometown`) : ZH(`已认 ${c.n} 为家乡 · 你是第 1,285 位`, `${c.en} is your hometown · No. 1,285`)}</span>`); setTimeout(() => { M.ob = 2; renderMob("card"); }, RM() ? 0 : 900); }, RM() ? 50 : 1400); }
 function initMob() { const el = $("[data-mmap]"); if (!el) return;
-  MAPP = makeApp(el, { cityView: true, w: 390, h: 844, prov: () => M.city || M.tab !== "map" ? null : M.prov, bannerOnly: () => !M.city && M.prov && M.tab === "map" ? new Set(provCities(M.prov).map(c => c.id)) : null, person: () => M.city && M.person, ts: () => M.big ? 1.32 : 1.15, area: () => [0, 100, 390, 844 - 100 - 84 - 150], bbox: () => [900, 1500, 5400, 4300], sel: () => M.city, selSeal: () => M.city && M.city === M.home ? "吾乡" : null, lens: () => M.lens === "pop" ? (M.year === 2020 ? "pop20" : "pop23") : M.lens, quota: 9, over: drawMobOver, hl: () => M.city,
+  MAPP = makeApp(el, { cityView: true, world: true, w: 390, h: 844, prov: () => M.city || M.tab !== "map" ? null : M.prov, bannerOnly: () => !M.city && M.prov && M.tab === "map" ? new Set(provCities(M.prov).map(c => c.id)) : null, person: () => M.city && M.person, ts: () => M.big ? 1.32 : 1.15, area: () => [0, 100, 390, 844 - 100 - 84 - 150], bbox: () => [900, 1500, 5400, 4300], sel: () => M.city, selSeal: () => M.city && M.city === M.home ? "吾乡" : null, lens: () => M.lens === "pop" ? (M.year === 2020 ? "pop20" : "pop23") : M.lens, quota: 9, over: drawMobOver, hl: () => M.city,
     inset: () => ({ x: 390 - 8, y: 844 - 84 - 158, w: 64 }), scale: () => null, blocked: () => [[0, 0, 390, 104], [0, 844 - 84 - 160, 390, 244], [334, 100, 56, 110]] });
   bindMobMap(MAPP); mLoad();
   document.addEventListener("click", e => { const r = mRoot(); if (!r || (!r.contains(e.target) && !e.target.closest('[data-m="restart"]'))) return; const b = e.target.closest("[data-mtab],[data-m],[data-mgo],[data-mob],[data-mob16],[data-mperson],[data-mstop],[data-m6pick],[data-m6pk]"); if (!b) return; const k = b.dataset.m;
@@ -3526,7 +3559,8 @@ function mRestore(h) { const p = (h || "").replace(/^#/, "").split("/"); if (p[0
   renderMob(); if (M.city && MAPP && MAPP.home && BYID.get(M.city)) flyTo(MAPP, mTarget(BYID.get(M.city), 2.6), 0); M.restoring = false; return true; }   // on a reload the map is not laid out yet
 function mBack() { if (M.exp || M.fix) { M.exp = null; M.fix = null; } else if (M.modal) M.modal = null; else if (M.view) M.view = null; else if (M.sheet === "full") M.sheet = "peek"; else if (M.city) M.city = null; else if (M.tab !== "map") M.tab = "map"; renderMob(); mPush(); }
 let DLS = null; (async () => { try { if (window.claude && window.claude.use) DLS = await window.claude.use("downloads"); } catch (e) { DLS = null; } })();
-window.__jsatlas = { map: () => MAPP, state: () => M, desk: () => APPS[0], pool: id => poolOf(BYID.get(id)), poolLoad };
+window.__jsatlas = { map: () => MAPP, state: () => M, desk: () => APPS[0], pool: id => poolOf(BYID.get(id)), poolLoad,
+  probe: () => ({ prefAt, P, provCities, toPx, D16, renderBase, renderWorld }), frame, full, go: (k, id) => k === 'prov' ? deskProv(id) : selectCity(id) };   // for the check scripts (tools/, scratch): where a click lands, what a frame costs
 /* ================= 城市视图：一座城放大后看到的细节（借鉴 usaciv 的 City View） ================= */
 const CVK = { relic: ["保", "#2d5e78", ["全国重点文物保护单位", "National heritage site"]], whs: ["遗", "#b23a2b", ["世界遗产", "World Heritage"]], park: ["园", "#3d7a4f", ["国家公园", "National park"]], a5: ["景", "#b8862b", ["5A 景区", "5A scenic area"]], uni: ["学", "#2d5e78", ["双一流大学", "Double First-Class university"]],
   air: ["机", "#4b4a63", ["机场", "Airport"]], port: ["港", "#2d6e78", ["港口", "Port"]], power: ["电", "#7a5a2a", ["电站", "Power plant"]], mine: ["矿", "#6b5a4a", ["矿山", "Mine"]], oil: ["油", "#3a3a3a", ["油气田", "Oil & gas field"]] };
@@ -4013,10 +4047,10 @@ function renderD16(fresh) { const a = APPS[0]; if (!a) return; const cr = $("[da
   ins.innerHTML = `<div class="nm">${escH(provName(D16.prov))}</div><div class="ln">${cs.length ? ZH(`${cs.length} 座城`, `${cs.length} cities`) + (top ? ZH(`，人最多是${top.n}（${fmtPopShort(top.pop)}）`, `; most people in ${top.en} (${fmtPopShort(top.pop)})`) : "") : ZH("暂无这里的城市数据", "No city data here yet")}</div>${cs.length ? `<div class="hint">${ZH("点省里的一座城看看", "Click a city in it")}</div>` : ""}`;
   ins.hidden = false; if (fresh && !RM()) { ins.classList.remove("on"); void ins.offsetWidth; } ins.classList.add("on"); }
 /* the province drawn on the map: everything else misted, the province edged in cinnabar; the province under the cursor lit */
-function drawProvince(app, ctx, u, v, pid, hover) { const p = provRec(pid); if (!p) return; const W = app.canvas.width, H = app.canvas.height, m = new DOMMatrix([v.s, 0, 0, v.s, v.ox, v.oy]);
+function drawProvince(app, ctx, u, v, pid, hover, alpha = 1) { const p = provRec(pid); if (!p || alpha <= 0) return; const W = app.canvas.width, H = app.canvas.height, m = new DOMMatrix([v.s, 0, 0, v.s, v.ox, v.oy]);
   if (hover) { const q = new Path2D(); q.addPath(p.path, m); ctx.fillStyle = "rgba(255,249,232,.24)"; ctx.fill(q); ctx.strokeStyle = "rgba(43,35,29,.55)"; ctx.lineWidth = 1.3 * u; ctx.stroke(q); return; }
-  const q = new Path2D(); q.rect(0, 0, W, H); q.addPath(p.path, m); ctx.fillStyle = "rgba(236,226,200,.56)"; ctx.fill(q, "evenodd");
-  strokeMap(ctx, v, p.path, "rgba(246,239,224,.9)", 5 * u); strokeMap(ctx, v, p.path, "#b23a2b", 2.2 * u); }
+  ctx.save(); ctx.globalAlpha = alpha; const q = new Path2D(); q.rect(0, 0, W, H); q.addPath(p.path, m); ctx.fillStyle = "rgba(236,226,200,.56)"; ctx.fill(q, "evenodd");
+  strokeMap(ctx, v, p.path, "rgba(246,239,224,.9)", 5 * u); strokeMap(ctx, v, p.path, "#b23a2b", 2.2 * u * (.6 + .4 * alpha)); ctx.restore(); }
 /* ---------- historical people (CBDB 2025-10-10, data/people.json, loaded when first needed) ---------- */
 function peopleLoad() { if (D16.peopleP) return D16.peopleP; return D16.peopleP = fetch("data/people.json").then(r => r.ok ? r.json() : null).then(d => { D16.people = d; return d; }).catch(() => (D16.people = false)); }
 const KIND16 = { 籍: ["生于此", "Born here"], 居: ["住过", "Lived here"], 官: ["在此做官", "Served here"], 葬: ["葬于此", "Buried here"] };
