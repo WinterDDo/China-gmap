@@ -30,6 +30,39 @@ from pipeline.check import _is_quoted, _quoted_numbers  # noqa: E402  the same "
 
 SRC = os.path.join(ROOT, "explorations", "design-freeze", "data")
 SITE = "https://www.chinamap.app"
+# Anonymous visit counts (Vercel Web Analytics; the owner chose this 2026-12-02, docs/DECISIONS.md). Runs only on chinamap.app,
+# so previews, the GitHub Pages copy and local checks count nothing. No cookies; Vercel's visitor hash resets daily.
+# One page view per page load, sent by hand: the app keeps its views in the address after "#", and automatic tracking
+# would count every city opened as another view. Each action below is counted once per page load, with no details;
+# "back" means this browser already holds something the site saved on an earlier visit (only yes, never what it holds).
+# The about page says exactly this; change both together.
+VISIT_COUNT = """<script>
+(function () {
+  if (!/(^|\\.)chinamap\\.app$/.test(location.hostname)) return;
+  var w = window, once = {};
+  w.va = w.va || function () { (w.vaq = w.vaq || []).push(arguments); };
+  w.va("beforeSend", function (e) { e.url = String(e.url).split("#")[0]; return e; });
+  w.jsCount = function (n) { if (once[n]) return; once[n] = 1; w.va("event", { name: n }); };
+  try { for (var i = 0; i < localStorage.length; i++) if (/^jsatlas/.test(localStorage.key(i))) { w.jsCount("back"); break; } } catch (x) { }
+  ["pushState", "replaceState"].forEach(function (k) {
+    var f = history[k]; if (!f) return;
+    history[k] = function (s, t, u) {
+      var r = f.apply(this, arguments);
+      try {
+        var h = String(u || "").split("#")[1] || "", m = /^(?:s-|m\\/)(archive|duel|guess|cards|pk|album|me)\\b/.exec(h);
+        if (/(^|\\/)\\d{6}(\\/|$)/.test(h)) w.jsCount("city");
+        if (m) w.jsCount(m[1] === "duel" ? "pk" : m[1]);
+      } catch (x) { }
+      return r;
+    };
+  });
+  w.va("pageview", { path: location.pathname });
+  var s = document.createElement("script");
+  s.defer = true; s.src = "/_vercel/insights/script.js"; s.setAttribute("data-disable-auto-track", "1");
+  document.head.appendChild(s);
+})();
+</script>
+"""
 LANGS = ("zh", "en")
 HREFLANG = {"zh": "zh-Hans", "en": "en"}
 HTML_LANG = {"zh": "zh-Hans", "en": "en"}
@@ -406,7 +439,7 @@ def head(lang, title, desc, path, alt_paths, noindex, depth, extra=""):
             '<meta name="twitter:card" content="summary_large_image">\n'
             f'<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">\n<link rel="icon" href="{up}favicon-48.png" sizes="48x48" type="image/png">\n'
             f'<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">\n'
-            f'<link rel="stylesheet" href="{up}fonts/brush.css">\n<link rel="stylesheet" href="{up}pages.css">\n{extra}</head>\n')
+            f'<link rel="stylesheet" href="{up}fonts/brush.css">\n<link rel="stylesheet" href="{up}pages.css">\n{extra}{VISIT_COUNT}</head>\n')
 
 
 def topbar(lang, depth, other_href):

@@ -39,7 +39,7 @@ Full list on the site: [About · Sources and licences](https://www.chinamap.app/
 | Elevation, land cover, rivers | AWS Terrain Tiles, ESA WorldCover 2021, Natural Earth | Open data, CC BY 4.0, public domain |
 | Positions and English names | Wikidata | CC0 |
 
-The site is non-commercial. It does not collect anything: your hometown, stamps and scores stay in your own browser.
+The site is non-commercial. Your hometown, stamps and scores stay in your own browser. Visits are counted anonymously with Vercel Web Analytics (no cookies, nothing that identifies a visitor); the [about page](https://www.chinamap.app/about.html) lists exactly what is counted.
 
 ## For developers
 
@@ -72,6 +72,6 @@ Code: [MIT](LICENSE). Data: each source keeps its own licence (table above); the
 - **古人**：约 4,800 位历史人物（CBDB），地图上画出他们一生走过的城。
 - **玩法**：认家乡、集印章、两城 PK、看数字猜城。
 
-本站不以营利为目的，不收集任何数据。历史人物数据以 CC BY-NC-SA 4.0 提供，只可非商业使用。地图边界仅作示意，不作为划界依据。
+本站不以营利为目的。你的家乡、打卡和成绩只存在你自己的浏览器里；访问只做匿名计数（Vercel 自带统计，不用 cookie，认不出是谁），具体数什么写在「关于」页。历史人物数据以 CC BY-NC-SA 4.0 提供，只可非商业使用。地图边界仅作示意，不作为划界依据。
 
 灵感和地图框架来自 Andrej Karpathy 的 [usaciv](https://karpathy.ai/usaciv)（MIT 许可）。本站是独立的个人项目，与 Karpathy 本人没有隶属或认可关系。

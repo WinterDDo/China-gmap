@@ -72,6 +72,30 @@ def test_the_google_ownership_file_is_served_unchanged(site):
         assert (site / f).read_text(encoding="utf-8") == "google-site-verification: " + f
 
 
+def test_every_page_counts_visits_once_and_only_on_chinamap_app(site):
+    """The owner chose anonymous visit counts (2026-12-02). Every page carries the counter exactly once, so a page view
+    is never counted twice and no page is left out; it does nothing away from chinamap.app (previews, the GitHub Pages copy)."""
+    v = city_pages.VISIT_COUNT
+    pages = [site / "index.html", site / "about.html"] + [p for _, p in plain_pages(site)]
+    for p in pages:
+        assert text_of(p).count(v) == 1, p
+    assert "chinamap\\.app$/.test(location.hostname)) return;" in v
+    assert 'data-disable-auto-track", "1"' in v and v.count('w.va("pageview"') == 1     # views after "#" are not page views
+    assert not re.search(r"cookie|userId|localStorage\.getItem|M\.home|AL\.got", v)      # counts carry no details
+    assert "/_vercel/insights/script.js" in v and "http" not in v                         # loaded from the site itself
+
+
+def test_the_about_page_says_what_is_counted_in_both_languages(site):
+    about = text_of(site / "about.html")
+    assert "不放统计" not in about and "nothing is collected" not in about
+    assert "匿名访问统计" in about and "不用 cookie" in about and "Visits are counted anonymously" in about
+    for word in ("点开城市", "看档案", "PK", "猜城", "抽卡", "打卡", "认家乡", "分享", "以前来过"):   # every action counted
+        assert word in about
+    actions = set(re.findall(r'jsCount\("(\w+)"\)', (ROOT / "explorations/design-freeze/index.html").read_text(encoding="utf-8")))
+    assert actions == {"stamp", "home", "share"}, actions                               # a new action means a new line on the about page
+    assert re.findall(r"\((archive\|[\w|]+)\)", city_pages.VISIT_COUNT) == ["archive|duel|guess|cards|pk|album|me"]   # and so does a new screen
+
+
 def test_fonts_are_served_from_the_site_when_a_local_copy_is_at_hand(tmp_path):
     import os
     if not any(os.path.isdir(os.path.join(b, f"fontsource-noto-sans-sc-{build_site.FONT_VERSION}"))

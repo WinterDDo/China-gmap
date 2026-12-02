@@ -65,7 +65,7 @@ SITE = city_pages.SITE
 STATIC = ["favicon.svg", "favicon-48.png", "apple-touch-icon.png", "og.png"]      # tools/site/, made by make_assets.js
 # Google Search Console ownership file, from the owner's account (2026-12-02). Google re-checks it: never remove it.
 VERIFY = ["googled055182380f8d78e.html"]
-HEAD_EXTRA = MIT_NOTE + f"""<link rel="canonical" href="{SITE}/">
+HEAD_EXTRA = MIT_NOTE + city_pages.VISIT_COUNT + f"""<link rel="canonical" href="{SITE}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="江山图鉴">
 <meta property="og:title" content="江山图鉴 · Jiangshan Atlas">
@@ -325,7 +325,8 @@ def build(out, with_fonts=True):
             shutil.copy2(p, os.path.join(out, "data", f))
     for f in sorted(os.listdir(os.path.join(SRC, "data", "counties"))):
         shutil.copy2(os.path.join(SRC, "data", "counties", f), os.path.join(out, "data", "counties", f))
-    shutil.copy2(os.path.join(ROOT, "tools", "site", "about.html"), os.path.join(out, "about.html"))   # sources, licences, privacy
+    about = open(os.path.join(ROOT, "tools", "site", "about.html"), encoding="utf-8").read()       # sources, licences, privacy
+    open(os.path.join(out, "about.html"), "w", encoding="utf-8").write(about.replace("</head>", city_pages.VISIT_COUNT + "</head>", 1))
     if with_fonts:
         print("font files:", fonts(out))
         print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D)))
