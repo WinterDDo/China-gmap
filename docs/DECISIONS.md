@@ -435,3 +435,11 @@
 - 谁定的：用户（样稿 2026-12-02）；细节 ①–⑤ Claude
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：explorations/design-freeze/index.html, docs/DESIGN.md
+
+### 2026-12-02 · 5.16 到 5.19 上线（含历史人物）
+- 决定：用户看过 5.19 对照图说「可以上线」，把工作分支并进 `main`（chinamap.app 跟着 `main` 自动更新）。历史人物（CBDB 2025-10-10）一起上。
+- 为什么：许可条件按 CBDB 2026 年条款第一项满足：当前单机版的发布日期不早于 2025-10-10（依据 CBDB 在 Hugging Face 的发布记录，2025-10-10 是整库 7z 单机版的最后一版，之后改为每周更新），我们用的就是这一版，适用 CC BY-NC-SA 4.0，非商业、署名、相同方式共享都已做到（见 `docs/DATA-COLLECTION.md` 第八节）。用户以为发来的许可条款 PDF 就是日期依据；那份 PDF 是规则本身，日期在另一页，这里用发布记录补上。
+- 放弃了：等用户再存一份下载页 PDF 再上线（多等一轮；发布记录已足够说明日期，下载页以后能打开时补核）。
+- 谁定的：用户（上线，2026-12-02）；许可推断 Claude
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；Hugging Face `cbdb/cbdb-sqlite` 提交记录
+- 相关文件：explorations/design-freeze/index.html, explorations/design-freeze/data/people.json, docs/DATA-COLLECTION.md
