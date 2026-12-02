@@ -483,3 +483,11 @@
 - 谁定的：Claude（数据正确性和铁律的执行；依据每城一页生成时的抽查）
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-city-pages.md`
 - 相关文件：explorations/design-freeze/index.html, tools/city_pages.py, TODOS.md
+
+### 2026-12-02 · 每城一页和搜索地基上线
+- 决定：每城一页（338 城 × 中英 676 页、31 省页面、城市目录、网站地图）、分享卡和网站图标、搜索引擎看到的真介绍（不再是设计稿说明）、旧 vercel.app 地址跳到 www.chinamap.app，连同地图卫星估算的修正，一起并进主线上线。数据太少的 22 座城有页面但先不让搜索引擎收录（三样里有两样才收录：带原句的数、有名字的名胜、历史人物）。
+- 为什么：用户看过对照图（`explorations/interaction-options/sheets/city-pages-sheet.jpg`）回复「可以上线」；收录门槛由 Claude 定：只看「有没有带原句的数」会把成都、西安、青岛等 102 座城挡在外面，而它们的名胜和人物正是最有机会被搜到的内容。
+- 放弃了：按「没有带原句的数就不收录」（挡掉太多）；首页拆成 /zh/、/en/（留到以后，调研第四节）。
+- 谁定的：用户（上线）；收录门槛 Claude
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-city-pages.md`
+- 相关文件：tools/build_site.py, tools/city_pages.py, explorations/design-freeze/vercel.json, explorations/design-freeze/index.html
