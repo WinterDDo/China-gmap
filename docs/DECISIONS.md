@@ -451,3 +451,11 @@
 - 谁定的：用户（换长相、隐藏无数据）；具体做法 Claude
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：explorations/design-freeze/index.html, docs/DESIGN.md
+
+### 2026-12-02 · 5.20 上线；评审三条照做；先推海外；做每城一页
+- 决定：① 5.20（其它页面新长相、打卡页不再显示示意家乡）并进主线上线；② 设计评审（`docs/plans/2026-12-02-design-critique.md`）的三条都做：顶栏数字加字、小笺主按钮钉底 + 古人行迹只留沿线的旗、中文第一屏换明信片 + 浅灰小字加深 + 字号下限 11 像素；③ 推广先面向海外和中文开发者圈（Google、必应、GitHub、Hacker News、V2EX、阮一峰周刊），小红书、B站等大陆大众平台等审图号有了主意再说；④ 做每城一页（338 城 × 中英），让城市能被搜索到。
+- 为什么：用户回复「可以上线，评审三条都做，先推海外，城市页也做」。③ 的理由见调研（`docs/plans/2026-12-02-seo-research.md`）：地图没有审图号，在大陆大张旗鼓推有被责令改正和罚款的风险；小红书限制站外导流。
+- 放弃了：先上大陆大众平台（风险大）；不做城市页（网站只能靠名字被搜到）。
+- 谁定的：用户（2026-12-02）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/index.html, tools/build_site.py, docs/plans/2026-12-02-seo-research.md
