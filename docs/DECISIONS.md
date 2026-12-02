@@ -419,3 +419,11 @@
 - 谁定的：Claude（技术取舍，依据用户 2026-12-01 定的「用 CBDB 旧版」与数据铁律；独立复核过许可条件）
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；docs/DATA-COLLECTION.md 第八节
 - 相关文件：pipeline/sources/cbdb.py, explorations/design-freeze/build_people.py, explorations/design-freeze/data/people.json
+
+### 2026-12-02 · 长相：介于 B「卷轴与令牌」和 C「圆润卡片」之间，不再全用方角双线框
+- 决定：界面要 B 的物件感和游戏感（挂轴、铜章、可收集的宝藏点、人物牌、插旗这类「一件件东西」），配色要 C 那样简洁（纸色、墨色、朱砂为主，不要深漆底、石青锦边、金银铜多色并用）。先出一张融合样稿给用户确认，再做进电脑和手机两边；确认后改写 `docs/DESIGN.md` 第三节「裱」那条「所有面板都是册页、双线框、方角、不使用其它卡片样式」。
+- 为什么：用户看了 5.17 的三向对照图（`explorations/interaction-options/sheets/5.17-options.jpg`）：「A 我觉得有点过度简洁了；而 B 现在的颜色又有点 too much，虽然它的游戏感、设计感确实会强一点……C 的颜色可能更简洁一点，不会显得太花哨」。之前两次说过「太严肃」（2026-11-27）、「方格太多、没有游戏感」（2026-12-01）。
+- 放弃了：A「题跋」（字直接写在画上，用户觉得过于简洁）；B 原样的配色；C 原样（游戏感不够）。
+- 谁定的：用户（2026-12-02）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/index.html, docs/DESIGN.md
