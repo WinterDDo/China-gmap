@@ -200,12 +200,25 @@ def test_missing_numbers_are_named_as_missing_never_shown_as_0(site):
 
 
 def test_a_page_with_fewer_than_two_of_its_three_parts_is_kept_out_of_search(site):
-    for f in (site / "zh" / "city").glob("*/index.html"):     # decided on the Chinese page, the same for both languages
-        page = text_of(f)
-        parts = ('class="met"' in page) + ('class="places"' in page) + ('class="people"' in page)
-        for lang in ("zh", "en"):
-            other = text_of(site / lang / "city" / f.parent.name / "index.html")
-            assert ('content="noindex, follow"' in other) == (parts < 2), (lang, f.parent.name)
+    for lang in ("zh", "en"):
+        for f in (site / lang / "city").glob("*/index.html"):
+            page = text_of(f)
+            has = {k: f'class="{k}"' in page for k in ("met", "places", "people")}
+            assert ('content="noindex, follow"' in page) == (sum(has.values()) < 2), (lang, f.parent.name)
+            # both languages show the same parts, and the title promises only what the page shows
+            zh = text_of(site / "zh" / "city" / f.parent.name / "index.html")
+            assert has == {k: f'class="{k}"' in zh for k in has}, f.parent.name
+            title = re.search(r"<title>(.*?)</title>", page).group(1)
+            assert (("名胜" if lang == "zh" else "heritage") in title) == has["places"], (lang, title)
+            assert (("历史人物" if lang == "zh" else "famous people") in title) == has["people"], (lang, title)
+            desc = re.search(r'<meta name="description" content="([^"]*)"', page).group(1)
+            assert (("原句" if lang == "zh" else "source sentence") in desc) == has["met"], (lang, f.parent.name)
+
+
+def test_people_of_the_past_before_the_common_era_read_as_years_bc(site):
+    jn = text_of(site / "zh" / "city" / "370800" / "index.html")       # 济宁: 孔丘, born 551 BC
+    assert "前551–前479" in jn and "-551" not in jn
+    assert "551 BC–479 BC" in text_of(site / "en" / "city" / "370800" / "index.html")
 
 
 def test_no_page_has_placeholders_downloads_or_current_officials(site):
@@ -232,7 +245,7 @@ def test_every_link_on_the_plain_pages_leads_somewhere(site):
                 continue
             target = posixpath.normpath(posixpath.join(path, href.split("?")[0].split("#")[0]))
             local = site / target.lstrip("/")
-            assert local.is_file() or (local / "index.html").is_file() or href.split("?")[0].endswith("brush.css"), (path, href)
+            assert local.is_file() or (local / "index.html").is_file(), (path, href)
 
 
 def test_the_counts_cover_every_city_province_and_both_directories(site):
@@ -268,6 +281,9 @@ def test_ranks_and_the_best_fact_follow_the_app_rules():
         top = city_pages.pride_of(c)
         if top and top[0][0][3]:
             assert city_pages.ribbon_html(c, "zh") == ""
+    # a build machine that cannot read the pictures shows no ribbon rather than a different best fact
+    city_pages.derive(D["cities"], None)
+    assert all(city_pages.ribbon_html(c, lang) == "" for c in D["cities"] for lang in ("zh", "en"))
 
 
 def test_the_pages_use_the_app_colours():

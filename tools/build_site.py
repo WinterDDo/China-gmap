@@ -322,6 +322,9 @@ def build(out, with_fonts=True):
     if with_fonts:
         print("font files:", fonts(out))
         print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D)))
+    else:                 # the plain pages still find their stylesheet; they fall back to the system's brush-like fonts
+        os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
+        open(os.path.join(out, "fonts", "brush.css"), "w", encoding="utf-8").write("/* built without fonts */\n")
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
     print(f"web site in {out}: {size / 1e6:.1f} MB, {time.time() - t0:.0f} s")
 

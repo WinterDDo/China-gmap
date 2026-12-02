@@ -243,6 +243,7 @@ def derive(cities, sat):
             c[k] = s.get(k)
         c["landpp"] = c["area"] * 1e6 / c["popAny"] if c["area"] and c["popAny"] else None
         c["prk"] = {}
+        c["sat_ok"] = sat is not None
     for k, _g, d, *_ in PRIDE:
         s = [c for c in cities if c.get(k) is not None and math.isfinite(c[k])]
         s = sorted(s, key=lambda c: -d * c[k])      # stable, like the app's sort
@@ -352,7 +353,9 @@ def places(cid, pr):
         if not m:
             continue
         b, ext, code = int(m.group(1)), m.group(2), m.group(3)
-        zh = f"国务院公布第{'一二三四五六七八'[b - 1]}批国家级非物质文化遗产代表性项目{'扩展' if ext else ''}名录 · {code}"
+        if not 1 <= b <= 5:          # the State Council has published five lists (2006–2021); anything else is a typo
+            continue
+        zh = f"国务院公布第{'一二三四五'[b - 1]}批国家级非物质文化遗产代表性项目{'扩展' if ext else ''}名录 · {code}"
         en_src = f"State Council list of national intangible cultural heritage, batch {b}{' (extension)' if ext else ''}, {code}"
         out["非遗"].append((f[0], f[1] or "", zh, en_src))
     for k in out:     # one entry per name, in the order the data gives (best known first)
@@ -449,7 +452,7 @@ def quote_html(c, lang, keys):
 
 def ribbon_html(c, lang):
     hs = pride_of(c)
-    if not hs:
+    if not hs or not c.get("sat_ok"):    # without the satellite measures the ranking would pick a different best fact
         return ""
     m, r, n, q = hs[0]
     if m[3]:                # a satellite estimate: no sentence to show it with
@@ -498,12 +501,12 @@ def numbers_html(c, lang):
 def places_html(pl, lang):
     blocks = []
     for k, lab in PLACE_KINDS:
-        items = [it for it in pl[k] if lang == "zh" or it[1]]       # the app leaves out places with no English name in English
+        items = pl[k]          # the same items in both languages; one with no English name in the data keeps its Chinese name
         if not items:
             continue
         more = len(items) > CAP
-        lis = "".join(f'<li><b>{E(it[0] if lang == "zh" else it[1])}</b><span class="src">{E(it[2] if lang == "zh" else it[3])}</span></li>'
-                      for it in items[:CAP])
+        lis = "".join(f'<li><b{"" if lang == "zh" or it[1] else " lang=zh-Hans"}>{E(it[1] if lang == "en" and it[1] else it[0])}</b>'
+                      f'<span class="src">{E(it[2] if lang == "zh" else it[3])}</span></li>' for it in items[:CAP])
         blocks.append(f'<div class="kind"><h3><i class="tg tg-{"fy" if k == "非遗" else "gi" if k == "标" else "wh" if k == "遗" else "a5" if k == "5A" else "gb"}"></i>'
                       f'{T(lang, *lab)}</h3><ul class="places">{lis}</ul>'
                       + (f'<p class="none">{T(lang, f"只列前 {CAP} 项。", f"First {CAP} only.")}</p>' if more else "") + "</div>")
@@ -518,8 +521,11 @@ def named_places(pl, lang, n=3):
     return list(dict.fromkeys(it[0] if lang == "zh" else it[1] for k, _ in PLACE_KINDS for it in pl[k] if lang == "zh" or it[1]))[:n]
 
 
-def life_years(p):
-    return f"{p[2] if p[2] is not None else '?'}–{p[3] if p[3] is not None else '?'}" if p[2] or p[3] else ""
+def life_years(p, lang):
+    """The app's lifeYears, with years before the common era written as 前551 / 551 BC instead of -551."""
+    def y(v):
+        return "?" if v is None else str(v) if v > 0 else T(lang, f"前{-v}", f"{-v} BC")
+    return f"{y(p[2])}–{y(p[3])}" if p[2] or p[3] else ""
 
 
 def cbdb_credit(lang, up):
@@ -547,7 +553,7 @@ def people_html(c, lang, ppl, up):
             continue
         kinds = T(lang, "、", ", ").join(T(lang, *KIND16[k]) for k in ks if k in KIND16)
         nm = p[1] if lang == "en" and p[1] else p[0]
-        meta = " · ".join(x for x in [f'<span lang="zh-Hans">{E(p[4])}</span>' if lang == "en" and p[4] else E(p[4] or ""), E(life_years(p))] if x)
+        meta = " · ".join(x for x in [f'<span lang="zh-Hans">{E(p[4])}</span>' if lang == "en" and p[4] else E(p[4] or ""), E(life_years(p, lang))] if x)
         lis.append(f'<li><i aria-hidden="true">{E(p[0][:1])}</i><b>{E(nm)}</b>{f"<small lang=zh-Hans>{E(p[0])}</small>" if lang == "en" else ""}'
                    f'<span>{meta}</span><em>{E(kinds)}</em></li>')
     if not lis:
@@ -632,14 +638,14 @@ def describe(c, lang, prov, pl, ppl):
             s += "名胜有" + "、".join(names) + "。"
         if who:
             s += "历史人物有" + "、".join(who) + "。"
-        return s + "每个数字附统计公报原句。"
+        return s + ("每个数字附统计公报原句。" if bits else "")
     s = f"{where} ({KIND[c['kind']][1]}{', ' + prov if prov else ''})"
     s += (": in 2023, " + "; ".join(bits) + ".") if bits else "."
     if names:
         s += " Heritage: " + ", ".join(names) + "."
     if who:
         s += " People of the past: " + ", ".join(who) + "."
-    return s + " Every number with its source sentence."
+    return s + (" Every number with its source sentence." if bits else "")
 
 
 def city_page(c, lang, D):
@@ -751,8 +757,11 @@ def load(data_dir=SRC):
 
 def build(out, data_dir=SRC):
     """Write every page under out; returns [(path, {lang: path} or None, indexable)] for the sitemap."""
+    import shutil
     D = load(data_dir)
-    shutil_copy_css(out)
+    for lang in LANGS:            # pages of a city no longer in the data must not linger with old numbers
+        shutil.rmtree(os.path.join(out, lang), ignore_errors=True)
+    shutil.copy2(os.path.join(ROOT, "tools", "site", "pages.css"), os.path.join(out, "pages.css"))
     pages = []
 
     def write(path, text):
@@ -777,11 +786,6 @@ def build(out, data_dir=SRC):
         write(f"/{lang}/cities/", directory_page(lang, D))
         pages.append((f"/{lang}/cities/", {l: f"/{l}/cities/" for l in LANGS}, True))
     return pages, D
-
-
-def shutil_copy_css(out):
-    import shutil
-    shutil.copy2(os.path.join(ROOT, "tools", "site", "pages.css"), os.path.join(out, "pages.css"))
 
 
 def brush_chars(D):
