@@ -21,7 +21,7 @@ if (/[?&]site(&|=|$)/.test(location.search)) document.documentElement.setAttribu
   --fs-1: 11px; --fs-2: 12.5px; --fs-3: 14px; --fs-4: 16px; --fs-5: 20px; --fs-6: 26px; --fs-7: 34px;
   --ease: cubic-bezier(.2,.7,.2,1);
   --ground: #efe4ca; --leaf: #f4ecd9; --leaf-sunk: #e9ddc2; --leaf-raise: #f8f2e4;
-  --ink: #2b231d; --ink-2: #5d4e40; --ink-3: #7d6d5c;
+  --ink: #2b231d; --ink-2: #5d4e40; --ink-3: #68594b;   /* 5.21: was #7d6d5c, 3.7:1 on the darker paper */
   --rule: rgba(58,46,38,.2); --rule-strong: rgba(58,46,38,.42);
   --accent: #b23a2b; --accent-ink: #fbf1e4; --accent-soft: rgba(178,58,43,.1);
   --gold: #b8913f; --gold-ink: #f3d58a; --lacquer: #2b1d16;
@@ -1618,6 +1618,26 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .drow .hbar, .drow .hbar i { border-radius: 4px; }
 /* game cards: rounder */
 .card5 .cd-front, .card5 .cd-back { border-radius: 14px; }
+/* ================= 5.21 · the critique's three fixes (owner 2026-12-02) ================= */
+/* the national numbers: one pill, a list with names */
+.app[data-app="desk"] .topbar .yields { position: relative; }
+.nat16 { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: var(--leaf-sunk); color: var(--ink); font: 600 13px/1 var(--sans); cursor: pointer; white-space: nowrap; }
+.nat16 .v { font: 700 15px/1 var(--serif); } .nat16 small { font: 500 12px/1 var(--sans); color: var(--ink-2); } .nat16 i { font-style: normal; font-size: 11px; color: var(--ink-3); }
+.nat16:hover, .nat16[aria-expanded="true"] { background: var(--tint); }
+.nat16-pop { position: absolute; left: 0; top: 44px; z-index: 30; width: 330px; padding: 8px; border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--edge), var(--float), 0 18px 30px -16px rgba(60,40,20,.45); display: grid; gap: 2px; }
+.nat16-pop .hd { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 8px 6px; font: 400 18px/1.2 var(--brush); } .nat16-pop .hd small { font: 500 11.5px var(--sans); color: var(--ink-3); }
+.nat-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; height: 44px; padding: 0 8px; border-radius: 12px; cursor: pointer; }
+.nat-row:hover, .nat-row:focus-visible, .nat-row[aria-expanded="true"] { background: var(--tint); }
+.nat-row .medal { width: 24px; height: 24px; } .nat-row .lab { font: 500 13px/1.2 var(--sans); color: var(--ink-2); } .nat-row b { font: 700 15px/1 var(--serif); color: var(--ink); white-space: nowrap; }
+.nat-row em { font: 600 11px/1 var(--sans); font-style: normal; color: var(--accent); white-space: nowrap; }
+/* the note: two main buttons at the foot of the scroll, always in view */
+.app[data-app="desk"] .cpanel .cp-body { flex: 1 1 auto; min-height: 0; }
+.app[data-app="desk"] .cpanel.intro .jn-foot { animation: rise16 .45s .5s backwards cubic-bezier(.2,.8,.2,1); }
+.jn-foot { flex: none; padding: 10px 18px 14px; background: var(--paper); box-shadow: 0 -10px 14px -12px rgba(60,40,20,.35); position: relative; z-index: 1; }
+/* 11 px floor on the note, the phone sheet's cards and the docks */
+.jn-met em { font-size: 11px; } .jn-met .md small { font-size: 11px; } .jn-person span, .jn-person em { font-size: 11px; }
+.legend .terrain { font-size: 11px; } .ticks { font-size: 11px; } .ach .n { font-size: 11px; } .m-lensbar button { font-size: 11px; } .m-legend .ticks { font-size: 11px; } .cp-yields .r { font-size: 11px; }
+
 /* phone PK: rounds are paper tiles; one not yet played is a tinted card face down; slots lose the hard line */
 .m-rd { border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--edge), 0 2px 0 var(--press); }
 .m-rd.fd { background: var(--tint); box-shadow: 0 2px 0 var(--press); }
@@ -2416,15 +2436,19 @@ function flyTo(app, target, ms = 650) { const from = { ...app.view }, t0 = perfo
 function viewOn(app, c, zoom) { const a = app.cfg.area(), u = app.u, s = Math.max(app.view.s, app.home.s * zoom); const cx = (a[0] + a[2] / 2) * u, cy = (a[1] + a[3] * .55) * u; return { s, ox: cx - c.x * s, oy: cy - c.y * s }; }
 function updateZoomLabel() { const a = APPS[0]; if (!a || !a.view) return; const z = a.zoom(), i = z < 1.6 ? 0 : z < 2.6 ? 1 : z < 4.5 ? 2 : 3; $$("[data-zoomlv]").forEach(el => el.textContent = T.zoom[EN() ? 1 : 0][i]); }
 
-const DESK = { cityView: true, world: true, w: 1440, h: 900, prov: () => S.city ? null : D16.prov, bannerOnly: () => !S.city && D16.prov ? new Set(provCities(D16.prov).map(c => c.id)) : null, person: () => S.city && D16.person, area: () => S.city ? [0, 64, 1440 - 416, 836] : [0, 64, 1440, 836],   // 5.19: under the floating bar; the scroll is 380 wide plus its rods
+const DESK = { cityView: true, world: true, w: 1440, h: 900, prov: () => S.city ? null : D16.prov, bannerOnly: () => S.city && D16.person ? routeIds(D16.person, S.city) : !S.city && D16.prov ? new Set(provCities(D16.prov).map(c => c.id)) : null, person: () => S.city && D16.person, area: () => S.city ? [0, 64, 1440 - 416, 836] : [0, 64, 1440, 836],   // 5.19: under the floating bar; the scroll is 380 wide plus its rods
   inset: () => ({ x: (S.city ? 1440 - 416 : 1440) - 14, y: 900 - 14, w: 190 }), scale: () => ({ x: (S.city ? 1440 - 416 : 1440) - 214, y: 900 - 22 }),
   blocked: () => [[0, 0, 1440, 68], [0, 900 - 250, 360, 250], [0, 48, 120, 210], ...(S.city ? [[1440 - 416, 48, 416, 852]] : []), [(S.city ? 1440 - 416 : 1440) - 210, 900 - 285, 210, 285], [(S.city ? 1440 - 416 : 1440) - 64, 68, 64, 170]] };
 const PHONE = { w: 390, h: 844, area: () => [0, 134, 390, 844 - 134 - 330], bbox: () => [900, 1500, 5400, 4300], inset: () => ({ x: 390 - 8, y: 844 - 330 - 8, w: 72 }), scale: () => null, blocked: () => [[0, 0, 390, 138], [0, 470, 390, 374], [306, 404, 84, 110]] };
 
 /* ================= UI ================= */
 function natYields() { return [["pop", NATION.population], ["gold", NAT5.inc / 12], ["ind", NAT5.pc / 365], ["food", NAT5.forest], ["com", NAT5.dpop]]; }
+/* 5.21: the five national numbers live behind one pill that says what they are (owner: icons alone are not understood) */
+const natName = k => t(YIELDS[k].tk).replace(/^[^·]*·\s*/, "").replace(/^./, ch => ch.toUpperCase());
 function renderYields() {
-  $$("[data-yields]").forEach(el => el.innerHTML = natYields().map(([k, v]) => `<button class="yield" data-board-key="${k}" aria-expanded="${S.board === k}" title="${t(YIELDS[k].tk)} · 2023">${medalSVG(k)}<span class="v num" data-cu="${v}" data-cuf="yt_${k}">${YIELDS[k].fmt(v)}</span></button>`).join(""));
+  $$("[data-yields]").forEach(el => { const [k0, v0] = natYields()[0];
+    el.innerHTML = `<button class="nat16" data-nat16 aria-expanded="${!!S.nat}" aria-haspopup="true">${ZH("全国", "China")}<span class="v num" data-cu="${v0}" data-cuf="yt_${k0}">${YIELDS[k0].fmt(v0)}</span><small>${ZH("人", "people")}</small><i aria-hidden="true">${S.nat ? "▴" : "▾"}</i></button>`
+      + (S.nat ? `<div class="nat16-pop" role="menu"><div class="hd">${ZH("全国 · 2023 年", "China · 2023")}<small>${ZH("点一项看全国前十", "click one for the top ten")}</small></div>${natYields().map(([k, v]) => `<button class="nat-row" role="menuitem" data-board-key="${k}" aria-expanded="${S.board === k}">${medalSVG(k)}<span class="lab">${natName(k)}</span><b class="num">${YIELDS[k].fmt(v)}</b><em>${ZH("前十 ›", "Top 10 ›")}</em></button>`).join("")}</div>` : ""); });
   { const yy = S.lens === "pop" ? S.year : 2023; $$("[data-turn]").forEach(el => el.innerHTML = EN() ? `<span class="num">${yy}</span>` : `<b>${yy === 2020 ? "庚子" : "癸卯"}</b><span class="num">${yy}</span>`); }
   $$("[data-pyields]").forEach(el => el.innerHTML = natYields().map(([k, v]) => `<span title="${t(YIELDS[k].tk)}">${medalSVG(k, "sm")}<span class="num">${YIELDS[k].short(v)}</span></span>`).join(""));
 }
@@ -2432,7 +2456,7 @@ function renderBoard() { const el = $("[data-board]"); if (!S.board) { el.hidden
   const all = CITIES.filter(c => c[Y.key] != null && isFinite(c[Y.key])).sort((a, b) => b[Y.key] - a[Y.key]), rk = new Map(all.map((c, i) => [c.id, i + 1])), mx = Math.max(...all.map(c => Math.abs(c[Y.key])), 1e-9);
   const list = all.filter(c => !S.boardProv || c.prov === S.boardProv), show = S.boardAll ? list : list.slice(0, 10), hid = (typeof M !== "undefined" && M.home) || (SITE ? null : V4.home), home = hid && all.find(c => c.id === hid);
   const provs = PROVS.filter(p => all.some(c => c.prov === p.id));
-  const btn = $(`[data-board-key="${k}"]`), rr = $("[data-app=desk]").getBoundingClientRect(), bb = btn.getBoundingClientRect(), kf = 1440 / rr.width; el.style.left = ((bb.left - rr.left) * kf) + "px";
+  const btn = $(`[data-board-key="${k}"]`) || $("[data-nat16]"), rr = $("[data-app=desk]").getBoundingClientRect(), bb = btn.getBoundingClientRect(), kf = 1440 / rr.width; el.style.left = ((bb.left - rr.left) * kf) + "px";
   el.innerHTML = `<div class="bh">${medalSVG(k, "lg")}<b>${t(Y.tk)}</b>${EXPL[Y.key] ? `<button class="m-i" data-dexp="${Y.key}" aria-label="${ZH("这是什么", "What is this")}">ⓘ</button>` : ""}<span>${ZH(`${all.length} 座城有数据 · 2023`, `${all.length} cities · 2023`)}</span></div>
     <div class="bctl"><select data-dbprov aria-label="${ZH("按省筛选", "Filter by province")}"><option value="">${ZH("全国", "All China")}</option>${provs.map(p => `<option value="${p.id}" ${p.id === S.boardProv ? "selected" : ""}>${EN() ? p.en : p.zh}</option>`).join("")}</select></div>
     ${home ? `<div class="bhome">${ZH(`吾乡 ${home.n}：全国第 ${rk.get(home.id)} / ${all.length}`, `Your ${home.en}: #${rk.get(home.id)} of ${all.length}`)}</div>` : ""}
@@ -2562,7 +2586,8 @@ function bind() {
     else if (b.hasAttribute("data-set-lang-toggle")) setLang(S.lang === "zh" ? "en" : "zh");
     else if (b.dataset.lens) lensChange(b.dataset.lens);
     else if (b.dataset.goto) selectCity(b.dataset.goto);
-    else if (b.dataset.boardKey) { S.board = S.board === b.dataset.boardKey ? null : b.dataset.boardKey; renderYields(); renderBoard(); }
+    else if (b.hasAttribute("data-nat16")) { S.nat = !S.nat; if (S.nat) S.board = null; renderYields(); renderBoard(); }
+    else if (b.dataset.boardKey) { S.nat = false; S.board = S.board === b.dataset.boardKey ? null : b.dataset.boardKey; renderYields(); renderBoard(); }
     else if (b.dataset.zoom) { const a = APPS[0], W = a.canvas.width, H = a.canvas.height; if (b.dataset.zoom === "home") flyTo(a, { ...a.home }); else zoomAt(a, W / 2, H / 2, b.dataset.zoom === "in" ? 1.6 : 1 / 1.6); }
     else if (b.hasAttribute("data-close")) { const c = BYID.get(S.city); D16.person = null; if (c && provCities(c.prov).length > 1) deskProv(c.prov); else deskNation(); for (const p of APPS.slice(1)) full(p); }
     else if (b.hasAttribute("data-open-almanac")) { e.preventDefault(); ALM = "sources"; renderAlmanac(); }
@@ -2573,6 +2598,7 @@ function bind() {
     else if (b.dataset.mo === "leaf") { const s = $("[data-mo-leaf]"); s.style.animation = "none"; void s.offsetWidth; s.style.animation = "unroll .32s cubic-bezier(.2,.7,.2,1)"; }
     else if (b.dataset.mo === "ink") { const t0 = performance.now(); const step = now => { const p = clamp((now - t0) / 240, 0, 1); drawInkDemo(p); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } });
   document.addEventListener("click", e => { if (S.board && e.target.isConnected && !e.target.closest("[data-board], [data-board-key]")) { S.board = null; renderYields(); renderBoard(); } });
+  document.addEventListener("click", e => { if (S.nat && e.target.isConnected && !e.target.closest(".nat16-pop, [data-nat16]")) { S.nat = false; renderYields(); } });
   const a = APPS[0], cv = a.canvas, tip = $("[data-tip]", a.root);
   const loc = e => { const r = a.root.getBoundingClientRect(), k = 1440 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
   const hitAt = (x, y) => { const X = x * a.u, Y = y * a.u; let best = null, bd = 1e9; for (const h of a.hits) { if (h.rect) { const [rx, ry, rw, rh] = h.rect; if (X >= rx && X <= rx + rw && Y >= ry && Y <= ry + rh) return h; continue; } const d = Math.hypot(h.x - X, h.y - Y); if (d < h.r && d < bd) { bd = d; best = h; } } return best; };
@@ -3567,7 +3593,7 @@ function mObPick(id, cty) { const c = BYID.get(id); if (!c) return; const hit = 
   setTimeout(() => { full(MAPP); const r = MAPP.canvas.getBoundingClientRect(), k = r.width / MAPP.canvas.width, v = MAPP.view; spatterAt(r.left + (v.ox + c.x * v.s) * k, r.top + (v.oy + c.y * v.s) * k - 20, 22); snd("stamp");
     mToast(`${seal("吾乡")}<span>${SITE ? ZH(`已认 ${c.n} 为家乡`, `${c.en} is your hometown`) : ZH(`已认 ${c.n} 为家乡 · 你是第 1,285 位`, `${c.en} is your hometown · No. 1,285`)}</span>`); setTimeout(() => { M.ob = 2; renderMob("card"); }, RM() ? 0 : 900); }, RM() ? 50 : 1400); }
 function initMob() { const el = $("[data-mmap]"); if (!el) return;
-  MAPP = makeApp(el, { cityView: true, world: true, w: 390, h: 844, prov: () => M.city || M.tab !== "map" ? null : M.prov, bannerOnly: () => !M.city && M.prov && M.tab === "map" ? new Set(provCities(M.prov).map(c => c.id)) : null, person: () => M.city && M.person, ts: () => M.big ? 1.32 : 1.15, area: () => [0, 100, 390, 844 - 100 - 84 - 150], bbox: () => [900, 1500, 5400, 4300], sel: () => M.city, selSeal: () => M.city && M.city === M.home ? "吾乡" : null, lens: () => M.lens === "pop" ? (M.year === 2020 ? "pop20" : "pop23") : M.lens, quota: 9, over: drawMobOver, hl: () => M.city,
+  MAPP = makeApp(el, { cityView: true, world: true, w: 390, h: 844, prov: () => M.city || M.tab !== "map" ? null : M.prov, bannerOnly: () => M.city && M.person ? routeIds(M.person, M.city) : !M.city && M.prov && M.tab === "map" ? new Set(provCities(M.prov).map(c => c.id)) : null, person: () => M.city && M.person, ts: () => M.big ? 1.32 : 1.15, area: () => [0, 100, 390, 844 - 100 - 84 - 150], bbox: () => [900, 1500, 5400, 4300], sel: () => M.city, selSeal: () => M.city && M.city === M.home ? "吾乡" : null, lens: () => M.lens === "pop" ? (M.year === 2020 ? "pop20" : "pop23") : M.lens, quota: 9, over: drawMobOver, hl: () => M.city,
     inset: () => ({ x: 390 - 8, y: 844 - 84 - 158, w: 64 }), scale: () => null, blocked: () => [[0, 0, 390, 104], [0, 844 - 84 - 160, 390, 244], [334, 100, 56, 110]] });
   bindMobMap(MAPP); mLoad();
   document.addEventListener("click", e => { const r = mRoot(); if (!r || (!r.contains(e.target) && !e.target.closest('[data-m="restart"]'))) return; const b = e.target.closest("[data-mtab],[data-m],[data-mgo],[data-mob],[data-mob16],[data-mperson],[data-mstop],[data-m6pick],[data-m6pk]"); if (!b) return; const k = b.dataset.m;
@@ -4219,9 +4245,11 @@ function peopleLoad() { if (D16.peopleP) return D16.peopleP; return D16.peopleP 
 const KIND16 = { 籍: ["生于此", "Born here"], 居: ["住过", "Lived here"], 官: ["在此做官", "Served here"], 葬: ["葬于此", "Buried here"] };
 function lifeYears(p) { return p[2] || p[3] ? `${p[2] ?? "?"}–${p[3] ?? "?"}` : ""; }
 function cityPeople(c) { const d = D16.people; if (!d || !d.cities[c.id]) return null; return d.cities[c.id]; }
-function peopleHTML(c, n = 5) { if (D16.people === null) { peopleLoad().then(() => renderPanels(false)); return ""; } const cp = cityPeople(c); if (!cp) return "";
-  const P_ = D16.people.people, rows = cp.top.slice(0, n).map(([id, ks]) => { const p = P_[id]; if (!p) return ""; const kinds = [...ks].map(k => ZH(...KIND16[k])); return `<button class="jn-person" data-person="${id}" title="${escH([p[0], p[4], lifeYears(p), kinds.join(ZH("、", ", "))].filter(Boolean).join(" · "))}"><i aria-hidden="true">${escH([...p[0]][0] || "")}</i><b>${escH(EN() && p[1] ? p[1] : p[0])}</b><span>${escH(p[4] || lifeYears(p))}</span><em>${escH(EN() ? kinds[0] : kinds.slice(0, 2).join("、"))}</em></button>`; }).join("");
+function peopleHTML(c, n = 5) { if (D16.people === null) { peopleLoad().then(() => { renderPanels(false); if (M.city) renderMob(); }); return ""; } const cp = cityPeople(c); if (!cp) return "";   /* 5.21: after loading, the phone sheet is redrawn too */
+  const P_ = D16.people.people, rows = cp.top.slice(0, n).map(([id, ks]) => { const p = P_[id]; if (!p) return ""; const kinds = [...ks].map(k => ZH(...KIND16[k])); return `<button class="jn-person" data-person="${id}" title="${escH([p[0], p[4], lifeYears(p), kinds.join(ZH("、", ", "))].filter(Boolean).join(" · "))}"><i aria-hidden="true">${escH([...p[0]][0] || "")}</i><b>${escH(EN() && p[1] ? p[1] : p[0])}</b><span>${escH(p[4] || lifeYears(p))}</span><em>${escH(kinds[0] || "")}</em></button>`; }).join("");
   return `<div class="jn-sec"><h4>${ZH("和这座城有关的历史人物", "People of the past tied to this city")}<small>${ZH(`共 ${cp.n} 位`, `${cp.n} in all`)}</small></h4><div class="jn-people">${rows}</div><p class="jn-cite">${ZH("据中国历代人物传记资料库（CBDB）2025-10-10 版，CC BY-NC-SA 4.0；按维基百科语种数排先后，点名字看他一生走过的城", "From the China Biographical Database (CBDB), 2025-10-10 release, CC BY-NC-SA 4.0; ordered by Wikipedia languages. Click a name for the cities of a life")}</p></div>`; }
+/* 5.21: while a life's route is on the map, only the cities on it keep their flags */
+function routeIds(pid, cur) { const p = D16.people && D16.people.people[pid]; return p ? new Set([cur, ...lifeStops(p).map(s => s.id)]) : null; }
 function lifeStops(p) { const out = []; for (const e of p[7]) { const last = out[out.length - 1]; if (last && last.id === e[0]) { last.es.push(e); continue; } out.push({ id: e[0], es: [e] }); } return out.filter(s => BYID.has(s.id)); }
 function personHTML(c, id = D16.person) { const p = D16.people && D16.people.people[id]; if (!p) return ""; const stops = lifeStops(p);
   const yr = e => e[2] != null ? e[2] : e[3] != null ? e[3] : null;
@@ -4262,8 +4290,8 @@ function noteHTML(c) { const kind = kindOf(c), pv = pvOf(c), nk = (countiesOf(c)
   const head = `<div class="jn-head"><span class="seal stamp"><span>${c.n.slice(0, 2)}</span></span><div><h2 class="brush">${cname(c)}</h2><div class="meta">${escH([pv && !["municipality", "sar"].includes(c.kind) ? pv : "", kind, nk ? ZH(`${nk} 个区县`, `${nk} counties`) : ""].filter(Boolean).join(" · "))}</div></div><button class="btn icon ghost" data-close aria-label="${ZH("关闭", "Close")}">${icon("i-close")}</button></div>${D16.person ? "" : dToolsHTML(c)}`;
   if (D16.person) return head + `<div class="cp-body jn">${personHTML(c)}</div>`;
   const src = c.src && c.src.title ? `<p class="jn-cite">${ZH(`数字出自《${c.src.title}》（${c.src.bureau || ""}）等，点数字看原句`, `Numbers from ${c.src.title} (${c.src.bureau || ""}) and others; click a number for the sentence`)} · <button class="lnk" data-open-almanac>${ZH("全部出处", "All sources")}</button></p>` : "";
-  return head + `<div class="cp-body jn">${c.id === dHome() ? `<div class="block homeblk">${helloHTML(c, S.homeCounty)}</div>` : ""}${bestHTML(c)}<div class="jn-mets">${metsHTML(c)}</div>${gemsHTML(c)}${peopleHTML(c)}
-    <div class="jn-acts"><button class="btn primary" data-d16="arc">${ZH("看完整档案 ›", "Full archive ›")}</button><button class="btn${D16.flows ? " on" : ""}" data-d16="flows" aria-pressed="${D16.flows}">${icon("i-map")}${ZH("人从哪来", "Where people come from")}</button></div>${src}</div>`; }
+  return head + `<div class="cp-body jn">${c.id === dHome() ? `<div class="block homeblk">${helloHTML(c, S.homeCounty)}</div>` : ""}${bestHTML(c)}<div class="jn-mets">${metsHTML(c)}</div>${gemsHTML(c)}${peopleHTML(c)}${src}</div>
+    <div class="jn-acts jn-foot"><button class="btn primary" data-d16="arc">${ZH("看完整档案 ›", "Full archive ›")}</button><button class="btn${D16.flows ? " on" : ""}" data-d16="flows" aria-pressed="${D16.flows}">${icon("i-map")}${ZH("人从哪来", "Where people come from")}</button></div>`; }
 /* ---------- the first screen of the website: where you are from (Chinese) or where to start (English) ---------- */
 const START16 = ["110000", "310000", "610100", "510100", "330100", "450300"];
 function obDeskHTML() { const q = (D16.obq || "").trim().toLowerCase(), hits = q ? (SEARCH ? mFind(q).map(r => r[4]).filter((x, i, a) => BYID.has(x) && a.indexOf(x) === i).slice(0, 6).map(id => BYID.get(id)) : CITIES.filter(x => x.n.includes(q) || (x.en || "").toLowerCase().startsWith(q)).slice(0, 6)) : [];
@@ -4271,9 +4299,12 @@ function obDeskHTML() { const q = (D16.obq || "").trim().toLowerCase(), hits = q
   return `<div class="ob16-box"><span class="seal" style="--s:46px"><span>图鉴</span></span><h2 class="brush">${ZH("你从哪儿来？", "Where shall we start?")}</h2><p>${ZH("选你的家乡，地图一路飞过去：先到省，再到城", "Pick a city and the map flies there: first the province, then the city")}</p>
     <label class="field">${icon("i-search")}<input data-obq16 value="${escH(D16.obq || "")}" placeholder="${ZH("城市、县名或拼音，比如 阆中", "Been to China? Find a city you've visited")}" autocomplete="off" aria-label="${ZH("搜索", "Search")}"></label>
     ${hits.length ? `<div class="st-hits">${hits.map(x => `<button class="chip" data-ob16="${x.id}">${cname(x)}</button>`).join("")}</div>` : q ? `<p class="note">${ZH("没找到，试试拼音或县名", "No match; try another spelling")}</p>` : ""}
-    ${EN() ? `<div class="ob-cards">${cards}</div>` : `<div class="st-hits">${START16.filter(id => BYID.has(id)).map(id => `<button class="chip" data-ob16="${id}">${cname(BYID.get(id))}</button>`).join("")}</div>`}
+    <div class="ob-cards">${cards}</div>
     <button class="btn ghost" data-ob16="skip">${ZH("先随便逛逛 →", "Just explore →")}</button><span class="note">${ZH("不注册、不定位，随时可改", "No sign-up, no location")}</span></div>`; }
 function renderOb16() { const a = APPS[0], el = a && $("[data-ob16box]", a.root); if (!el) return; const want = SITE && !dHome() && !D16.ob; el.hidden = !want; if (want) { el.innerHTML = obDeskHTML(); paintArts(el); } }
+/* 5.21: /?city=330100 opens Hangzhou on the desktop and on the phone; nothing is saved, the first screen is skipped for this visit only */
+function openFromLink() { const id = new URLSearchParams(location.search).get("city"); if (!SITE || !id || !BYID.has(id)) return;
+  D16.ob = 1; renderOb16(); if (SITE_WIDE()) selectCity(id); else { M.ob = 3; M.coach = 0; setTimeout(() => mSelect(id), 120); } }
 function ob16Done(id) { D16.ob = 1; try { localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { } const a = APPS[0]; renderOb16();
   if (id) { if (!EN()) { M.home = id; M.homeCounty = null; mSave(); } selectCity(id); }
   if (langNotice.pending) { const w = langNotice.pending; langNotice.pending = null; setTimeout(() => langNotice(w), 900); } }
@@ -4320,7 +4351,7 @@ async function main() {
   makeApp($("[data-app=desk]"), DESK); makeApp($("[data-app=phone]"), PHONE); initV4(); bindV4(); initV5(); bindV5(); initV6(); initMob();
   langInit(); scaleScreens(); bind(); bindD16(); renderI18n();
   try { await load(); } catch (e) { $(".lede").textContent = "数据加载失败：" + e.message; const ml = $("[data-mloading]"); const dl = $("[data-dloading]"); if (dl) dl.innerHTML = `<span class="seal" style="--s:54px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">${e.message}</span><button class="btn primary" onclick="location.reload()">重试</button>`; if (ml) ml.innerHTML = `<span class="seal" style="--s:46px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">检查一下网络，再试一次</span><button class="btn primary" onclick="location.reload()" style="height:44px">重试</button>`; return; }
-  await fontsReady(); fxInit(APPS[0]); refresh(); renderOb16(); renderD16(); renderWent(); v5Observe(); langNotice(LANGAUTO);
+  await fontsReady(); fxInit(APPS[0]); refresh(); renderOb16(); renderD16(); renderWent(); v5Observe(); openFromLink(); langNotice(LANGAUTO);
 }
 main();
 })();
