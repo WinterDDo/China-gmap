@@ -499,3 +499,11 @@
 - 谁定的：用户（2026-12-02，写明出处）；写在哪、怎么写 Claude
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-seo-research.md` 第六节
 - 相关文件：tools/site/about.html, tools/city_pages.py, tools/build_site.py, tests/test_build_site.py
+
+### 2026-12-02 · 写明出处上线；发帖时 @Karpathy 一次
+- 决定：① 关于页、每城一页、首页介绍里写明受 usaciv 启发，连同新的 GitHub 首页介绍（README）一起上线；LICENSE 整理成标准 MIT 正文（两行版权：Karpathy 和 China-gmap contributors），原来接在正文后面的「改编自 usaciv」说明挪进 README。② 以后在 Hacker News 和 X 发帖：标题写明受 usaciv 启发，X 上 @karpathy 一次；不私信，不反复 @。
+- 为什么：用户看过对照图（`explorations/interaction-options/sheets/credit-sheet.jpg`）回复「可以上线，选 A」。LICENSE 正文后面多出的内容让 GitHub 认不出 MIT（显示成「Other」）；版权声明一行不少，许可内容不变。
+- 放弃了：发帖只写出处不 @（B）；私信请他看看（C，像在求转发，也是以用户名义的私人联系）。
+- 谁定的：用户（2026-12-02）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-seo-research.md` 第六、七节
+- 相关文件：LICENSE, README.md, tools/site/about.html, tools/city_pages.py, docs/plans/2026-12-02-seo-research.md

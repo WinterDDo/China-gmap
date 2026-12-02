@@ -57,7 +57,7 @@ python3 tools/build_site.py out/  # build the site into out/
 
 ## Credits and licence
 
-The idea and the map framework come from [usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy, released under the MIT License (Copyright (c) 2026 Andrej Karpathy). Jiangshan Atlas is an independent project, not affiliated with or endorsed by Andrej Karpathy. The 2023 figures were cross-checked against [chinaciv](https://github.com/threeaus/chinaciv) (MIT).
+The idea, the map framework and the shape of the data pipeline come from [usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy, released under the MIT License (Copyright (c) 2026 Andrej Karpathy). Jiangshan Atlas is an independent project, not affiliated with or endorsed by Andrej Karpathy. The 2023 figures were cross-checked against [chinaciv](https://github.com/threeaus/chinaciv) (MIT).
 
 Code: [MIT](LICENSE). Data: each source keeps its own licence (table above); the people data is CC BY-NC-SA 4.0 and may not be used commercially.
 
