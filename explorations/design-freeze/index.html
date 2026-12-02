@@ -1498,6 +1498,7 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 /* the trail: a cream pill, the place you are on in cinnabar */
 .app[data-app="desk"] .crumb16 { left: 18px; top: 76px; height: 36px; padding: 0 5px 0 8px; gap: 2px; border: 0; border-radius: 18px; background: rgba(251,246,234,.95); box-shadow: var(--float); }
 .crumb16 button { color: var(--ink-2); padding: 4px 8px; } .crumb16 i { padding: 0 1px; }
+.app[data-app="desk"] .crumb16 { z-index: 7; } .app[data-app="desk"]:has(.crumb16:not([hidden])) .colophon { opacity: 0 !important; pointer-events: none; }   /* 5.20: the trail sits where the title was; the title steps aside */
 .crumb16 b { height: 28px; display: grid; place-items: center; padding: 0 13px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); }
 .insc16 { top: 84px; } .insc16 .ln { border-radius: 16px; padding: 5px 14px; box-shadow: var(--float); }
 /* lens dock: round buttons in a cream tray */
@@ -1571,6 +1572,58 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .m-tabs button[aria-current="true"] > .ic { background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 0 var(--press-red); }
 .m-tabs button[aria-current="true"]::before { display: none; }
 @media (prefers-reduced-motion: reduce) { .jn-gems button.fresh i { animation: none; } }
+/* ================= 5.20 · the same things on every screen (owner 2026-12-02: 「把档案、PK、猜城也换成新长相，全面升级」) =================
+   Panels are rounded paper without the double frame; buttons, chips, tabs and switches are pills; what can be pressed sits on a ledge.
+   Gold and grey give way to paper, ink and cinnabar. */
+.leaf { border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--edge), 0 12px 26px -16px rgba(60,40,20,.45); }
+.leaf::before { display: none; }
+.btn { border-radius: 999px; } .btn.icon { border-radius: 50%; }
+.btn.primary { box-shadow: 0 3px 0 var(--press-red); } .btn.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--press-red); }
+.seg { border: 0; border-radius: 999px; background: var(--leaf-sunk); padding: 2px; } .seg button { border-radius: 999px; border-right: 0; }
+.chip { border-radius: 999px; }
+/* the bar on the other screens: the same cream pill as on the map, inside the same 48 px */
+.app > .topbar[data-v4top] { left: 10px; right: 10px; top: 4px; height: 42px; padding: 0 6px 0 8px; border-radius: 21px; background: rgba(251,246,234,.96); box-shadow: var(--float); }
+.app > .topbar[data-v4top]::after { display: none; }
+.topbar[data-v4top] .nav { align-self: center; height: 34px; padding: 2px; gap: 2px; border-radius: 17px; background: var(--leaf-sunk); }
+.topbar[data-v4top] .nav button { height: 30px; padding: 0 12px; border-radius: 15px; }
+.topbar[data-v4top] .nav button:hover { background: rgba(251,246,234,.6); }
+.topbar[data-v4top] .nav button[aria-current="true"] { background: var(--paper); color: var(--accent); box-shadow: 0 2px 0 var(--press); }
+.topbar[data-v4top] .nav button[aria-current="true"]::after { display: none; }
+.topbar[data-v4top] .btn { border: 0; background: var(--leaf-sunk); box-shadow: 0 2px 0 var(--press); }
+/* tabs are a row of pills */
+.tabs { border-bottom: 0; padding: 12px 14px 4px; gap: 4px; }
+.tabs button { height: 36px; padding: 0 14px; border-radius: 18px; }
+.tabs button:hover { background: var(--leaf-sunk); }
+.tabs button[aria-selected="true"] { background: var(--tint); color: var(--accent); }
+.tabs button[aria-selected="true"]::after { display: none; }
+/* quiz: round counters, round day seals */
+.gs-dot { border-radius: 50%; } .m-week i { border-radius: 50%; }
+.gs-q .chip5 { border: 0; background: var(--paper); box-shadow: 0 2px 0 var(--press); }
+/* achievements: paper tiles; done ones in cinnabar, not gold */
+.ach { border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--edge), 0 2px 0 var(--press); }
+.ach.done { background: var(--tint); box-shadow: 0 0 0 1.5px rgba(178,58,43,.45), 0 2px 0 var(--press); }
+.ach .hbar { border-radius: 3px; overflow: hidden; } .ach .hbar i { background: var(--accent); }
+/* PK: the add slot and the little maps */
+.duel-head .add { border-radius: 14px; } .duel-head .mini-art { border-radius: 8px; }
+/* archive: blocks are paper cards inside the page, facts are soft tiles, the little map has round corners */
+.panel { border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--edge), 0 2px 0 var(--press); }
+.kpi { border-radius: 12px; }
+.arc-loc { border: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--edge); }
+.series .cell i { border-radius: 4px 4px 0 0; }
+/* PK: no table lines; a round not yet played is a card face down */
+.duel-head { border-bottom-color: var(--edge); } .duel-head > div { border-left-color: transparent; }
+.drow { border-bottom-color: var(--edge); } .drow > div { border-left-color: transparent; }
+.drow.facedown > div:not(:first-child):not(:empty) { background: none; }
+.drow.facedown > div:not(:first-child):not(:empty)::after { inset: 7px 8px; border-radius: 12px; background: var(--tint); box-shadow: 0 2px 0 var(--press); color: rgba(178,58,43,.7); }
+.drow .hbar, .drow .hbar i { border-radius: 4px; }
+/* game cards: rounder */
+.card5 .cd-front, .card5 .cd-back { border-radius: 14px; }
+/* phone PK: rounds are paper tiles; one not yet played is a tinted card face down; slots lose the hard line */
+.m-rd { border: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--edge), 0 2px 0 var(--press); }
+.m-rd.fd { background: var(--tint); box-shadow: 0 2px 0 var(--press); }
+.m-slot { border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--edge), 0 3px 0 var(--press); }
+
+
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sprite">
@@ -2656,10 +2709,10 @@ function landStats(id) { const pi = P.prefs.findIndex(p => p.id === id); if (pi 
   const grp = [[[10, 20, 95], "林", "Forest", 10], [[40], "田", "Farmland", 40], [[30], "草", "Grass", 30], [[50], "城", "Built-up", 50], [[80], "水", "Water", 80], [[90], "泽", "Wetland", 90], [[60], "漠", "Bare", 60], [[70, 100], "雪", "Snow/moss", 70]];
   const parts = grp.map(([ks, zh, en, col]) => ({ zh, en, col, n: ks.reduce((s, k) => s + (cnt[k] || 0), 0) })).filter(p => p.n > 0);
   return { n, area: n * DEM.km * DEM.km, mean: zs / Math.max(n, 1), max: zmax, parts }; }
-function seriesHTML(c) { const yrs = [2020, 2021, 2022, 2023, 2024, 2025];
+function seriesHTML(c) { const all = [2020, 2021, 2022, 2023, 2024, 2025], has = { 2020: c.pop20, 2023: c.pop != null || c.gdp != null ? 1 : null }, yrs = all.filter(y => has[y] != null);   // 5.20: years without data are left out, not shown as pending
   const rows = [[medalSVG("pop", "sm"), ZH("常住人口", "Population"), { 2020: c.pop20, 2023: c.pop }, fmtPopShort, { 2020: ZH("七普", "census") }],
     [medalSVG("gold", "sm"), "GDP", { 2023: c.gdp }, fmtYuan, {}]];
-  return `<div class="series">${rows.map(([ic, lab, vals, f, note]) => { const mx = Math.max(...Object.values(vals).filter(v => v != null), 1);
+  return `<div class="series" style="grid-template-columns:96px repeat(${yrs.length}, minmax(0, 1fr))">${rows.map(([ic, lab, vals, f, note]) => { const mx = Math.max(...Object.values(vals).filter(v => v != null), 1);
     return `<span class="lab">${ic}${lab}</span>` + yrs.map(y => vals[y] != null ? `<div class="cell"><b class="num">${f(vals[y])}</b><i style="height:${Math.max(6, vals[y] / mx * 46)}px;background:${y === 2023 ? "var(--ink)" : "var(--ink-3)"}"></i></div>` : `<div class="cell pend"><b>${ZH("采集中", "pending")}</b><i></i></div>`).join(""); }).join("")}
     <span></span>${yrs.map(y => `<span class="yr ${y === 2023 ? "now" : ""}">${y}${y === 2020 ? `<br>${ZH("七普", "census")}` : y === 2023 ? `<br>${ZH("当前", "current")}` : "<br>&nbsp;"}</span>`).join("")}</div>`; }
 function provHTML(c) { const sc = c.src, q = (sc && sc.q) || {}, k = q.income ? "income" : q.population ? "population" : q.gdp ? "gdp" : null;
@@ -2670,7 +2723,7 @@ function arcBody(c) {
   if (V4.tab === "gk") return `<div class="panel"><h4>${ZH("宝藏点 · 这座城最能打的三件事", "Hidden gems · three things this city does best")}<small>${ZH("从 13 项全国排名里自动挑选", "picked from 13 national rankings")}</small></h4>${prideHTML(c, 3)}</div>
     <div class="panel s7"><h4>${ZH("生活账本", "Everyday numbers")}<small>${ZH("2023 · 和全国平均比", "2023 · vs national average")}</small></h4>${ledgerHTML(c, "full")}</div>
     <div class="panel s5"><h4>${ZH("城市家底", "The city's stock")}<small>2023</small></h4>${stockHTML(c)}<h4 style="margin-top:6px">${t("peers")}</h4><div class="peers">${(c.peers || []).map(id => BYID.get(id)).filter(Boolean).map(o => `<button class="chip" data-arc-city="${o.id}">${tierImg(o)}${cname(o)}</button>`).join("")}</div></div>
-    ${lifeTipsHTML(c)}<div class="panel s7"><h4>${ZH("六年序列", "Six-year series")}<small>2020 → 2025</small></h4>${seriesHTML(c)}</div>${provHTML(c)}`;
+    ${lifeTipsHTML(c)}<div class="panel s7"><h4>${ZH("历年对比", "Over the years")}<small>${ZH("2020 七普 · 2023 统计公报", "2020 census · 2023 communiqués")}</small></h4>${seriesHTML(c)}</div>${provHTML(c)}`;
   if (V4.tab === "cq") { const L = landStats(c.id); if (!L) return `<div class="panel">${t("noData")}</div>`; const tot = L.parts.reduce((s, p) => s + p.n, 0);
     return `<div class="kpis"><div class="kpi"><span class="k">${icon("i-mountain")}${ZH("面积（栅格估算）", "Area (grid estimate)")}</span><span class="v num">${en ? Math.round(L.area).toLocaleString("en-US") + " km²" : (L.area / 1e4).toFixed(2) + "万 km²"}</span><span class="s">${ZH("4 公里栅格计数，非官方面积", "4 km cell count, not the official area")}</span></div>
       <div class="kpi"><span class="k">${icon("i-mountain")}${ZH("平均海拔", "Mean elevation")}</span><span class="v num">${Math.round(L.mean)} m</span><span class="s">AWS Terrain Tiles</span></div>

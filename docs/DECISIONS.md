@@ -443,3 +443,11 @@
 - 谁定的：用户（上线，2026-12-02）；许可推断 Claude
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；Hugging Face `cbdb/cbdb-sqlite` 提交记录
 - 相关文件：explorations/design-freeze/index.html, explorations/design-freeze/data/people.json, docs/DATA-COLLECTION.md
+
+### 2026-12-02 · 5.20：其它页面也换新长相；档案的「六年序列」只列有数的年份
+- 决定：档案、PK、猜城、打卡、我的全部用 5.19 的长相（圆角纸片、胶囊按钮和标签、浮动顶栏、扣着的 PK 牌、圆题号和圆日印、朱色成就）。档案里「六年序列 2020→2025」改成「历年对比」，只列有数的 2020（七普）和 2023（统计公报），不再摆 2021、2022、2024、2025 的「采集中」空格。
+- 为什么：用户 2026-12-02「把档案、PK、猜城也换成新长相吧全面升级」；空年份照用户 12-01 定的「没有数据直接隐藏」。
+- 放弃了：保留「采集中」占位（看着像没做完）。
+- 谁定的：用户（换长相、隐藏无数据）；具体做法 Claude
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/index.html, docs/DESIGN.md
