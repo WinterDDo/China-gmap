@@ -55,12 +55,17 @@ DESCRIPTION = "一张千里江山画风的中国城市地图：338 座城的人�
 # for share cards, which mostly travel abroad first (owner, 2026-12-02); the title stays Chinese
 EN_TITLE = "Jiangshan Atlas · China's 338 cities on a Song-dynasty landscape"
 EN_DESCRIPTION = ("A map of China's 338 cities in the style of the Song painting A Thousand Li of Rivers and Mountains: population, "
-                  "income, heritage and people of the past, with the official source sentence one tap away.")
+                  "income, heritage and people of the past, with the official source sentence one tap away. Inspired by "
+                  "Andrej Karpathy's usaciv.")
+# the MIT notice of the code this site adapts travels with the page (MIT: "included in all copies or substantial portions")
+MIT_NOTE = ("<!-- Jiangshan Atlas (https://www.chinamap.app) adapts usaciv by Andrej Karpathy (https://karpathy.ai/usaciv). "
+            "MIT License: Copyright (c) 2026 Andrej Karpathy; portions copyright (c) 2026 China-gmap contributors. "
+            "Full text: https://github.com/WinterDDo/China-gmap/blob/main/LICENSE -->\n")
 SITE = city_pages.SITE
 STATIC = ["favicon.svg", "favicon-48.png", "apple-touch-icon.png", "og.png"]      # tools/site/, made by make_assets.js
 # Google Search Console ownership file, from the owner's account (2026-12-02). Google re-checks it: never remove it.
 VERIFY = ["googled055182380f8d78e.html"]
-HEAD_EXTRA = f"""<link rel="canonical" href="{SITE}/">
+HEAD_EXTRA = MIT_NOTE + f"""<link rel="canonical" href="{SITE}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="江山图鉴">
 <meta property="og:title" content="江山图鉴 · Jiangshan Atlas">

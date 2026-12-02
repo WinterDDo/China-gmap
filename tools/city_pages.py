@@ -422,10 +422,10 @@ def footer(lang, depth):
     up = "../" * depth
     return ('<footer class="foot">'
             + T(lang, f'<p>江山图鉴是一张千里江山画风的中国城市地图，不以营利为目的。数字取自官方公开发布的原文；缺数的地方就空着，不填 0，也不拿别的年份补。'
-                      f'<a href="{up}about.html">数据来源与许可</a> · <a href="{up}">打开地图</a></p>',
+                      f'<a href="{up}about.html">数据来源与许可</a> · <a href="{up}">打开地图</a> · 灵感来自 Andrej Karpathy 的 <a href="https://karpathy.ai/usaciv">usaciv</a></p>',
                 f'<p>Jiangshan Atlas is a non-commercial map of China\'s cities in the style of a Song painting. Numbers come from official '
                 f'publications; missing values stay empty, never 0 and never another year\'s. <a href="{up}about.html">Sources and licences</a> · '
-                f'<a href="{up}?lang=en">Open the map</a></p>')
+                f'<a href="{up}?lang=en">Open the map</a> · Inspired by Andrej Karpathy\'s <a href="https://karpathy.ai/usaciv">usaciv</a></p>')
             + "</footer>\n")
 
 
@@ -808,9 +808,11 @@ def intro_html(D):
                                  for p in D["prov_ids"])
     return (f'<section class="site-intro" aria-label="江山图鉴">\n<h1>江山图鉴</h1>\n'
             f'<p>一张千里江山画风的中国城市地图：{n} 座城的常住人口、收入、经济，名胜古迹和历史人物。数字取自官方公开发布的原文，点开能看到原句和出处；缺数的地方就空着。</p>\n'
+            f'<p>灵感和地图框架来自 Andrej Karpathy 的 <a href="https://karpathy.ai/usaciv">usaciv</a>（美国城市版），这里是中国版。</p>\n'
             f'<p><a href="zh/cities/">全部 {n} 座城</a> · <a href="about.html">数据来源与许可</a></p>\n'
             f'<nav aria-label="按省份">{provs("zh")}</nav>\n'
             f'<div lang="en"><h2>Jiangshan Atlas</h2>\n<p>A map of China\'s {n} cities in the style of the Song painting A Thousand Li of Rivers and Mountains: '
             f'population, income and economy, heritage and people of the past. Numbers come from official publications, with the original sentence one tap away; missing values stay empty.</p>\n'
+            f'<p>Inspired by Andrej Karpathy\'s <a href="https://karpathy.ai/usaciv">usaciv</a>, the map of US cities; this is the China version.</p>\n'
             f'<p><a href="en/cities/">All {n} cities</a> · <a href="about.html">Sources and licences</a></p>\n'
             f'<nav aria-label="By province">{provs("en")}</nav></div>\n</section>\n')

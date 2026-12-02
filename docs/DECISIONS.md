@@ -491,3 +491,11 @@
 - 谁定的：用户（上线）；收录门槛 Claude
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-city-pages.md`
 - 相关文件：tools/build_site.py, tools/city_pages.py, explorations/design-freeze/vercel.json, explorations/design-freeze/index.html
+
+### 2026-12-02 · 大方写明受 Karpathy 的 usaciv 启发
+- 决定：网站「关于」页（中英）、首页给搜索引擎看的介绍、每城一页的开头和页脚、英文网站描述都写明「灵感和地图框架来自 Andrej Karpathy 的 usaciv」并链到 karpathy.ai/usaciv；关于页同时写明「独立的个人项目，与 Karpathy 本人没有隶属或认可关系」；网页源码开头附上 usaciv 的 MIT 版权声明。GitHub 的 README 开头也写同一句（README 公开前给用户过目）。不把他的名字放进每页标题，不写任何暗示他认可或参与的话。
+- 为什么：用户原话「我们一定不要避讳我们受到了 Karpathy 那个项目的启发。这样是不是也能帮我们蹭到更多它的流量？」。写明出处本来就是 MIT 许可的要求（版权声明要随代码走），也是诚实；搜「usaciv China」「Karpathy map China」的人能找到这里，Hacker News、X 上知道 usaciv 的读者一看就懂这是什么。之前只有 LICENSE 文件和应用里的百科提过，公开页面上一句都没有。
+- 放弃了：把 Karpathy 写进每页标题或网站名（像蹭名气，搜索引擎和读者都反感，也容易被理解成官方合作）；完全不提（不诚实，也浪费最好的一句介绍）。
+- 谁定的：用户（2026-12-02，写明出处）；写在哪、怎么写 Claude
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-seo-research.md` 第六节
+- 相关文件：tools/site/about.html, tools/city_pages.py, tools/build_site.py, tests/test_build_site.py
