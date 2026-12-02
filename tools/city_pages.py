@@ -33,23 +33,23 @@ SITE = "https://www.chinamap.app"
 # Anonymous visit counts (Vercel Web Analytics; the owner chose this 2026-12-02, docs/DECISIONS.md). Runs only on chinamap.app,
 # so previews, the GitHub Pages copy and local checks count nothing. No cookies; Vercel's visitor hash resets daily.
 # One page view per page load, sent by hand: the app keeps its views in the address after "#", and automatic tracking
-# would count every city opened as another view. Each action below is counted once per page load, with no details;
-# "back" means this browser already holds something the site saved on an earlier visit (only yes, never what it holds).
-# The about page says exactly this; change both together.
+# would count every city opened as another view. Each action below is counted once per page load, with no details, and
+# the address is sent without "?" and "#" (a city page's map link carries ?city=…). Nothing is read from or stored in the
+# visitor's browser for counting (that would need a consent banner in Europe), so return visits are not counted.
+# The about page says exactly this; change both together (tests/test_build_site.py holds the list).
 VISIT_COUNT = """<script>
 (function () {
   if (!/(^|\\.)chinamap\\.app$/.test(location.hostname)) return;
   var w = window, once = {};
   w.va = w.va || function () { (w.vaq = w.vaq || []).push(arguments); };
-  w.va("beforeSend", function (e) { e.url = String(e.url).split("#")[0]; return e; });
+  w.va("beforeSend", function (e) { e.url = String(e.url).split(/[?#]/)[0]; return e; });
   w.jsCount = function (n) { if (once[n]) return; once[n] = 1; w.va("event", { name: n }); };
-  try { for (var i = 0; i < localStorage.length; i++) if (/^jsatlas/.test(localStorage.key(i))) { w.jsCount("back"); break; } } catch (x) { }
   ["pushState", "replaceState"].forEach(function (k) {
     var f = history[k]; if (!f) return;
     history[k] = function (s, t, u) {
       var r = f.apply(this, arguments);
       try {
-        var h = String(u || "").split("#")[1] || "", m = /^(?:s-|m\\/)(archive|duel|guess|cards|pk|album|me)\\b/.exec(h);
+        var h = String(u || "").split("#")[1] || "", m = /^(?:s-|m\\/)(archive|duel|guess|cards|pk)\\b/.exec(h);
         if (/(^|\\/)\\d{6}(\\/|$)/.test(h)) w.jsCount("city");
         if (m) w.jsCount(m[1] === "duel" ? "pk" : m[1]);
       } catch (x) { }
