@@ -24,7 +24,7 @@
 | 域名 | `chinamap.app`，指向 Vercel；在哪买的、每年多少钱，待你补 | 你 |
 | 数据库 | 没有，也不需要：数据都是文件 | — |
 | 搜索引擎登记 | Google Search Console，资源是 `https://www.chinamap.app/`，用网站根目录的验证文件认领（文件删了就会失去认领）；网站地图已提交 | 你的 Google 账号 |
-| GitHub 仓库首页 | 中英介绍（README）开头写明受 Karpathy 的 usaciv 启发；简介、网站链接、标签要你在 GitHub 网页上填 | 你 |
+| GitHub 仓库首页 | 中英介绍（README）开头写明受 Karpathy 的 usaciv 启发；简介和网站链接你填好了（2026-12-02），标签还没存上 | 你 |
 
 ## 每月花多少钱
 
