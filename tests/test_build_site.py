@@ -56,6 +56,9 @@ def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(site):
                    # CBDB's licence conditions (CC BY-NC-SA 4.0): the release, the licence link, what was changed, no endorsement
                    "CBDB", "2025-10-10", "creativecommons.org/licenses/by-nc-sa/4.0", "我们做了改动", "非商业", "没有隶属或认可关系"]:
         assert source in about, source
+    # the project it adapts is credited, plainly and without implying endorsement (owner, 2026-12-02), and its MIT notice travels with the page
+    assert "karpathy.ai/usaciv" in about and "与 Karpathy 本人没有隶属或认可关系" in about and "not affiliated with or endorsed by Andrej Karpathy" in about
+    assert "Copyright (c) 2026 Andrej Karpathy" in html and "karpathy.ai/usaciv" in html
     # the beta shows real data only (owner, 2026-11-30): the history views are hidden in site mode
     for sec in ("s-gujin", "s-gov", "s-xiang", "s-share"):
         assert f'html[data-site] [data-sec="{sec}"]' in html
@@ -120,6 +123,9 @@ def test_the_home_page_carries_no_design_review_only_a_real_introduction(site):
     assert {"zh/cities/", "en/cities/", "about.html"} <= set(links)
     assert len([h for h in links if h.startswith("zh/province/")]) == 31 == len([h for h in links if h.startswith("en/province/")])
     for h in links:
+        if h.startswith("https://"):    # the one way out: the credit to usaciv, the project this site adapts
+            assert h == "https://karpathy.ai/usaciv", h
+            continue
         assert (site / h / "index.html").exists() or (site / h).is_file(), h
     assert '<div lang="en">' in intro
 
