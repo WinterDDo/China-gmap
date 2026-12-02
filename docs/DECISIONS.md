@@ -513,6 +513,6 @@
 - 为什么：用户要每周看曝光、浏览、互动、留存、传播五个维度，原来一个数都没有。用户回复「开匿名访问统计」「你自己汇总一个报告给我吧，在这里发给我就好」（Claude 理解为第二题选读 Gmail，不要用户截图）。手动只记一次浏览，是因为应用把城市、PK 这些画面记在网址 # 后面，自动统计会把每点一座城都算成一次浏览。
 - 放弃了：不开统计（B，只能看 Google 和 GitHub 星标）；用户每周截图 Google 后台（B）；历史数字另存私密页面（Vercel 自己就存着，用户也说在对话里发就好）；按访客编号算真正的留存（要认人，和「不认人」冲突）；「浏览器里有本站存的东西就算回头客」（独立复查指出：第一次来的人刷新一下就被算成回头客；而且为统计读访客浏览器里的东西，在欧洲要弹窗征得同意）。留存只看「直接打开」的占比，很粗。
 - 待核实：Vercel 免费版是否收「互动」这类自定义计数、免费额度和超额规则，打开统计后在 Vercel 页面上核对；若互动计数要付费版，再请用户定。
-- 谁定的：用户（2026-12-02，开统计、报告发在对话里）；数什么、怎么数 Claude
+- 谁定的：用户（2026-12-02，开统计、报告发在对话里；看过「关于」页对照图 `explorations/interaction-options/sheets/analytics-about-sheet.jpg` 回复「可以上线，Vercel 那边我点好了」）；数什么、怎么数 Claude
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-weekly-metrics.md`
 - 相关文件：tools/city_pages.py, tools/build_site.py, tools/site/about.html, explorations/design-freeze/index.html, README.md, docs/outreach/launch-posts.md, tests/test_build_site.py
