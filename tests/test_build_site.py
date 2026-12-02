@@ -63,6 +63,13 @@ def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(site):
     assert not re.search(r"text/csv|\.csv\b|CSV|下载表格|下载数据\"|Download data", html)
 
 
+def test_the_google_ownership_file_is_served_unchanged(tmp_path):
+    """Google Search Console keeps re-reading this file; if it disappears the owner loses the verified site (2026-12-02)."""
+    build_site.build(str(tmp_path), with_fonts=False)
+    for f in build_site.VERIFY:
+        assert (tmp_path / f).read_text(encoding="utf-8") == "google-site-verification: " + f
+
+
 def test_fonts_are_served_from_the_site_when_a_local_copy_is_at_hand(tmp_path):
     import os
     if not any(os.path.isdir(os.path.join(b, f"fontsource-noto-sans-sc-{build_site.FONT_VERSION}"))
