@@ -1,16 +1,40 @@
-"""tools/build_site.py: the public beta is the prototype in site mode, with every data file the page asks for."""
+"""tools/build_site.py: the public beta is the prototype in site mode, with every data file the page asks for;
+tools/city_pages.py: one plain page per city and province, in Chinese and English, for search engines and links."""
+import json
+import posixpath
 import re
 import sys
+import xml.etree.ElementTree as ET
+
+import pytest
 
 from conftest import ROOT
 
 sys.path.insert(0, str(ROOT / "tools"))
 import build_site  # noqa: E402
+import city_pages  # noqa: E402
+
+SITE = "https://www.chinamap.app"
 
 
-def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(tmp_path):
-    build_site.build(str(tmp_path), with_fonts=False)      # fonts come from the network or a local copy; see the next test
-    html = (tmp_path / "index.html").read_text(encoding="utf-8")
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    out = tmp_path_factory.mktemp("site")
+    build_site.build(str(out), with_fonts=False)      # fonts come from the network or a local copy; see the next test
+    return out
+
+
+def text_of(path):
+    return path.read_text(encoding="utf-8")
+
+
+def plain_pages(site):
+    """Every page tools/city_pages.py writes: (address path, file)."""
+    return [("/" + str(p.parent.relative_to(site)) + "/", p) for lang in ("zh", "en") for p in (site / lang).rglob("index.html")]
+
+
+def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(site):
+    html = text_of(site / "index.html")
     assert html.startswith("<!doctype html>\n<html lang=\"zh-CN\" data-site>")
     assert "fonts.googleapis.com" not in html and 'href="fonts/fonts.css"' in html     # Google Fonts does not load in mainland China
     assert html.count("<title>") == 1 and "设计定稿" not in html.split("</title>")[0]
@@ -22,10 +46,10 @@ def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(tmp_path
     for f in build_site.DATA:
         if f != "transport.json":       # waits for the owner's download (STATUS.md); the page says so when it is missing
             served = f[:-4] + ".webp" if f in build_site.WEBP else f
-            assert (tmp_path / "data" / served).stat().st_size > 0, served
-    assert len(list((tmp_path / "data" / "counties").glob("*.json"))) >= 30
+            assert (site / "data" / served).stat().st_size > 0, served
+    assert len(list((site / "data" / "counties").glob("*.json"))) >= 30
     # an about page with every source and licence, linked from the app
-    about = (tmp_path / "about.html").read_text(encoding="utf-8")
+    about = text_of(site / "about.html")
     assert 'href="about.html"' in html and "fonts.googleapis" not in about
     for source in ["统计公报", "第七次全国人口普查", "全国重点文物保护单位", "5A", "非物质文化遗产", "地理标志", "世界遗产", "DataV.GeoAtlas",
                    "Terrain Tiles", "ESA WorldCover", "CC BY 4.0", "Natural Earth", "Wikidata", "Open Font License", "浏览器",
@@ -41,7 +65,6 @@ def test_the_site_holds_the_page_in_site_mode_and_every_file_it_fetches(tmp_path
 
 def test_fonts_are_served_from_the_site_when_a_local_copy_is_at_hand(tmp_path):
     import os
-    import pytest
     if not any(os.path.isdir(os.path.join(b, f"fontsource-noto-sans-sc-{build_site.FONT_VERSION}"))
                for b in [os.environ.get("FONTS_DIR") or "", str(ROOT / "tools" / ".font-cache")]):
         pytest.skip("no local copy of the font packages (set FONTS_DIR); the build downloads them")
@@ -51,3 +74,216 @@ def test_fonts_are_served_from_the_site_when_a_local_copy_is_at_hand(tmp_path):
     assert n == len(named) > 700 and all((tmp_path / "fonts" / f).exists() for f in named)
     assert ".woff)" not in css and "./files/" not in css
     assert {"Ma Shan Zheng", "Noto Sans SC", "Noto Serif SC"} <= set(re.findall(r"font-family: '([^']+)'", css))
+    # the plain pages load only the brush font's files for the characters they set in it
+    k = build_site.brush_css(str(tmp_path), set("杭州江山图鉴"))
+    brush = (tmp_path / "fonts" / "brush.css").read_text(encoding="utf-8")
+    assert 0 < k < 10 and "Noto" not in brush and all((tmp_path / "fonts" / f).exists() for f in re.findall(r"url\(([^)]+)\)", brush))
+
+
+# ------------------------------------------------------------------ the home page: found, named, previewed, and no design review
+
+def test_the_home_page_has_an_address_a_share_card_icons_and_a_name_for_search_engines(site):
+    html = text_of(site / "index.html")
+    head = html.split("</head>")[0] if "</head>" in html else html[:html.index("<style>")]
+    for tag in [f'<link rel="canonical" href="{SITE}/">', '<meta property="og:type" content="website">', '<meta property="og:site_name" content="江山图鉴">',
+                f'<meta property="og:url" content="{SITE}/">', f'<meta property="og:image" content="{SITE}/og.png">',
+                '<meta property="og:locale" content="zh_CN">', '<meta property="og:locale:alternate" content="en_US">',
+                '<meta name="twitter:card" content="summary_large_image">', '<link rel="icon" href="favicon.svg" type="image/svg+xml">',
+                '<link rel="apple-touch-icon" href="apple-touch-icon.png">']:
+        assert tag in head, tag
+    assert re.search(r'<meta property="og:title" content="[^"]+">', head) and re.search(r'<meta name="twitter:title" content="[^"]+">', head)
+    assert "<title>江山图鉴" in head       # the title stays Chinese
+    ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html).group(1))
+    assert ld["@type"] == "WebSite" and ld["name"] == "江山图鉴" and ld["alternateName"] == "Jiangshan Atlas" and ld["url"] == SITE + "/"
+    from PIL import Image
+    for f, size in [("og.png", (1200, 630)), ("apple-touch-icon.png", (180, 180)), ("favicon-48.png", (48, 48))]:
+        assert Image.open(site / f).size == size, f
+    assert (site / "og.png").stat().st_size < 320_000
+    assert text_of(site / "favicon.svg").startswith("<svg") and "<text" not in text_of(site / "favicon.svg")   # glyphs as paths, no font needed
+
+
+def test_the_home_page_carries_no_design_review_only_a_real_introduction(site):
+    html = text_of(site / "index.html")
+    for prose in ["设计定稿", "待确认", "本原型仅供设计确认", "请你确认", "第 5 版回应", "模拟在微信里打开", "真机比例"]:
+        assert prose not in html, prose
+    markup = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", html, flags=re.S)
+    assert not re.search(r"示意|illustrative", markup, re.I)
+    intro = re.search(r'<section class="site-intro".*?</section>', html, re.S).group(0)
+    links = re.findall(r'href="([^"]+)"', intro)
+    assert {"zh/cities/", "en/cities/", "about.html"} <= set(links)
+    assert len([h for h in links if h.startswith("zh/province/")]) == 31 == len([h for h in links if h.startswith("en/province/")])
+    for h in links:
+        assert (site / h / "index.html").exists() or (site / h).is_file(), h
+    assert '<div lang="en">' in intro
+
+
+def test_stripping_the_review_keeps_everything_the_script_looks_up():
+    src = text_of(ROOT / "explorations" / "design-freeze" / "index.html")
+    out = build_site.strip_doc(src)
+    doc = src[src.index('<div class="doc">'):]
+    dropped = {"data-mscore", "data-dscore", "data-langsec", "data-toc", "data-snd", "data-set-lang", "data-lede"}  # review panels; the header
+
+    def hooks(s):
+        return set(re.findall(r"\s(data-[a-z0-9-]+|id=\"[^\"]+\")", s)) - {"data-t", "data-t-ph"}
+    assert hooks(doc) - dropped <= hooks(out), sorted(hooks(doc) - dropped - hooks(out))
+    for app in re.findall(r'data-app="([a-z0-9]+)"', doc):
+        assert f'data-app="{app}"' in out
+    assert '<p class="lede" data-lede hidden></p>' in out        # the script writes a load error into it
+    assert out.count("<canvas") == src.count("<canvas")
+
+
+def test_robots_and_the_sitemap_list_every_indexable_page_in_both_languages(site):
+    robots = text_of(site / "robots.txt")
+    assert "User-agent: *" in robots and "Allow: /" in robots and f"Sitemap: {SITE}/sitemap.xml" in robots
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+    root = ET.parse(site / "sitemap.xml").getroot()
+    listed = {u.find("s:loc", ns).text: {a.get("hreflang"): a.get("href") for a in u.findall("x:link", ns)} for u in root.findall("s:url", ns)}
+    assert f"{SITE}/" in listed and f"{SITE}/about.html" in listed
+    indexable = noindex = 0
+    for path, f in plain_pages(site):
+        page = text_of(f)
+        if 'name="robots" content="noindex' in page:
+            noindex += 1
+            assert SITE + path not in listed, path
+            continue
+        indexable += 1
+        alts = listed[SITE + path]
+        twin = path.replace("/en/", "/zh/", 1) if path.startswith("/en/") else path.replace("/zh/", "/en/", 1)
+        zh = path if path.startswith("/zh/") else twin
+        assert alts == {"zh-Hans": SITE + zh, "en": SITE + zh.replace("/zh/", "/en/", 1), "x-default": SITE + zh}, path
+        assert SITE + twin in listed, twin
+    assert len(listed) == indexable + 2
+    cities = [p for p, _ in plain_pages(site) if "/city/" in p]
+    assert len(cities) == 2 * 338 and 0 < noindex < 120
+
+
+# ------------------------------------------------------------------ the city pages
+
+def test_a_city_page_shows_its_five_numbers_each_with_the_sentence_it_comes_from(site):
+    page = text_of(site / "zh" / "city" / "330100" / "index.html")
+    hz = next(c for c in json.loads(text_of(ROOT / "explorations" / "design-freeze" / "data" / "cities.json")) if c["id"] == "330100")
+    assert page.startswith('<!doctype html>\n<html lang="zh-Hans">')
+    assert "<title>杭州：2023 年常住人口、收入、名胜与历史人物 · 江山图鉴</title>" in page
+    assert f'<link rel="canonical" href="{SITE}/zh/city/330100/">' in page
+    assert f'<link rel="alternate" hreflang="en" href="{SITE}/en/city/330100/">' in page
+    assert f'<link rel="alternate" hreflang="x-default" href="{SITE}/zh/city/330100/">' in page
+    assert re.search(r'<meta name="description" content="杭州（浙江，地级市）：2023 年常住人口 [^"]+">', page)
+    assert "noindex" not in page
+    mets = re.findall(r'<li class="met" id="m-(\w+)">(.*?)</li>', page)
+    assert [k for k, _ in mets] == ["popAny", "month", "day", "gdp", "dpop"]
+    for k, body in mets:
+        quote = re.search(r'<blockquote lang="zh-Hans">“(.*?)”</blockquote>', body).group(1)
+        assert quote in hz["src"]["q"].values(), k
+        assert "《杭州市2023年国民经济和社会发展统计公报》" in body and "杭州市统计局" in body and "tjcn.org" in body, k
+        assert re.search(r'全国第 \d+<small> / \d+</small>', body), k
+    assert 'href="../../../?city=330100"' in page and "在地图上打开" in page          # /?city=330100 on the live site
+    assert "CBDB" in page and "2025-10-10" in page and "creativecommons.org/licenses/by-nc-sa/4.0" in page and "非商业" in page
+    en = text_of(site / "en" / "city" / "330100" / "index.html")
+    assert en.startswith('<!doctype html>\n<html lang="en">') and "Hangzhou: population, income, heritage and famous people · Jiangshan Atlas" in en
+    assert 'href="../../../?city=330100&amp;lang=en"' in en and "Open on the map" in en
+    assert f'<link rel="alternate" hreflang="zh-Hans" href="{SITE}/zh/city/330100/">' in en
+    assert "CBDB" in en and "2025-10-10" in en and "creativecommons.org/licenses/by-nc-sa/4.0" in en and "non-commercial" in en
+
+
+def test_missing_numbers_are_named_as_missing_never_shown_as_0(site):
+    zero = re.compile(r'<span class="md"[^>]*><span><b>¥?0(?:\.0+)?</b>')     # a signed "−0.0 万人" (乌海: −421) is a real change, as the app shows it
+    for _, f in plain_pages(site):
+        assert not zero.search(text_of(f)), f
+    # 成都's 2023 numbers have no sentence yet: the block says so and shows no number
+    cd = text_of(site / "zh" / "city" / "510100" / "index.html")
+    assert 'class="met"' not in cd and "还没有找到能对上公报原句的" in cd
+    # a city with some numbers and not others names what is missing
+    D = city_pages.load()
+    part = next(c for c in D["cities"] if city_pages.evidence(c, "popAny") and not city_pages.evidence(c, "month"))
+    page = text_of(site / "zh" / "city" / part["id"] / "index.html")
+    assert 'id="m-month"' not in page and re.search(r"暂缺[^<]*每人每月可支配收入", page)
+
+
+def test_a_page_with_fewer_than_two_of_its_three_parts_is_kept_out_of_search(site):
+    for f in (site / "zh" / "city").glob("*/index.html"):     # decided on the Chinese page, the same for both languages
+        page = text_of(f)
+        parts = ('class="met"' in page) + ('class="places"' in page) + ('class="people"' in page)
+        for lang in ("zh", "en"):
+            other = text_of(site / lang / "city" / f.parent.name / "index.html")
+            assert ('content="noindex, follow"' in other) == (parts < 2), (lang, f.parent.name)
+
+
+def test_no_page_has_placeholders_downloads_or_current_officials(site):
+    for path, f in plain_pages(site) + [("/robots.txt", site / "robots.txt"), ("/sitemap.xml", site / "sitemap.xml"), ("/pages.css", site / "pages.css")]:
+        text = text_of(f)
+        assert not re.search(r"示意|illustrative|text/csv|\.csv\b|\bdownload|下载|\.xlsx\b|application/zip", text, re.I), path
+        assert not re.search(r'"@type":\s*"Dataset"', text), path
+        assert not re.search(r"现任|在任|incumbent|current (mayor|party secretary)", text, re.I), path
+    # about.html keeps one sentence with 示意: the boundary disclaimer ("不作为划界依据"), not a placeholder
+    about = text_of(site / "about.html")
+    assert re.sub(r"本站地图仅作示意，不作为划界依据|for illustration, not a reference for boundaries", "", about).count("示意") == 0
+    assert not re.search(r"text/csv|\.csv\b|\bdownload|下载", about, re.I)
+
+
+def test_every_link_on_the_plain_pages_leads_somewhere(site):
+    for path, f in plain_pages(site):
+        page = text_of(f)
+        ids = set(re.findall(r'id="([^"]+)"', page))
+        for href in re.findall(r'(?:href)="([^"]+)"', page):
+            if href.startswith(("http://", "https://")):
+                continue
+            if href.startswith("#"):
+                assert href[1:] in ids, (path, href)
+                continue
+            target = posixpath.normpath(posixpath.join(path, href.split("?")[0].split("#")[0]))
+            local = site / target.lstrip("/")
+            assert local.is_file() or (local / "index.html").is_file() or href.split("?")[0].endswith("brush.css"), (path, href)
+
+
+def test_the_counts_cover_every_city_province_and_both_directories(site):
+    assert len(list((site / "zh" / "province").glob("*/index.html"))) == 31 == len(list((site / "en" / "province").glob("*/index.html")))
+    for lang in ("zh", "en"):
+        d = text_of(site / lang / "cities" / "index.html")
+        assert len(set(re.findall(r'href="\.\./\.\./' + lang + r'/city/(\d{6})/"', d))) == 338
+    # 苏州 and 宿州 are both Suzhou in English: the titles tell them apart
+    assert "<title>Suzhou (Jiangsu):" in text_of(site / "en" / "city" / "320500" / "index.html")
+    assert "<title>Suzhou (Anhui):" in text_of(site / "en" / "city" / "341300" / "index.html")
+
+
+# ------------------------------------------------------------------ the numbers are the app's
+
+def test_formats_round_like_the_app_script():
+    assert city_pages.to_fixed(2.5, 0) == "3" and city_pages.to_fixed(1.005, 2) == "1.00" and city_pages.to_fixed(-0.25, 1) == "-0.3"
+    assert city_pages.js_round(2.5) == 3 and city_pages.js_round(-2.5) == -2
+    assert city_pages.fmt_wan(585990, False) == "+58.6 万人" and city_pages.fmt_wan(-1234567, True) == "−1.23M"
+    assert city_pages.fmt_pop_short(12522000, False) == "1252万" and city_pages.fmt_pop_short(12522000, True) == "13M"
+    assert city_pages.fmt_yuan_big(2005900000000, False) == "2.01万亿" and city_pages.fmt_yuan_big(61050000000, True) == "¥61B"
+    assert city_pages.fmt_yuan(6149.75, False) == "6,150 元" and city_pages.split_num("+58.6 万人") == ("+58.6", "万人")
+
+
+def test_ranks_and_the_best_fact_follow_the_app_rules():
+    D = city_pages.load()
+    by = {c["id"]: c for c in D["cities"]}
+    hz = by["330100"]
+    assert hz["prk"]["popAny"][1] == 338 and hz["prk"]["month"][1] == sum(c.get("inc") is not None for c in D["cities"])
+    best = city_pages.pride_of(hz)[0]
+    assert best[0][0] == "dpop" and best[1] == 3          # what the app's city note says for Hangzhou (checked 2026-12-02)
+    # a ribbon is shown only for a sourced measure, never for a satellite estimate
+    for c in D["cities"]:
+        top = city_pages.pride_of(c)
+        if top and top[0][0][3]:
+            assert city_pages.ribbon_html(c, "zh") == ""
+
+
+def test_the_pages_use_the_app_colours():
+    app = text_of(ROOT / "explorations" / "design-freeze" / "index.html")
+    css = text_of(ROOT / "tools" / "site" / "pages.css")
+    ours = dict(re.findall(r"(--[a-z0-9-]+):\s*(#[0-9a-fA-F]{3,8})\b", css.split("}")[0]))
+    theirs = dict(re.findall(r"(--[a-z0-9-]+):\s*(#[0-9a-fA-F]{3,8})\b", app))
+    shared = {k for k in ours if k in theirs}
+    assert {"--paper", "--ink", "--accent", "--tint"} <= shared
+    assert {k: ours[k] for k in shared} == {k: theirs[k] for k in shared}
+    assert ours["--paper"] == "#fbf6ea" and ours["--ink"] == "#2b231d" and ours["--accent"] == "#b23a2b" and ours["--tint"] == "#f6e1d8"
+    assert not re.findall(r"#[0-9a-fA-F]{3,8}\b", css.split("}", 1)[1]), "colours come from the tokens"
+
+
+def test_the_old_vercel_address_sends_people_and_crawlers_to_chinamap_app():
+    v = json.loads(text_of(ROOT / "explorations" / "design-freeze" / "vercel.json"))
+    host = [{"type": "host", "value": "china-gmap-design-freeze.vercel.app"}]
+    assert v["redirects"] == [{"source": "/:path*", "has": host, "destination": "https://www.chinamap.app/:path*", "permanent": True}]
+    assert v["headers"] == [{"source": "/:path*", "has": host, "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}]

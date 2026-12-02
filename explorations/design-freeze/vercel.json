@@ -3,5 +3,20 @@
   "installCommand": "python3 -m pip install --user pillow || python3 -m pip install --break-system-packages pillow || true",
   "buildCommand": "cd ../.. && python3 tools/build_site.py explorations/design-freeze/.site",
   "outputDirectory": ".site",
-  "framework": null
+  "framework": null,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "china-gmap-design-freeze.vercel.app" }],
+      "destination": "https://www.chinamap.app/:path*",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "china-gmap-design-freeze.vercel.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ]
 }

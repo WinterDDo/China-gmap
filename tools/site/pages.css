@@ -1,0 +1,112 @@
+/* 江山图鉴 · the plain pages (city, province, directory): tools/city_pages.py. Colours are the app's own tokens
+   (explorations/design-freeze/index.html :root; tests/test_build_site.py checks they agree). Look: docs/DESIGN.md §3.2,
+   paper and ink with cinnabar, rounded paper cards, pill buttons, the ribbon, round medallions for the numbers. */
+:root { --ground: #efe4ca; --paper: #fbf6ea; --leaf-sunk: #e9ddc2; --ink: #2b231d; --ink-2: #5d4e40; --ink-3: #68594b;
+  --leaf-raise: #f8f2e4; --accent: #b23a2b; --accent-ink: #fbf1e4; --tint: #f6e1d8; --river: #305c6c; --gold: #b8913f;
+  --press-red: #7d2419; --y-com: #2d5e78; --face-lore: #7a4a6e; --face-food: #3d7a4f;
+  --rule: rgba(58,46,38,.2); --edge: rgba(43,35,29,.16); --press: rgba(43,35,29,.2);
+  --brush: "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 15px/1.7 var(--sans); }
+a { color: var(--river); }
+main { max-width: 880px; margin: 0 auto; padding: 4px 16px 32px; display: grid; gap: 14px; }
+
+/* the bar on top: brand, all cities, the other language */
+.top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 880px; margin: 0 auto; padding: 10px 16px; background: color-mix(in srgb, var(--ground) 94%, transparent); backdrop-filter: blur(6px); }
+.brand { display: flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; }
+.word { display: grid; line-height: 1.05; } .word b { font: 400 19px/1.1 var(--brush); } .word i { font: 600 8.5px/1.2 var(--sans); font-style: normal; letter-spacing: .14em; color: var(--ink-3); }
+.top nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* the seal: the one strong mark */
+.seal { --s: 34px; flex: none; width: var(--s); height: var(--s); display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); border-radius: 8px; font-family: var(--brush); line-height: 1; transform: rotate(-3deg); }
+.seal > span { writing-mode: vertical-rl; letter-spacing: -.04em; font-size: calc(var(--s) * .4); }
+.seal.big { --s: 58px; border-radius: 12px; }
+
+/* pills: buttons sit on a small ledge and sink when pressed */
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--paper); color: var(--ink); text-decoration: none; font: 600 14px/1 var(--sans); box-shadow: inset 0 0 0 1.2px var(--edge), 0 3px 0 var(--press); white-space: nowrap; }
+.pill:active { transform: translateY(2px); box-shadow: inset 0 0 0 1.2px var(--edge), 0 1px 0 var(--press); }
+.pill.ghost { min-height: 34px; padding: 0 12px; font-size: 13px; background: rgba(251,246,234,.7); }
+.pill.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 var(--press-red); }
+.pill.primary:active { box-shadow: 0 1px 0 var(--press-red); }
+a.pill:focus-visible, .chips a:focus-visible, .cities a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* rounded paper cards */
+.card { background: var(--paper); border-radius: 18px; padding: 16px; box-shadow: 0 1px 0 rgba(60,40,20,.05), 0 10px 24px -16px rgba(60,40,20,.45); }
+.card h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin: 0 0 10px; font: 700 18px/1.35 var(--serif); }
+.card h2 small { font: 400 12.5px/1.4 var(--sans); color: var(--ink-3); }
+.card h2 a { color: var(--ink); }
+.crumbs { font-size: 13px; color: var(--ink-3); padding: 2px 2px 0; } .crumbs a { color: var(--ink-2); } .crumbs i { font-style: normal; padding: 0 2px; }
+
+.hero { display: grid; grid-template-columns: auto 1fr; gap: 12px 14px; align-items: center; }
+.hero h1 { margin: 0; font: 400 40px/1.05 var(--brush); }
+.hero .other { margin: 2px 0 0; font-size: 13px; color: var(--ink-3); }
+.hero .meta { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); }
+.hero .open { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }
+.hero > div:only-child { grid-column: 1 / -1; }
+
+/* the ribbon: what the city does best */
+.ribbon { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 10px 40px 12px; background: var(--tint);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%, 16px 50%); }
+.ribbon small { font: 500 12px/1.3 var(--sans); color: var(--ink-3); }
+.ribbon b { font: 400 24px/1.25 var(--brush); color: var(--accent); }
+.ribbon em { font: 500 14px/1.45 var(--sans); color: var(--ink-2); font-style: normal; } .ribbon em b { font: 700 14px var(--sans); }
+.ribbon + .src, .ribbon + .q { margin: -8px 4px 0; text-align: center; }
+.ribbon + .q blockquote { text-align: left; }
+
+/* five numbers: a medallion each; the red share of the ring is how far up the national list the city stands */
+.mets { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.met { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; padding-bottom: 14px; border-bottom: 1px dotted var(--rule); }
+.met:last-child { border-bottom: 0; padding-bottom: 0; }
+.md { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(rgba(178,58,43,.85) var(--p), var(--leaf-sunk) 0); box-shadow: 0 3px 0 var(--press); }
+.md > span { width: 70px; height: 70px; border-radius: 50%; background: var(--paper); display: grid; place-content: center; text-align: center; }
+.md b { font: 700 18px/1 var(--serif); letter-spacing: -.01em; } .md small { display: block; margin-top: 3px; font: 600 10.5px/1.2 var(--sans); color: var(--ink-3); }
+.met h3 { display: inline; margin: 0 8px 0 0; font: 700 15px/1.5 var(--sans); }
+.rank { display: inline-block; font: 700 11.5px/1 var(--sans); color: var(--accent); padding: 4px 9px; border-radius: 10px; box-shadow: inset 0 0 0 1.2px var(--accent); white-space: nowrap; vertical-align: 1px; }
+.rank small { font-weight: 500; opacity: .75; } .rank.top { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.how { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); }
+blockquote { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background: var(--tint); font: 400 14px/1.65 var(--serif); }
+.src { margin: 5px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); overflow-wrap: anywhere; }
+.none { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); }
+
+/* heritage, grouped by list */
+.kind + .kind { margin-top: 14px; }
+.kind h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 15px/1.4 var(--sans); }
+.tg { width: 12px; height: 12px; border-radius: 4px; background: var(--accent); flex: none; }
+.tg-a5 { background: var(--gold); } .tg-gb { background: var(--y-com); } .tg-fy { background: var(--face-lore); } .tg-gi { background: var(--face-food); }
+.places { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.places li { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; background: var(--leaf-raise); box-shadow: inset 0 0 0 1px var(--edge); }
+.places b { font: 700 15px/1.4 var(--serif); } .places .src { margin: 0; }
+
+/* people of the past: character cards */
+.people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px; }
+.people li { display: grid; grid-template-columns: 38px minmax(0, 1fr); justify-items: start; align-content: center; gap: 0 10px; padding: 8px 10px; border-radius: 14px; background: var(--leaf-raise); box-shadow: inset 0 0 0 1px var(--edge); }
+.people i { grid-row: 1 / span 4; align-self: center; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 600 18px/1 var(--serif); font-style: normal; }
+.people li > * { grid-column: 2; } .people li > i { grid-column: 1; }
+.people b { font: 700 15px/1.3 var(--serif); } .people small { font-size: 12px; color: var(--ink-3); }
+.people span { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; } .people em { font: 600 12px/1.4 var(--sans); color: var(--accent); font-style: normal; }
+.credit { margin: 12px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+
+/* chips: counties, neighbours, provinces */
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { padding: 4px 11px; border-radius: 14px; background: var(--leaf-raise); box-shadow: inset 0 0 0 1px var(--edge); font-size: 13.5px; }
+.chips.links li { padding: 0; } .chips a { display: block; padding: 6px 12px; color: var(--ink); text-decoration: none; }
+.chips a:hover { color: var(--accent); }
+.card > p:last-child { margin-bottom: 0; }
+
+/* a province's cities */
+.cities { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.cities a { display: grid; gap: 1px; padding: 10px 12px; border-radius: 14px; background: var(--leaf-raise); box-shadow: inset 0 0 0 1px var(--edge), 0 3px 0 var(--press); color: var(--ink); text-decoration: none; }
+.cities b { font: 400 22px/1.2 var(--brush); } .cities small, .cities span { font-size: 12.5px; color: var(--ink-3); } .cities em { font-size: 13px; color: var(--ink-2); font-style: normal; }
+
+.foot { max-width: 880px; margin: 0 auto; padding: 8px 16px 40px; font-size: 12.5px; color: var(--ink-3); }
+.foot a { color: var(--ink-2); }
+
+@media (min-width: 720px) {
+  .hero { grid-template-columns: auto 1fr auto; } .hero .open { grid-column: auto; }
+  .mets { grid-template-columns: 1fr 1fr; column-gap: 22px; }
+  .met:nth-last-child(2):nth-child(odd) { border-bottom: 0; padding-bottom: 0; }
+  .places { grid-template-columns: 1fr 1fr; }
+}

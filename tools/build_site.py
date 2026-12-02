@@ -10,6 +10,12 @@ review around it. One code base: the prototype stays the design document, this o
 What goes in: the page and the data files it fetches. What stays out: pride.json (provenance kept in the repository,
 not fetched by the page) and plates.json (already folded into cityview.json).
 
+For search engines and link previews (docs/plans/2026-12-02-seo-research.md, sections 3 and 4): the page gets a canonical
+address, share-card tags, icons and the site's name as structured data; the design review's prose, which site mode only
+hid, is taken out (strip_doc) and a short real introduction with plain links takes its place. tools/city_pages.py writes
+one page per city and province and a directory, in Chinese and English; robots.txt and sitemap.xml list them. The share
+picture and the icons are made once on a machine with a browser (tools/site/make_assets.js) and kept in tools/site/.
+
 Fonts are served from the site itself, not from Google Fonts, which does not load in mainland China. They are the
 same fonts (Ma Shan Zheng, Noto Sans SC, Noto Serif SC; SIL Open Font License) as packaged by Fontsource on npm: each
 weight is a hundred small files, one per range of characters, and a browser fetches only the files whose characters
@@ -17,14 +23,19 @@ the page shows. The packages are read from FONTS_DIR (a folder holding fontsourc
 is set, else downloaded from the npm registry into tools/.font-cache/.
 """
 import io
+import json
 import os
 import re
 import shutil
 import sys
 import tarfile
+import time
 import urllib.request
+from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import city_pages  # noqa: E402
 SRC = os.path.join(ROOT, "explorations", "design-freeze")
 DATA = ["cities.json", "cityview.json", "dem.json", "dem.png", "flows.json", "geo.json", "lc.png", "lc2.png", "nation.json",
         "people.json", "pool.json", "provinces.json", "search.json", "transport.json"]
@@ -41,9 +52,151 @@ FONT_VERSION = "5.3.1"
 GOOGLE = re.compile(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*|<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">')
 TITLE = "江山图鉴 · 千里江山里的中国城市"
 DESCRIPTION = "一张千里江山画风的中国城市地图：338 座城的人口、收入、产业和山水，每个数字都能点回官方原文。公测版。"
+# for share cards, which mostly travel abroad first (owner, 2026-12-02); the title stays Chinese
+EN_TITLE = "Jiangshan Atlas · China's 338 cities on a Song-dynasty landscape"
+EN_DESCRIPTION = ("A map of China's 338 cities in the style of the Song painting A Thousand Li of Rivers and Mountains: population, "
+                  "income, heritage and people of the past, with the official source sentence one tap away.")
+SITE = city_pages.SITE
+STATIC = ["favicon.svg", "favicon-48.png", "apple-touch-icon.png", "og.png"]      # tools/site/, made by make_assets.js
+HEAD_EXTRA = f"""<link rel="canonical" href="{SITE}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="江山图鉴">
+<meta property="og:title" content="江山图鉴 · Jiangshan Atlas">
+<meta property="og:description" content="{EN_DESCRIPTION}">
+<meta property="og:url" content="{SITE}/">
+<meta property="og:image" content="{SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="江山图鉴 · Jiangshan Atlas — chinamap.app">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{EN_TITLE}">
+<meta name="twitter:description" content="{EN_DESCRIPTION}">
+<meta name="twitter:image" content="{SITE}/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "江山图鉴",
+                                                "alternateName": "Jiangshan Atlas", "url": SITE + "/", "inLanguage": ["zh-CN", "en"]},
+                                               ensure_ascii=False)}</script>
+<style>.site-intro {{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }}
+.site-intro:focus-within {{ position: fixed; z-index: 2000; left: 8px; right: 8px; bottom: 8px; width: auto; height: auto; max-height: 60vh; margin: 0; padding: 12px 16px; overflow: auto; clip: auto; clip-path: none; white-space: normal; background: #fbf6ea; color: #2b231d; border-radius: 14px; box-shadow: 0 10px 24px -10px rgba(60,40,20,.5); font: 14px/1.6 sans-serif; }}
+.site-intro a {{ color: #b23a2b; margin-right: 6px; }}</style>
+"""
 
 
-def page(src_html, webp_too=None):
+class _Tree(HTMLParser):
+    """Elements of one well-formed HTML fragment with their source offsets: [tag, attrs, children, start, open_end, close_start, end]."""
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+    def __init__(self, text):
+        super().__init__(convert_charrefs=False)
+        self.text, self.lines = text, [0] + [i + 1 for i, ch in enumerate(text) if ch == "\n"]
+        self.root = [None, {}, [], 0, 0, len(text), len(text)]
+        self.stack = [self.root]
+        self.feed(text)
+        self.close()
+        assert len(self.stack) == 1, f"unclosed <{self.stack[-1][0]}> in the design document"
+
+    def _at(self):
+        line, col = self.getpos()
+        return self.lines[line - 1] + col
+
+    def handle_starttag(self, tag, attrs):
+        start = self._at()
+        node = [tag, dict(attrs), [], start, start + len(self.get_starttag_text()), None, None]
+        self.stack[-1][2].append(node)
+        if tag in self.VOID:
+            node[5] = node[6] = node[4]
+        else:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        start = self._at()
+        end = start + len(self.get_starttag_text())
+        self.stack[-1][2].append([tag, dict(attrs), [], start, end, end, end])
+
+    def handle_endtag(self, tag):
+        at = self._at()
+        assert any(n[0] == tag for n in self.stack[1:]), f"</{tag}> with nothing to close in the design document"
+        while self.stack[-1][0] != tag:          # a <p> left open (the lede) ends where its parent ends, as in a browser
+            node = self.stack.pop()
+            node[5] = node[6] = at
+        node = self.stack.pop()
+        node[5], node[6] = at, self.text.index(">", at) + 1
+
+
+def strip_doc(src):
+    """The design document without its prose: the review text that site mode only hid with CSS goes.
+
+    Kept: every app screen whole (.screen, .app, [data-app], [data-map]), and outside them only the elements the script looks up (data
+    attributes other than translations, ids), as empty shells, so the app runs exactly as before. Dropped: all text
+    outside the screens (the header with its version and status, section titles, notes, captions, the questions for the
+    owner, the footer) and the panels that only render design review (scores, language simulator, table of contents).
+    The empty `.lede` stays because the script writes a load error into it."""
+    start = src.index('<div class="doc">')
+    tree = _Tree(src[start:])
+    doc = tree.root[2][0]
+    text = tree.text
+
+    def hook(a):
+        return "id" in a or any(k.startswith("data-") and k not in ("data-t", "data-t-ph") for k in a)
+
+    def emit(n):
+        tag, a, kids = n[0], n[1], n[2]
+        if tag == "header" and "doc-head" in a.get("class", ""):
+            return '<p class="lede" data-lede hidden></p>'
+        if tag == "footer" or any(k in a for k in ("data-mscore", "data-dscore", "data-langsec", "data-toc")):
+            return ""
+        if "data-app" in a or "data-map" in a or {"screen", "app"} & set(a.get("class", "").split()):
+            return text[n[3]:n[6]]
+        inner = "".join(emit(k) for k in kids)
+        if not inner and not hook(a):
+            return ""
+        return text[n[3]:n[4]] + inner + text[n[5]:n[6]]
+
+    out = emit(doc)
+    return prune_strings(src[:start] + out + src[start + doc[6]:])
+
+
+ENTRY = re.compile(r'(?<![\w$])([A-Za-z_$][\w$]*): \[("(?:[^"\\]|\\.)*"), ("(?:[^"\\]|\\.)*")\],?[ \t]*')
+
+
+def prune_strings(body):
+    """The script's copy of the review text: translations that only the removed elements used (data-t), and the review's
+    table of contents. A translation stays whenever its key appears anywhere else in the page."""
+    spans = []
+    for m in re.finditer(r"const T = \{|Object\.assign\(T, \{", body):
+        i, depth = m.end() - 1, 0
+        while True:
+            ch = body[i]
+            if ch == '"':
+                i += 1
+                while body[i] != '"':
+                    i += 2 if body[i] == "\\" else 1
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        spans.append((m.end(), i))
+    assert spans, "the prototype's translations (const T) were not found"
+    cuts = [e.span() for a, z in spans for e in ENTRY.finditer(body, a, z)
+            if len(re.findall(rf"(?<![\w$]){re.escape(e.group(1))}(?![\w$])", body)) == 1]
+    out, last = [], 0
+    for a, z in cuts:
+        out.append(body[last:a])
+        last = z
+    body = "".join(out) + body[last:]
+    body, n = re.subn(r"const TOC = \[\[.*?\]\];", "const TOC = [];", body, count=1, flags=re.S)
+    assert n == 1, "the review's table of contents (const TOC) was not found"
+    return body
+
+
+def page(src_html, webp_too=None, intro=""):
     """The prototype's page, marked for site mode, with a proper document head."""
     webp_too = HAVE_PIL if webp_too is None else webp_too
     body = re.sub(r"<title>[^<]*</title>", "", src_html, count=1)
@@ -56,11 +209,50 @@ def page(src_html, webp_too=None):
             body = body.replace(f'"data/{f}"', f'"data/{f[:-4]}.webp"')
     body, n = GOOGLE.subn("", body)
     assert n == 3, f"expected Google Fonts' two preconnects and one stylesheet, found {n}"
+    body = strip_doc(body)
+    body = body.replace('<div class="doc">', intro + '<div class="doc">', 1)
     head = ("<!doctype html>\n<html lang=\"zh-CN\" data-site>\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
-            f"<title>{TITLE}</title>\n<meta name=\"description\" content=\"{DESCRIPTION}\">\n"
+            f"<title>{TITLE}</title>\n<meta name=\"description\" content=\"{DESCRIPTION}\">\n" + HEAD_EXTRA +
             "<link rel=\"stylesheet\" href=\"fonts/fonts.css\">\n")
     return head + body
+
+
+def brush_css(out, chars):
+    """fonts/brush.css: only the brush font's files that hold a character the plain pages write in it (a few dozen)."""
+    src = os.path.join(out, "fonts", "fonts.css")
+    blocks = re.findall(r"/\*[^*]*\*/\s*@font-face \{[^}]*\}", open(src, encoding="utf-8").read())
+    codes = {ord(ch) for ch in chars}
+    keep = []
+    for b in blocks:
+        if "'Ma Shan Zheng'" not in b:
+            continue
+        ranges = re.search(r"unicode-range:\s*([^;]+);", b).group(1)
+        for r in ranges.split(","):
+            lo, _, hi = r.strip()[2:].partition("-")
+            if any(int(lo, 16) <= c <= int(hi or lo, 16) for c in codes):
+                keep.append(b)
+                break
+    open(os.path.join(out, "fonts", "brush.css"), "w", encoding="utf-8").write(
+        "/* Ma Shan Zheng (SIL Open Font License 1.1), only the files the city pages need; made by tools/build_site.py */\n" + "\n".join(keep))
+    return len(keep)
+
+
+def robots():
+    return f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"
+
+
+def sitemap(pages):
+    """Every indexable address, each language version listing the others (sitemaps.org, Google's hreflang extension)."""
+    rows = [f"<url><loc>{SITE}/</loc></url>", f"<url><loc>{SITE}/about.html</loc></url>"]
+    for path, alts, indexable in pages:
+        if not indexable:
+            continue
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{city_pages.HREFLANG[l]}" href="{SITE}{p}"/>' for l, p in alts.items())
+        links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{alts["zh"]}"/>'
+        rows.append(f"<url><loc>{SITE}{path}</loc>{links}</url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n")
 
 
 def webp(src, dst):
@@ -106,9 +298,18 @@ def fonts(out):
 
 
 def build(out, with_fonts=True):
+    t0 = time.time()
     os.makedirs(os.path.join(out, "data", "counties"), exist_ok=True)     # files are overwritten in place, nothing deleted
+    pages, D = city_pages.build(out)                                       # one page per city and province, and a directory
+    n_city = sum(1 for p, _, ok in pages if "/city/" in p)
+    print(f"pages: {len(pages)}, of them city pages {n_city}, indexable {sum(ok for p, _, ok in pages if '/city/' in p)}"
+          f"{'' if D['satellite'] else ' (no Pillow: the satellite measures are left out, so no ribbons)'}")
     html = open(os.path.join(SRC, "index.html"), encoding="utf-8").read()
-    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page(html))
+    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page(html, intro=city_pages.intro_html(D)))
+    for f in STATIC:
+        shutil.copy2(os.path.join(ROOT, "tools", "site", f), os.path.join(out, f))
+    open(os.path.join(out, "robots.txt"), "w", encoding="utf-8").write(robots())
+    open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8").write(sitemap(pages))
     for f in DATA:
         p = os.path.join(SRC, "data", f)
         if f in WEBP and HAVE_PIL:
@@ -120,8 +321,9 @@ def build(out, with_fonts=True):
     shutil.copy2(os.path.join(ROOT, "tools", "site", "about.html"), os.path.join(out, "about.html"))   # sources, licences, privacy
     if with_fonts:
         print("font files:", fonts(out))
+        print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D)))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
-    print(f"web site in {out}: {size / 1e6:.1f} MB")
+    print(f"web site in {out}: {size / 1e6:.1f} MB, {time.time() - t0:.0f} s")
 
 
 if __name__ == "__main__":
