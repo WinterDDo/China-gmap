@@ -30,12 +30,12 @@ What's on it:
 - About 4,800 people of the past from the China Biographical Database (CBDB, CC BY-NC-SA), with the cities of their lives drawn as a route.
 - Small games: pick your hometown, collect stamps, put two cities head to head, guess a city from its numbers.
 
-No sign-up, nothing collected; it's non-commercial. Code is on GitHub (MIT): https://github.com/WinterDDo/China-gmap
+No sign-up, no cookies, only anonymous visit counts; it's non-commercial. Code is on GitHub (MIT): https://github.com/WinterDDo/China-gmap
 
 Happy to hear what's wrong or missing.
 ```
 
-中文大意：看到 Karpathy 的 usaciv，想要一个中国版；画成《千里江山图》的样子。338 座城的数字来自 2023 年公报和七普，点 ⓘ 看出处，大多能看到原句，缺数就空着；名胜来自官方名录；约 4,800 位历史人物（CBDB）画出一生行迹；几个小玩法。不用注册、不收集数据、不营利，代码在 GitHub。欢迎指出错误。
+中文大意：看到 Karpathy 的 usaciv，想要一个中国版；画成《千里江山图》的样子。338 座城的数字来自 2023 年公报和七普，点 ⓘ 看出处，大多能看到原句，缺数就空着；名胜来自官方名录；约 4,800 位历史人物（CBDB）画出一生行迹；几个小玩法。不用注册、不用 cookie、只做匿名访问计数、不营利，代码在 GitHub。欢迎指出错误。
 
 ### 可能被问到的，先备好回答
 

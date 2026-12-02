@@ -3301,7 +3301,7 @@ function alDraw() { const pool = CITIES.filter(c => !AL.got.includes(c.id) && (c
   AL.cur = id; AL.drawn = true; AL.flipped = true; renderAlbum("deal"); snd("flip");
   setTimeout(() => { AL.flipped = false; const el = $("[data-al-card] .card5"); if (el) el.classList.remove("flipped"); snd("flip"); const r = rarity(BYID.get(id)); if (r >= 2) setTimeout(() => { spatter(el, 22, r === 3 ? "#d9b25a" : "#b8913f", 110); snd("win"); }, 450); }, RM() ? 0 : 650);
   v4Refresh("album"); }
-function alStamp() { if (AL.got.includes(AL.cur)) return; AL.got.push(AL.cur); AL.newest = AL.cur; AL.t0 = performance.now(); const before = new Set(AL.done); achs().forEach(a => { if (a.ids.length && a.ids.every(id => AL.got.includes(id))) AL.done.add(a.id); }); stSave();
+function alStamp() { if (AL.got.includes(AL.cur)) return; AL.got.push(AL.cur); window.jsCount && jsCount("stamp"); AL.newest = AL.cur; AL.t0 = performance.now(); const before = new Set(AL.done); achs().forEach(a => { if (a.ids.length && a.ids.every(id => AL.got.includes(id))) AL.done.add(a.id); }); stSave();
   const unlocked = [...AL.done].filter(id => !before.has(id)); renderAlbum(unlocked.length ? "unlock:" + unlocked[0] : "stamp"); if (unlocked.length) countUp($("[data-al-prog]"));
   const card = $("[data-al-card] .card5"); if (card) { card.insertAdjacentHTML("beforeend", `<span class="stampmark"><span class="seal stamp"><span>打卡</span></span></span>`); card.classList.add("thud"); spatter(card.querySelector(".stampmark"), 18); }
   snd("stamp"); const a = V4APPS.album; if (a) { const t0 = performance.now(), step = now => { frame(a); if (now - t0 < 760) requestAnimationFrame(step); }; requestAnimationFrame(step); }
@@ -3595,10 +3595,10 @@ function bindMobMap(a) { const cv = a.canvas; let drag = null, moved = 0, pinch 
     if (best) { spatterAt(e.clientX, e.clientY, 12); mSelect(best.city.id); } else if (M.tab === "map") mTapLand(a, X, Y); });
   cv.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = loc(e); zoomAt(a, x, y, Math.exp(-e.deltaY * .0016)); }, { passive: false }); }
 function mSelect(id, zoom = 2.6, county) { const c = BYID.get(id); if (!c) return; M.tab = M.tab === "album" ? "album" : "map"; M.city = id; M.prov = c.prov; M.person = null; M.flows = false; D16.q = null; M.county = county || (id === M.home ? M.homeCounty || null : null); M.sheet = "peek"; M.view = null; mVisit(id); renderMob("count"); mPush(); snd("pluck"); if (MAPP) flyTo(MAPP, prefFit(MAPP, c, 9, [8, 104, 374, 330]) || mTarget(c, zoom), RM() ? 0 : 700); }
-function mStamp() { const c = BYID.get(M.city); if (!c || AL.got.includes(c.id)) return; AL.got.push(c.id); AL.newest = c.id; AL.t0 = performance.now(); const before = new Set(AL.done); achs().forEach(a => { if (a.ids.length && a.ids.every(id => AL.got.includes(id))) AL.done.add(a.id); }); stSave();
+function mStamp() { const c = BYID.get(M.city); if (!c || AL.got.includes(c.id)) return; AL.got.push(c.id); window.jsCount && jsCount("stamp"); AL.newest = c.id; AL.t0 = performance.now(); const before = new Set(AL.done); achs().forEach(a => { if (a.ids.length && a.ids.every(id => AL.got.includes(id))) AL.done.add(a.id); }); stSave();
   const un = [...AL.done].filter(x => !before.has(x)); snd("stamp"); spatter($("[data-m=stamp]"), 16); mTask("stamp"); renderMob(); full(MAPP); renderAlbum(); if (!un.length) setTimeout(() => mToast(`${seal("打卡")}<span>${ZH(`已打卡 ${c.n} · 共 ${AL.got.length} 城。下一步：拉它去 PK，或晒一晒`, `Stamped ${c.en} · ${AL.got.length} total. Next: PK it or share`)}</span>`, 3000), 500);
   if (un.length) { const A = achs().find(x => x.id === un[0]); setTimeout(() => { mToast(`${seal(A.seal)}<span>${ZH("成就达成 · ", "Achievement · ")}${ZH(A.zh, A.en)}</span>`); snd("win"); }, 600); } }
-function mObPick(id, cty) { const c = BYID.get(id); if (!c) return; const hit = cty && countiesOf(c).find(k => k[1] === cty); M.home = id; M.homeCounty = hit ? hit[0] : null; M.county = M.homeCounty; M.ob = 1; M.city = id; poolLoad(); renderMob(); snd("pluck"); flyTo(MAPP, mTarget(c, 3), RM() ? 0 : 1300);
+function mObPick(id, cty) { const c = BYID.get(id); if (!c) return; const hit = cty && countiesOf(c).find(k => k[1] === cty); M.home = id; M.homeCounty = hit ? hit[0] : null; window.jsCount && jsCount("home"); M.county = M.homeCounty; M.ob = 1; M.city = id; poolLoad(); renderMob(); snd("pluck"); flyTo(MAPP, mTarget(c, 3), RM() ? 0 : 1300);
   setTimeout(() => { full(MAPP); const r = MAPP.canvas.getBoundingClientRect(), k = r.width / MAPP.canvas.width, v = MAPP.view; spatterAt(r.left + (v.ox + c.x * v.s) * k, r.top + (v.oy + c.y * v.s) * k - 20, 22); snd("stamp");
     mToast(`${seal("吾乡")}<span>${SITE ? ZH(`已认 ${c.n} 为家乡`, `${c.en} is your hometown`) : ZH(`已认 ${c.n} 为家乡 · 你是第 1,285 位`, `${c.en} is your hometown · No. 1,285`)}</span>`); setTimeout(() => { M.ob = 2; renderMob("card"); }, RM() ? 0 : 900); }, RM() ? 50 : 1400); }
 function initMob() { const el = $("[data-mmap]"); if (!el) return;
@@ -4178,7 +4178,7 @@ async function shareCanvas(c) { const W = 1080, H = 1440, cv = document.createEl
   return cv; }
 const shareBlob = async c => { const cv = await shareCanvas(c); return await new Promise(r => cv.toBlob(r, "image/png")); };
 /* one place for every share button: send / moments / link / save */
-async function shareAct(kind, c, ui) { if (!c || SHR.busy) return; const url = shrUrl(c), small = (c.popAny || 0) < 4e6, title = ZH(`${cname(c)}：${small ? "被低估的宝藏小城" : "隐藏实力有多强"}`, `${c.en || c.n}: ${small ? "an underrated gem" : "hidden strengths"}`), text = ZH(`看看${cname(c)}在全国排第几`, `See where ${c.en || c.n} ranks`);
+async function shareAct(kind, c, ui) { if (!c || SHR.busy) return; window.jsCount && jsCount("share"); const url = shrUrl(c), small = (c.popAny || 0) < 4e6, title = ZH(`${cname(c)}：${small ? "被低估的宝藏小城" : "隐藏实力有多强"}`, `${c.en || c.n}: ${small ? "an underrated gem" : "hidden strengths"}`), text = ZH(`看看${cname(c)}在全国排第几`, `See where ${c.en || c.n} ranks`);
   const toast = ui.toast || (() => { });
   if (kind === "link") { mCopy(`${title} ${url}`); toast(`${icon("i-link", "")}<span>${ZH("链接已复制，打开就是这座城", "Link copied: it opens this city")}</span>`); snd("tick"); return; }
   if ((kind === "send" || kind === "moments") && ui.inWx) { ui.inWx(); return; }
@@ -4315,7 +4315,7 @@ function renderOb16() { const a = APPS[0], el = a && $("[data-ob16box]", a.root)
 function openFromLink() { const id = new URLSearchParams(location.search).get("city"); if (!SITE || !id || !BYID.has(id)) return;
   D16.ob = 1; renderOb16(); if (SITE_WIDE()) selectCity(id); else { M.ob = 3; M.coach = 0; setTimeout(() => mSelect(id), 120); } }
 function ob16Done(id) { D16.ob = 1; try { localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { } const a = APPS[0]; renderOb16();
-  if (id) { if (!EN()) { M.home = id; M.homeCounty = null; mSave(); } selectCity(id); }
+  if (id) { if (!EN()) { M.home = id; M.homeCounty = null; mSave(); window.jsCount && jsCount("home"); } selectCity(id); }
   if (langNotice.pending) { const w = langNotice.pending; langNotice.pending = null; setTimeout(() => langNotice(w), 900); } }
 function bindD16() {
   document.addEventListener("click", e => { const b = e.target.closest("[data-d16],[data-person],[data-q16],[data-goto-stop],[data-ob16],[data-gem]"); if (!b || !b.closest("#desk, #s-desk, .app, .m-app")) return;
