@@ -2112,9 +2112,18 @@ function prepare() {
   let d = cx.getImageData(0, 0, w, h).data; MASK = new Uint8Array(w * h);
   for (let i = 0; i < MASK.length; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; MASK[i] = g > 128 ? 3 : r > 128 ? 1 : b > 128 ? 2 : 0; }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, w, h); cx.setTransform(k, 0, 0, k, 0, 0);
-  P.prefs.forEach((p, i) => { const n = i + 1; cx.fillStyle = `rgb(${n & 255},${n >> 8},77)`; cx.fill(p.path); });
-  d = cx.getImageData(0, 0, w, h).data; PREF = new Int16Array(w * h);
-  for (let i = 0; i < PREF.length; i++) { const n = d[i * 4] + (d[i * 4 + 1] << 8); PREF[i] = d[i * 4 + 2] === 77 && n <= P.prefs.length ? n - 1 : -1; }
+  /* 5.21: each terrain cell belongs to the prefecture whose shape holds its centre (even-odd, later shapes on top, as the
+     canvas painted them). Reading a canvas back mixed the colours of two neighbours at anti-aliased seams into a third
+     prefecture's number: 镇江 got Tibetan cells and an average elevation of 1,245 m. Same rule as tools/city_pages.py,
+     so the map and the city pages give the same numbers. */
+  PREF = new Int16Array(w * h).fill(-1);
+  P.prefs.forEach((p, pi) => { const rows = new Map();
+    for (const poly of p.rings) for (const ring of poly) { const n = ring.length;
+      for (let j = 0; j < n; j++) { let x0 = ring[j][0] * k, y0 = ring[j][1] * k, x1 = ring[(j + 1) % n][0] * k, y1 = ring[(j + 1) % n][1] * k; if (y0 === y1) continue;
+        if (y0 > y1) { [x0, y0, x1, y1] = [x1, y1, x0, y0]; }
+        for (let r = Math.max(0, Math.ceil(y0 - .5)), r1 = Math.min(h - 1, Math.ceil(y1 - .5) - 1); r <= r1; r++) { let a = rows.get(r); if (!a) rows.set(r, a = []); a.push(x0 + (r + .5 - y0) * (x1 - x0) / (y1 - y0)); } } }
+    for (const [r, xs] of rows) { xs.sort((a, b) => a - b); const base = r * w;
+      for (let q = 0; q + 1 < xs.length; q += 2) { const c0 = Math.max(0, Math.ceil(xs[q] - .5)), c1 = Math.min(w - 1, Math.ceil(xs[q + 1] - .5) - 1); for (let c = c0; c <= c1; c++) PREF[base + c] = pi; } } });
   P.border = new Path2D(); P.coast = new Path2D();
   const nearNbr = (x, y) => { const gx = (x / DEM.km) | 0, gy = (y / DEM.km) | 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const xx = gx + dx, yy = gy + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && MASK[yy * w + xx] === 2) return true; } return false; };
   for (const poly of G.nation) for (const ring of poly) for (let i = 1; i < ring.length; i++) { const a = ring[i - 1], b = ring[i], tg = nearNbr((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) ? P.border : P.coast; tg.moveTo(a[0], a[1]); tg.lineTo(b[0], b[1]); }
@@ -3712,7 +3721,7 @@ function mLensHTML() { const L = M.lens === "pop" ? V4LENS[M.year === 2020 ? "po
 /* ---- ⓘ explanations, with sources ---- */
 const EXPL = {
   month: [["每月可支配收入", "Monthly disposable income"], ["全体居民人均可支配收入 ÷ 12。可支配收入 = 工资 + 经营 + 财产 + 转移收入，扣掉税和社保，是能自由花或存的钱。", "Annual disposable income per resident ÷ 12: wages, business, property and transfers, after tax and social insurance."], ["各市 2023 年国民经济和社会发展统计公报", "2023 city communiqués"], "income"],
-  day: [["每人每天创造", "Output per person per day"], ["人均地区生产总值 ÷ 365。不是收入，是这座城平均每人每天产出的价值。", "GDP per head ÷ 365. Not income: the value produced per person per day."], ["2023 年统计公报（公报写明的人均地区生产总值）", "2023 communiqués (GDP per head as stated)"], "pc"],
+  day: [["每人每天创造", "Output per person per day"], ["人均地区生产总值 ÷ 365。不是收入，是这座城平均每人每天产出的价值。", "GDP per head ÷ 365. Not income: the value produced per person per day."], ["2023 年统计公报：公报写了人均地区生产总值的用公报的数；没写的，用公报里的地区生产总值 ÷ 年末常住人口算", "2023 communiqués: GDP per head as stated, or the stated GDP ÷ the stated year-end population"], "pc"],
   dpop: [["三年人口增减", "Population change in three years"], ["2023 年末常住人口 − 第七次人口普查常住人口（2020-11-01）。", "End-2023 residents minus 2020-census residents."], ["七普公报 · 2023 年统计公报", "2020 census · 2023 communiqués"], "population"],
   forest: [["森林占比（卫星估算）", "Forest share (satellite estimate)"], ["ESA WorldCover 2021 土地覆盖，按 2 公里格子取多数类后统计林地占比。丘陵农田多的地方会偏高，正式版改用各地公布的森林覆盖率。", "ESA WorldCover 2021, majority class on a 2 km grid; overstates hilly farmland. Production will use official forest coverage."], ["ESA WorldCover 2021（CC BY 4.0）", "ESA WorldCover 2021 (CC BY 4.0)"]],
   popAny: [["常住人口", "Resident population"], ["在本地住满半年以上的人，不论户口在哪。", "People living here six months or more, whatever their hukou."], ["2023 年统计公报；缺失时用七普", "2023 communiqués; census when missing"], "population"],
@@ -3749,7 +3758,7 @@ function mRestore(h) { const p = (h || "").replace(/^#/, "").split("/"); if (p[0
 function mBack() { if (M.exp || M.fix) { M.exp = null; M.fix = null; } else if (M.modal) M.modal = null; else if (M.view) M.view = null; else if (M.sheet === "full") M.sheet = "peek"; else if (M.city) M.city = null; else if (M.tab !== "map") M.tab = "map"; renderMob(); mPush(); }
 let DLS = null; (async () => { try { if (window.claude && window.claude.use) DLS = await window.claude.use("downloads"); } catch (e) { DLS = null; } })();
 window.__jsatlas = { map: () => MAPP, state: () => M, desk: () => APPS[0], pool: id => poolOf(BYID.get(id)), poolLoad,
-  probe: () => ({ prefAt, P, provCities, toPx, D16, renderBase, renderWorld }), frame, full, go: (k, id) => k === 'prov' ? deskProv(id) : selectCity(id) };   // for the check scripts (tools/, scratch): where a click lands, what a frame costs
+  probe: () => ({ prefAt, P, provCities, toPx, D16, renderBase, renderWorld, city: id => BYID.get(id) }), frame, full, go: (k, id) => k === 'prov' ? deskProv(id) : selectCity(id) };   // for the check scripts (tools/, scratch): where a click lands, what a frame costs
 /* ================= 城市视图：一座城放大后看到的细节（借鉴 usaciv 的 City View） ================= */
 const CVK = { relic: ["保", "#2d5e78", ["全国重点文物保护单位", "National heritage site"]], whs: ["遗", "#b23a2b", ["世界遗产", "World Heritage"]], park: ["园", "#3d7a4f", ["国家公园", "National park"]], a5: ["景", "#b8862b", ["5A 景区", "5A scenic area"]], uni: ["学", "#2d5e78", ["双一流大学", "Double First-Class university"]],
   air: ["机", "#4b4a63", ["机场", "Airport"]], port: ["港", "#2d6e78", ["港口", "Port"]], power: ["电", "#7a5a2a", ["电站", "Power plant"]], mine: ["矿", "#6b5a4a", ["矿山", "Mine"]], oil: ["油", "#3a3a3a", ["油气田", "Oil & gas field"]] };
