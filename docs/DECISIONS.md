@@ -467,3 +467,9 @@
 - 谁定的：用户（做哪三条）；做法 Claude
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-design-critique.md`
 - 相关文件：explorations/design-freeze/index.html
+
+### 2026-12-02 · 5.21 上线
+- 决定：用户看过 5.21 对照图（`explorations/interaction-options/sheets/5.21-sheet.jpg`）回复「可以上线」，并进主线。
+- 谁定的：用户（2026-12-02）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/index.html
