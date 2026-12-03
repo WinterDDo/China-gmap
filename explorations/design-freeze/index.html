@@ -684,6 +684,11 @@ kbd { font: 500 var(--fs-1)/1 var(--sans); border: 1px solid var(--rule-strong);
 .app.opening .colophon { animation: fade5 .6s 1.3s both; }
 .app.opening .lensdock, .app.opening .mapctl, .app.opening .zoomlv { animation: rise .5s 1.4s both; }
 .app.opening .cpanel { animation: unroll .45s 1.5s both; }
+/* 5.22: while 你从哪儿来 is asked the scroll stays rolled up; it opens once a city is picked (or "just explore"), then the camera flies */
+.app.rolled canvas.map:not(.fade) { clip-path: inset(0 0 0 100%); }
+.app.rolled .rod { display: block; left: 100%; }
+.app.rolled .colophon, .app.rolled .lensdock, .app.rolled .mapctl, .app.rolled .zoomlv, .app.rolled .crumb16 { opacity: 0; pointer-events: none; }
+.ob16 { transition: opacity .3s, transform .3s; } .ob16.out { opacity: 0; transform: scale(.985); pointer-events: none; }
 
 /* new focus/hover states (guidelines) */
 .nav button:focus-visible, .tabs button:focus-visible, .gj-list button:focus-visible, .gj-time .ticks button:focus-visible, .tl-years button:focus-visible, .switch:focus-visible, .homebtn:focus-visible, .duel-head .add:focus-visible, .toc a:focus-visible, .card5 button:focus-visible, .gs-pick:focus-visible, .ach:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2427,6 +2432,25 @@ function settle(app, ms = 140) { clearTimeout(settleT.get(app)); settleT.set(app
 function clampView(app, v) { const s = clamp(v.s, app.home.s * .85, app.home.s * 9); const k = s / v.s, W = app.canvas.width, H = app.canvas.height, cx = W / 2, cy = H / 2;
   let ox = cx - (cx - v.ox) * k, oy = cy - (cy - v.oy) * k; if (k === 1) { ox = v.ox; oy = v.oy; }
   const mx = FR.w * s, my = FR.h * s; ox = clamp(ox, W * .5 - mx, W * .5); oy = clamp(oy, H * .5 - my, H * .5); return { s, ox, oy }; }
+/* 5.22: wheels and trackpads. A mouse wheel zooms as before. A trackpad's two-finger slide moves the map, as a drag does,
+   and its pinch zooms it: before, a slide zoomed and its momentum kept the map zooming after the fingers lifted, and a
+   pinch outside the map zoomed the whole page, which on a Mac shrinks and springs back. A gesture keeps its kind until it
+   pauses, so a slide's long momentum tail is not taken for a mouse. */
+const WHL = { t: 0, pad: false, gesture: false };
+function mapWheel(app, e, px, py, k) { e.preventDefault(); const now = performance.now();
+  if (now - WHL.t > 220) { const q = e.deltaY / 4.000244140625;   // a Mac mouse wheel moves in steps of this size
+    WHL.pad = e.deltaMode === 0 && (e.deltaX !== 0 || (Math.abs(e.deltaY) < 50 && Math.abs(q - Math.round(q)) > 1e-6)); }
+  WHL.t = now;
+  if (e.ctrlKey) { if (!WHL.gesture) zoomAt(app, px, py, clamp(Math.exp(-e.deltaY * .012), .75, 1.33)); return; }   // a pinch (or ctrl + wheel)
+  if (WHL.pad) { app.view = clampView(app, { ...app.view, ox: app.view.ox - e.deltaX * k, oy: app.view.oy - e.deltaY * k }); frame(app); settle(app); return; }
+  zoomAt(app, px, py, Math.exp(-(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * .0016)); }
+// Safari pinches with gesture events; a pinch never zooms the page itself, on the map it zooms the map
+(() => { let g = 1; const on = (t, f) => document.addEventListener(t, f, { passive: false }),
+    appAt = e => { const cv = e.target && e.target.closest && e.target.closest("canvas.map"); return cv ? [...APPS, typeof MAPP === "undefined" ? null : MAPP].find(x => x && x.root && x.root.contains(cv)) : null; };
+  on("gesturestart", e => { e.preventDefault(); g = e.scale || 1; WHL.gesture = true; });
+  on("gesturechange", e => { e.preventDefault(); const a = appAt(e), sc = e.scale || 1; if (a && a.view) { const r = a.canvas.getBoundingClientRect(), k = a.canvas.width / r.width; zoomAt(a, (e.clientX - r.left) * k, (e.clientY - r.top) * k, clamp(sc / g, .75, 1.33)); } g = sc; });
+  on("gestureend", e => { e.preventDefault(); WHL.gesture = false; });
+  on("wheel", e => { if (SITE && e.ctrlKey && !e.defaultPrevented && (Math.abs(e.deltaY) < 50 || !Number.isInteger(e.deltaY))) e.preventDefault(); }); })();
 function zoomAt(app, px, py, f) { const v = app.view, s = clamp(v.s * f, app.home.s * .85, app.home.s * 9), k = s / v.s; app.view = { s, ox: px - (px - v.ox) * k, oy: py - (py - v.oy) * k }; frame(app); settle(app); updateZoomLabel(); }
 let flying = null;
 /* the camera's path: van Wijk and Nuij's smooth zoom, as in map software. It pulls back while it crosses and pushes in on
@@ -2630,7 +2654,7 @@ function bind() {
   const end = e => { if (!drag) return; cv.classList.remove("grabbing"); const wasDrag = moved > 3; drag = null; if (wasDrag) { full(a); return; } const [x, y] = loc(e), h = hitAt(x, y); tip.hidden = true; deskClick(a, x, y, h, e); };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", () => { drag = null; cv.classList.remove("grabbing"); });
   cv.addEventListener("pointerleave", () => { tip.hidden = true; if (a.hoverPref !== -1 || a.hoverProv) { a.hoverPref = -1; a.hoverProv = null; frame(a); } });
-  cv.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = loc(e); zoomAt(a, x * a.u, y * a.u, Math.exp(-e.deltaY * .0016)); }, { passive: false });
+  cv.addEventListener("wheel", e => { const [x, y] = loc(e); mapWheel(a, e, x * a.u, y * a.u, 1440 / a.root.getBoundingClientRect().width * a.u); }, { passive: false });
   cv.addEventListener("dblclick", e => { const [x, y] = loc(e); const v = a.view, f = 2, s = clamp(v.s * f, a.home.s * .85, a.home.s * 9), k = s / v.s, px = x * a.u, py = y * a.u; flyTo(a, { s, ox: px - (px - v.ox) * k, oy: py - (py - v.oy) * k }, 380); });
   cv.addEventListener("keydown", e => { const W = cv.width, H = cv.height, st = 80 * a.u;
     if (e.key === "+" || e.key === "=") zoomAt(a, W / 2, H / 2, 1.4); else if (e.key === "-") zoomAt(a, W / 2, H / 2, 1 / 1.4);
@@ -3197,7 +3221,12 @@ function drawFx(app, now) { const cv = app.fx; if (!cv) return; const ctx = cv.g
 function fxLoop(now) { const a = APPS[0]; if (a && a.fx && FX.vis && !RM()) drawFx(a, now); requestAnimationFrame(fxLoop); }
 function springK(app, id) { if (app.springId !== id) return 1; const dt = performance.now() - app.springT0; return dt > 900 ? 1.08 : 1.08 - .08 * Math.exp(-dt / 110) * Math.cos(dt / 36); }
 function springHover(a, id) { if (id === a.springId) return; a.springId = id; a.springT0 = performance.now(); if (!id) { frame(a); return; } snd("tick"); if (RM()) { frame(a); return; } const t0 = performance.now(), step = now => { frame(a); if (now - t0 < 650 && a.springId === id) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-function playOpening() { const a = APPS[0]; if (!a || RM()) return; a.root.classList.remove("opening"); void a.root.offsetWidth; a.root.classList.add("opening"); snd("flip");
+function playOpening(then) { const a = APPS[0]; if (!a) return then && then();
+  // 5.22: not under 你从哪儿来: the scroll waits, rolled up, and opens after the pick (ob16Done)
+  if (SITE && $("[data-ob16box]:not([hidden])", a.root)) { a.root.classList.add("rolled"); playOpening.wait = 1; return; }
+  then = then || playOpening.after; playOpening.after = null; a.root.classList.remove("rolled"); if (RM()) return then && then();
+  if (then) setTimeout(then, 1500);   // the camera sets off as the rod reaches the far edge
+  a.root.classList.remove("opening"); void a.root.offsetWidth; a.root.classList.add("opening"); snd("flip");
   setTimeout(() => countUp($("[data-yields]", a.root)), 700);
   setTimeout(() => { const s = $("[data-colophon] .seal", a.root); if (s) { s.classList.remove("stamp"); void s.offsetWidth; s.classList.add("stamp"); spatter(s, 14); snd("stamp"); } }, 1650);
   setTimeout(() => a.root.classList.remove("opening"), 2400); }
@@ -3593,7 +3622,7 @@ function bindMobMap(a) { const cv = a.canvas; let drag = null, moved = 0, pinch 
     // at the whole-country view a fingertip covers several labels: a tap opens the province first, as anywhere else on land
     if (best && M.tab === "map" && !M.city && !M.prov && a.zoom() < 1.6) best = null;
     if (best) { spatterAt(e.clientX, e.clientY, 12); mSelect(best.city.id); } else if (M.tab === "map") mTapLand(a, X, Y); });
-  cv.addEventListener("wheel", e => { e.preventDefault(); const [x, y] = loc(e); zoomAt(a, x, y, Math.exp(-e.deltaY * .0016)); }, { passive: false }); }
+  cv.addEventListener("wheel", e => { const [x, y] = loc(e); mapWheel(a, e, x, y, cv.width / cv.getBoundingClientRect().width); }, { passive: false }); }
 function mSelect(id, zoom = 2.6, county) { const c = BYID.get(id); if (!c) return; M.tab = M.tab === "album" ? "album" : "map"; M.city = id; M.prov = c.prov; M.person = null; M.flows = false; D16.q = null; M.county = county || (id === M.home ? M.homeCounty || null : null); M.sheet = "peek"; M.view = null; mVisit(id); renderMob("count"); mPush(); snd("pluck"); if (MAPP) flyTo(MAPP, prefFit(MAPP, c, 9, [8, 104, 374, 330]) || mTarget(c, zoom), RM() ? 0 : 700); }
 function mStamp() { const c = BYID.get(M.city); if (!c || AL.got.includes(c.id)) return; AL.got.push(c.id); window.jsCount && jsCount("stamp"); AL.newest = c.id; AL.t0 = performance.now(); const before = new Set(AL.done); achs().forEach(a => { if (a.ids.length && a.ids.every(id => AL.got.includes(id))) AL.done.add(a.id); }); stSave();
   const un = [...AL.done].filter(x => !before.has(x)); snd("stamp"); spatter($("[data-m=stamp]"), 16); mTask("stamp"); renderMob(); full(MAPP); renderAlbum(); if (!un.length) setTimeout(() => mToast(`${seal("打卡")}<span>${ZH(`已打卡 ${c.n} · 共 ${AL.got.length} 城。下一步：拉它去 PK，或晒一晒`, `Stamped ${c.en} · ${AL.got.length} total. Next: PK it or share`)}</span>`, 3000), 500);
@@ -4251,7 +4280,7 @@ function drawProvince(app, ctx, u, v, pid, hover, alpha = 1) { const p = provRec
   strokeMap(ctx, v, p.path, "rgba(246,239,224,.9)", 5 * u); strokeMap(ctx, v, p.path, "#b23a2b", 2.2 * u * (.6 + .4 * alpha)); ctx.restore(); }
 /* ---------- historical people (CBDB 2025-10-10, data/people.json, loaded when first needed) ---------- */
 function peopleLoad() { if (D16.peopleP) return D16.peopleP; return D16.peopleP = fetch("data/people.json").then(r => r.ok ? r.json() : null).then(d => { D16.people = d; return d; }).catch(() => (D16.people = false)); }
-const KIND16 = { 籍: ["生于此", "Born here"], 居: ["住过", "Lived here"], 官: ["在此做官", "Served here"], 葬: ["葬于此", "Buried here"] };
+const KIND16 = { 籍: ["籍贯或出生地", "Native place or birthplace"], 居: ["住过", "Lived here"], 官: ["在此做官", "Served here"], 葬: ["葬于此", "Buried here"] };
 function lifeYears(p) { return p[2] || p[3] ? `${p[2] ?? "?"}–${p[3] ?? "?"}` : ""; }
 function cityPeople(c) { const d = D16.people; if (!d || !d.cities[c.id]) return null; return d.cities[c.id]; }
 function peopleHTML(c, n = 5) { if (D16.people === null) { peopleLoad().then(() => { renderPanels(false); if (M.city) renderMob(); }); return ""; } const cp = cityPeople(c); if (!cp) return "";   /* 5.21: after loading, the phone sheet is redrawn too */
@@ -4313,10 +4342,14 @@ function obDeskHTML() { const q = (D16.obq || "").trim().toLowerCase(), hits = q
 function renderOb16() { const a = APPS[0], el = a && $("[data-ob16box]", a.root); if (!el) return; const want = SITE && !dHome() && !D16.ob; el.hidden = !want; if (want) { el.innerHTML = obDeskHTML(); paintArts(el); } }
 /* 5.21: /?city=330100 opens Hangzhou on the desktop and on the phone; nothing is saved, the first screen is skipped for this visit only */
 function openFromLink() { const id = new URLSearchParams(location.search).get("city"); if (!SITE || !id || !BYID.has(id)) return;
-  D16.ob = 1; renderOb16(); if (SITE_WIDE()) selectCity(id); else { M.ob = 3; M.coach = 0; setTimeout(() => mSelect(id), 120); } }
-function ob16Done(id) { D16.ob = 1; try { localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { } const a = APPS[0]; renderOb16();
-  if (id) { if (!EN()) { M.home = id; M.homeCounty = null; mSave(); window.jsCount && jsCount("home"); } selectCity(id); }
-  if (langNotice.pending) { const w = langNotice.pending; langNotice.pending = null; setTimeout(() => langNotice(w), 900); } }
+  D16.ob = 1; renderOb16(); if (SITE_WIDE()) playOpening.after = () => selectCity(id); else { M.ob = 3; M.coach = 0; setTimeout(() => mSelect(id), 120); } }
+function ob16Done(id) { D16.ob = 1; try { localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { }
+  if (id && !EN()) { M.home = id; M.homeCounty = null; mSave(); window.jsCount && jsCount("home"); }
+  const go = () => { if (id) selectCity(id); }, box = APPS[0] && $("[data-ob16box]", APPS[0].root), wait = playOpening.wait; playOpening.wait = 0;
+  // 5.22: one thing after another: the question fades, the scroll unrolls over the whole country, then the camera flies home
+  if (wait && box && !RM()) { box.classList.add("out"); setTimeout(() => { box.classList.remove("out"); renderOb16(); playOpening(go); }, 300); }
+  else { renderOb16(); if (wait) playOpening(go); else go(); }
+  if (langNotice.pending) { const w = langNotice.pending; langNotice.pending = null; setTimeout(() => langNotice(w), wait && !RM() ? 3600 : 900); } }   // after the scroll and the fly, not during
 function bindD16() {
   document.addEventListener("click", e => { const b = e.target.closest("[data-d16],[data-person],[data-q16],[data-goto-stop],[data-ob16],[data-gem]"); if (!b || !b.closest("#desk, #s-desk, .app, .m-app")) return;
     if (b.dataset.ob16) { ob16Done(b.dataset.ob16 === "skip" ? null : b.dataset.ob16); return; }
