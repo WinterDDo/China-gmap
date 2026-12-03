@@ -548,3 +548,11 @@
 - 谁定的：Claude（技术判断，数据口径属慢道；独立复查 2026-12-03 指出候选只和第一个比距离、无上级也会借、借来的点没做可疑检查，已改）
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：pipeline/sources/cbdb.py, tests/test_cbdb.py
+
+### 2026-12-03 · 5.23 李白故事书上线；下一个做苏轼
+- 决定：设计定稿 5.23（李白一生每站一页故事、原文可点、借坐标补回蜀中四站）并进主线上线 chinamap.app。下一个配故事的人物是苏轼，做法照李白：只引 CBDB 随记录抄录的原文，逐字核对，独立复查后给对照图。
+- 为什么：用户看过对照图 `explorations/interaction-options/sheets/story-523-sheet.jpg` 后同意上线，并点名苏轼；苏轼在 CBDB 里记录最全。
+- 放弃了：一次扩到多位人物（每位都要逐句对原文、独立复查，一次一位更稳）。
+- 谁定的：用户（2026-12-03 回复「可以，上线吧，下一个做苏轼」）
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/stories/libai.json, explorations/interaction-options/sheets/story-523-sheet.jpg
