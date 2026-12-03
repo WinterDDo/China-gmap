@@ -29,12 +29,31 @@ copied to another period: the Tang 登州 sits where the Song one does). Same-na
 Hebei (addr 600151) at the very point given to the Song 徐州. Suspect points stay in the output with the reason; the
 builder that files them under today's cities uses one only when a place of today with the same name lies close by.
 
+Places without a point: 1,672 of the 52,953 place records of the kept people have none. Most are banners and regions,
+but some are towns: 李白's birthplace, the Tang 綿州 (addr 406400), and his whole youth in Sichuan. Such a place borrows the point of a place with the same name
+that has one and is not suspect, when they share a parent (by name, a dynasty itself not counting: 涇縣 under 宣州 takes
+the point of the 涇縣 under 宣州 of 741–959), or, when its only parents are dynasties, when their years overlap (the Tang
+綿州 of 618–742 takes the point of the 綿州 of 741–959; the Tang 益州 of 618–742 finds only the Liao 益州 of 908– in
+Jilin and the Song one of 994– and stays without a point). A place with no parent at all borrows nothing. All the
+places that qualify must lie within BORROW_KM of each other, or none is used, and a borrowed point then goes through
+the same check for suspect points as any other. CBDB's own coding is followed, so a record filed under the wrong place stays wrong (李白's
+「還憩江夏、岳陽」 is filed under the 岳陽 in 晉州, Shanxi); the builder lists such records as known wrong. Which place
+lent its point is kept in `borrowed`. In the 2025-10-10 release 41 places used by kept people borrow a point; all
+were checked by hand on 2026-12-03 against the place's parent and today's map, and all but that 岳陽 are right. One of
+them, the 劍浦 of 948–959, then counts as suspect (filed under a 劍州 whose other places are in Sichuan).
+
+Notes: CBDB writes the evidence for a place record (a line of a chronology, a poem's title) in c_notes, with the book in
+c_source. They are kept with the record, for the life stories that quote them.
+
 Output (data/interim/cbdb.json):
     release      {date, sha256, commit, licence, card, notice}
     place_types  {code: CBDB's Chinese description}
     addresses    {addr_id: [name, first year, last year, admin type, lon, lat, suspect reason or None]}
+    borrowed     {addr_id: addr_id of the same-named place whose point it uses}
     people       [{id, name, name_en, birth, death, index_year, dynasty, female, wikidata, sitelinks,
-                   places: [[type code, addr_id, first year, last year]],
+                   places: [[type code, addr_id, first year, last year, note]],   note = [book, pages, text] or None
+                   elsewhere: [[type code, addr_id, first year, last year, place name, note]]   records whose place has
+                              no point even after borrowing, kept only when they carry a note
                    posts:  [[office, addr_id, first year, last year]]}]   most-known first
     counts       {people_in_cbdb, kept, with_places, addresses, suspect}
 """
@@ -67,6 +86,7 @@ BORN_AFTER, DEAD_AFTER = 1900, 1949           # history only: nobody who could h
 # place types kept (BIOG_ADDR_CODES); left out: -1/0 unknown, 11 clan migration route, 13 banner, 21 owns land there
 PLACE_TYPES = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 17, 18, 19)
 SUSPECT_KM, SPREAD_MAX_KM = 250, 300
+BORROW_KM = 25
 
 
 def year(v):
@@ -112,6 +132,32 @@ def suspects(addr: dict, parents: dict) -> dict:
     return flagged
 
 
+def lenders(addr: dict, parents: dict, bad: dict) -> dict:
+    """{addr_id without a point: addr_id of the same-named place whose point it may use} (see the module notes)."""
+    named = defaultdict(list)
+    for a, r in addr.items():
+        if r[4] and r[5] and a not in bad:
+            named[r[0]].append(a)
+    up = lambda a: {addr[p][0] for p in parents.get(a, ()) if p in addr and addr[p][3] != "Chaodai"}  # noqa: E731
+    dynasty_only = lambda a: bool(parents.get(a)) and all(p in addr and addr[p][3] == "Chaodai" for p in parents[a])  # noqa: E731
+    span = lambda a: (addr[a][1], addr[a][2])  # noqa: E731
+    out = {}
+    for a, r in sorted(addr.items()):
+        if (r[4] and r[5]) or not named.get(r[0]):
+            continue
+        mine = up(a)
+        if mine:
+            ok = [b for b in named[r[0]] if mine & up(b)]
+        elif dynasty_only(a):
+            (f1, l1) = span(a)
+            ok = [b for b in named[r[0]] if None not in (f1, l1, *span(b)) and f1 <= span(b)[1] and span(b)[0] <= l1]
+        else:
+            continue                      # no parent at all: nothing to tell one namesake from another
+        if ok and all(km(addr[b][4:6], addr[c][4:6]) <= BORROW_KM for b in ok for c in ok):
+            out[a] = min(ok)
+    return out
+
+
 def read_sitelinks(path) -> dict:
     """{CBDB person id: (Wikidata id, sitelinks)}, the best-linked item when several share an id."""
     out = {}
@@ -137,6 +183,12 @@ def tidy(db_path, sitelinks: dict) -> dict:
     for a, p in q("SELECT c_addr_id, c_belongs_to FROM ADDR_BELONGS_DATA"):
         parents[a].add(p)
     bad = suspects(addr, parents)
+    lent = lenders(addr, parents, bad)
+    for a, b in lent.items():
+        addr[a][4:6] = addr[b][4:6]
+    # a borrowed point is then checked like any other: far from the places under its own parent, it is suspect
+    bad.update({a: why for a, why in suspects(addr, parents).items() if a in lent})
+    books = dict(q("SELECT c_textid, c_title_chn FROM TEXT_CODES"))
 
     people = {}
     for pid, name, name_en, iy, by, dy, d, fem, fl1, fl2 in q(
@@ -152,11 +204,18 @@ def tidy(db_path, sitelinks: dict) -> dict:
         wd, sl = sitelinks[pid]
         people[pid] = {"id": pid, "name": name, "name_en": name_en or None, "birth": year(by), "death": year(dy),
                        "index_year": year(iy), "dynasty": dyn.get(d), "female": bool(fem), "wikidata": wd, "sitelinks": sl,
-                       "places": [], "posts": []}
+                       "places": [], "posts": [], "elsewhere": []}
     located = lambda a: a in addr and addr[a][4] and addr[a][5]  # noqa: E731
-    for pid, a, t, fy, ly in q("SELECT c_personid, c_addr_id, c_addr_type, c_firstyear, c_lastyear FROM BIOG_ADDR_DATA ORDER BY c_personid, c_sequence"):
-        if pid in people and t in PLACE_TYPES and located(a):
-            people[pid]["places"].append([t, a, year(fy), year(ly)])
+    for pid, a, t, fy, ly, src, pages, note in q(
+            "SELECT c_personid, c_addr_id, c_addr_type, c_firstyear, c_lastyear, c_source, c_pages, c_notes FROM BIOG_ADDR_DATA "
+            "ORDER BY c_personid, c_sequence, rowid"):
+        if pid not in people or t not in PLACE_TYPES:
+            continue
+        note = [books.get(src), pages or None, note.replace("\r\n", "\n").strip()] if note and note.strip() else None
+        if located(a):
+            people[pid]["places"].append([t, a, year(fy), year(ly), note])
+        elif note:                        # no point anywhere: kept for its note, which a life story may quote
+            people[pid]["elsewhere"].append([t, a, year(fy), year(ly), addr[a][0] if a in addr else None, note])
     for pid, office, a, fy, ly in q(
             "SELECT o.c_personid, oc.c_office_chn, pa.c_addr_id, o.c_firstyear, o.c_lastyear FROM POSTED_TO_OFFICE_DATA o "
             "JOIN POSTED_TO_ADDR_DATA pa ON pa.c_posting_id = o.c_posting_id AND pa.c_office_id = o.c_office_id "
@@ -176,9 +235,11 @@ def tidy(db_path, sitelinks: dict) -> dict:
     return {
         "place_types": {t: n for t, n in dict(q_types(db_path)).items() if t in PLACE_TYPES},
         "addresses": {a: addr[a] + [bad.get(a)] for a in sorted(used)},
+        "borrowed": {a: lent[a] for a in sorted(used) if a in lent},
         "people": kept,
         "counts": {"people_in_cbdb": total, "kept": len(kept), "with_places": sum(1 for p in kept if p["places"] or p["posts"]),
-                   "addresses": len(used), "suspect": sum(1 for a in used if a in bad)},
+                   "addresses": len(used), "suspect": sum(1 for a in used if a in bad),
+                   "borrowed": sum(1 for a in used if a in lent)},
     }
 
 

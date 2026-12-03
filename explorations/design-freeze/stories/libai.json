@@ -1,0 +1,1183 @@
+{
+ "person": 32540,
+ "name": "李白",
+ "written": "2026-12-03",
+ "about": "李白一生每一站的故事。只用 CBDB 2025-10-10 版在这些记录上引的原文（王琦《李太白年譜》、《舊唐書》本傳、他自己的詩題、安旗與薛天緯編《李白年譜》等），每句白話都指向原文裏的字句，build_people.py 逐字核對，對不上就停。rec = [CBDB 地點編號, 地點類型, CBDB 記的起始年]。year 是原文寫明、CBDB 沒填（或只填了上限）的年份，必須能在本頁引文裏找到對應的年號或歲數。when 是沒有年份的一頁為什麼排在這裏。",
+ "pages": [
+  {
+   "rec": [
+    406400,
+    8,
+    701
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他生在绵州彰明县。宋代的地理书《舆地广记》记载，那里有一块唐代的李白碑：他的祖上曾流落到雋州，后来迁回内地，李白就生在这个县。",
+     "en": "He was born in Changming county, Mianzhou. The Song geography Yudi guangji records a Tang stele to Li Bai there: his forebears had once drifted to a far prefecture (雋州 in the source), later moved back inland, and he was born in this county.",
+     "q": "綿州彰明縣有唐李白碑，白之先世嘗流雋州，其後內移，白生于此縣。",
+     "ref": "卷三五引《輿地廣記》"
+    },
+    {
+     "k": "在",
+     "zh": "他到底生在哪里，历来说法不一：有说生在蜀中，也有说生在西域的碎叶城。编年谱的学者认为碎叶一说证据不足，还不能作为定论。",
+     "en": "Where he was born has long been argued: in Sichuan, say some; in Suyab in Central Asia, say others. The compilers of his chronology find the case for Suyab too thin to settle it.",
+     "q": "然李白是否生于碎叶，郭说证据不足，尚有异议，不能作为定论。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    406410,
+    2,
+    null
+   ],
+   "when": {
+    "zh": "他写戴天山的诗作于开元十三年（725）以前",
+    "en": "his poem on Mount Daitian dates from before 725",
+    "rec": [
+     406361,
+     12,
+     725
+    ],
+    "q": "《訪戴天山道士不遇》詩、《登峨嵋山》詩、《登錦城散花樓》詩，在蜀所作者，皆是年以前詩。"
+   },
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他隐居在戴天大匡山，常到附近的州郡走动，依随潼江的征君赵蕤。",
+     "en": "He lived in seclusion on Mount Daikuang (Daitian), went about the nearby prefectures, and kept company with Zhao Rui of Tongjiang, a recluse who had declined office.",
+     "q": "隱居戴天大匡山，往來旁郡，依潼江趙徵君蕤。",
+     "ref": "卷一八引東蜀楊天惠《彰明逸事》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    406556,
+    2,
+    null
+   ],
+   "year": 720,
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他跟随隐士东严子，隐居在岷山之南，在山里「巢居」了好几年，不进城市。",
+     "en": "He followed the hermit Dongyanzi into the hills south of the Min Mountains and lived there \"in a nest\" for years, never coming into town.",
+     "q": [
+      "逸人東嚴子者，隱於岷山之陽，",
+      "太白從之遊，巢居數年，不跡城市。"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    },
+    {
+     "k": "在",
+     "zh": "他养了上千只奇鸟，一呼唤就飞到掌心吃食，毫不惊怕。郡守听说后亲自登门来看，推举他和东严子去应「有道科」，两人都没有去。",
+     "en": "He kept a thousand rare birds that flew to his palm to feed at a call, quite unafraid. The prefect came to see for himself and put both men forward for the \"Possessors of the Way\" examination; neither went.",
+     "q": "養奇禽千計，呼皆就掌取食，了無驚猜。郡守聞而異之，詣廬親覩，因舉二人以有道科，並不起。",
+     "ref": "卷三五《李太白年譜》",
+     "rec": [
+      403824,
+      12,
+      720
+     ]
+    }
+   ],
+   "when": {
+    "zh": "开元八年（720），他二十岁",
+    "en": "720, aged twenty",
+    "q": "開元八年，庚申。太白年二十。",
+    "rec": [
+     403824,
+     12,
+     720
+    ]
+   }
+  },
+  {
+   "rec": [
+    406361,
+    12,
+    725
+   ],
+   "year": 724,
+   "lines": [
+    {
+     "k": "去",
+     "zh": "二十四岁这年，他离家远游。后来他在信里写下理由：男儿就该志在四方，于是「仗剑去国，辞亲远游」。",
+     "en": "At twenty-four he left home. As he later wrote in a letter, a man should aim at the four quarters of the world, so he \"took up his sword, left his homeland and bade his parents farewell\".",
+     "q": [
+      "李白二十四歲。離家遠遊。",
+      "故知大丈夫必有四方之志，乃仗劍去國，辭親遠遊。"
+     ],
+     "ref": "安旗、薛天緯《李白年譜》",
+     "rec": [
+      403754,
+      12,
+      724
+     ]
+    },
+    {
+     "k": "在",
+     "zh": "离家以后，他又游了一次成都和峨眉。",
+     "en": "After leaving home he toured Chengdu and Mount Emei once more.",
+     "q": "再遊成都、峨眉",
+     "ref": "安旗、薛天緯《李白年譜》",
+     "rec": [
+      403754,
+      12,
+      724
+     ]
+    },
+    {
+     "k": "在",
+     "zh": "《访戴天山道士不遇》《登峨眉山》《登锦城散花楼》这几首在蜀中写的诗，都写在开元十三年（725）以前。",
+     "en": "His poems written in Sichuan, \"Visiting the Daoist of Mount Daitian, Who Was Out\", \"Climbing Mount Emei\" and \"Climbing the Flower-Scattering Tower\", all date from before 725.",
+     "q": [
+      "開元十三年，乙丑。",
+      "《訪戴天山道士不遇》詩、《登峨嵋山》詩、《登錦城散花樓》詩，在蜀所作者，皆是年以前詩。"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    403754,
+    12,
+    724
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "然后他买船东下，到了渝州。《峨眉山月歌》里那句「夜发清溪向三峡」，写的就是这一程；清溪驿在嘉州犍为县。",
+     "en": "Then he took a boat downriver to Yuzhou. \"By night I leave Qingxi for the Three Gorges\", in his \"Moon over Mount Emei\", is this very stretch; the Qingxi post station was in Qianwei county.",
+     "q": "然後買舟東下，至渝州。見《峨眉山月歌》，詩有句云：“夜發清溪向三峽。”清溪驛在嘉州犍為縣。",
+     "ref": "安旗、薛天緯《李白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    403643,
+    12,
+    null
+   ],
+   "year": 725,
+   "lines": [
+    {
+     "k": "去",
+     "zh": "开元十三年（725）春三月，他出了三峡，经过巫山、荆门，到了江陵。",
+     "en": "In the third month of spring, 725, he came out of the Three Gorges, past Wushan and Jingmen, to Jiangling.",
+     "q": "開元十三年，李白於春三月出峽，經巫山，過荊門，到江陵。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    406212,
+    12,
+    725
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "这一路他写了《宿巫山下》《渡荆门送别》《荆门浮舟望蜀江》等诗。",
+     "en": "On the way he wrote \"A Night below Wushan\", \"Farewell at the Jingmen Ferry\" and \"Boating at Jingmen, Looking Back to the River of Shu\".",
+     "q": "有《宿巫山下》《渡荊門送別》《荊門浮舟望蜀江》等詩紀其行。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    },
+    {
+     "k": "在",
+     "zh": "在江陵，他遇到道士司马承祯，写下《大鹏遇希有鸟赋》，后来改定为《大鹏赋》。",
+     "en": "In Jiangling he met the Daoist Sima Chengzhen and wrote \"The Great Peng Meets the Rare Bird\", later revised as \"Rhapsody on the Great Peng\".",
+     "q": "在江陵遇道士司馬承禎，作《大鵬遇希有鳥賦》，後重新改定，名《大鵬賦》。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15884,
+    12,
+    725
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "夏天他游洞庭湖。同行的蜀中朋友吴指南死在了湖上。正是盛夏，他伏在遗体旁痛哭，「泣尽而继之以血」。",
+     "en": "In summer he toured Lake Dongting. His friend from Sichuan, Wu Zhinan, died on the lake. In the summer heat he lay over the body and wept \"until the tears ran out and blood followed\".",
+     "q": [
+      "夏遊洞庭。",
+      "昔與蜀中友人吳指南同遊於楚，指南死於洞庭之上。……炎月伏尸，泣盡而繼之以血。"
+     ],
+     "ref": "安旗、薛天緯編《李白年譜》"
+    },
+    {
+     "k": "去",
+     "zh": "他把朋友暂时葬在湖边，然后去了金陵。",
+     "en": "He buried his friend for the time being by the lake, then went on to Jinling.",
+     "q": "遂權殯於湖側，便之金陵。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15927,
+    12,
+    null
+   ],
+   "year": 725,
+   "lines": [
+    {
+     "k": "在",
+     "zh": "从洞庭去金陵的路上，他登了庐山。",
+     "en": "On the way from Dongting to Jinling he climbed Mount Lu.",
+     "q": "言李白於開元十三年由洞庭至金陵途中登廬山。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    },
+    {
+     "k": "在",
+     "zh": "《望庐山瀑布》就写在这一路上。",
+     "en": "\"Viewing the Waterfall at Mount Lu\" was written on this leg.",
+     "q": "途中登廬山。有《望廬山瀑布二首》。",
+     "ref": "安旗、薛天緯編《李白年譜》",
+     "rec": [
+      405647,
+      12,
+      725
+     ]
+    }
+   ]
+  },
+  {
+   "rec": [
+    405333,
+    12,
+    725
+   ],
+   "note": {
+    "zh": "金陵在今南京。CBDB 把这一条记在润州名下，所以在地图上落在今天的镇江。",
+    "en": "Jinling is today's Nanjing. CBDB files this under Runzhou, so on the map it lands on today's Zhenjiang."
+   },
+   "lines": [
+    {
+     "k": "在",
+     "zh": "秋天，他游金陵。",
+     "en": "In autumn he toured Jinling.",
+     "q": "秋遊金陵。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15691,
+    12,
+    725
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他出游襄阳、汉水一带，南下泛舟洞庭，向东一直到了金陵、扬州。",
+     "en": "He roamed the Xiang and Han country, sailed Lake Dongting to the south, and went east as far as Jinling and Yangzhou.",
+     "q": "太白出遊襄、漢，南泛洞庭，東至金陵、揚州，",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    404976,
+    12,
+    725
+   ],
+   "lines": [
+    {
+     "k": "去",
+     "zh": "他又客居汝、海一带，回到云梦歇脚。",
+     "en": "He stayed on as a guest around Ru and Hai, and came back to rest in the Yunmeng country.",
+     "q": "更客汝、海，還憩雲夢。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405292,
+    2,
+    725
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "前宰相许圉师家把孙女嫁给了他，他便在安陆住了十年。",
+     "en": "The family of the former chancellor Xu Yushi gave him their granddaughter in marriage, and he stayed in Anlu for ten years.",
+     "q": "故相許圉師家以孫女妻之，遂留安陸者十年。",
+     "ref": "卷三五《李太白年譜》"
+    },
+    {
+     "k": "在",
+     "zh": "王琦的《李太白年谱》说：前面这几站的游历（襄汉、洞庭、金陵、扬州、汝海、云梦），他写给安州李长史、裴长史的两封信里略有提及，具体年月已无从查考；他娶许氏大约在这一年以后，所以一并记在开元十三年（725）。",
+     "en": "Wang Qi's chronology says the travels of the last few stops (Xiang and Han, Dongting, Jinling, Yangzhou, Ru and Hai, Yunmeng) are touched on in two letters he wrote to Administrators Li and Pei of Anzhou, but their dates can no longer be traced; his marriage into the Xu family came about this year or after, so all are recorded together under 725.",
+     "q": [
+      "以上遊歷之處，略見上安州李長史、裴長史二書中，其歲月皆無可考。",
+      "而娶于許氏，約計當在是年之後，故幷敍于此。"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    400001,
+    12,
+    null
+   ],
+   "year": 730,
+   "lines": [
+    {
+     "k": "来",
+     "zh": "开元十八年（730）初夏，他去了长安。",
+     "en": "In early summer, 730, he went to Chang'an.",
+     "q": "言李白於開元十八年初夏往長安。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15054,
+    12,
+    735
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "开元二十三年（735），他游太原，写了一篇序，为几位应举赴京的人饯行。",
+     "en": "In 735 he toured Taiyuan and wrote a preface seeing off several men bound for the capital to be put forward for office.",
+     "q": [
+      "開元二十三年，乙亥。（三十五歲）",
+      "太白遊太原，有《秋日於太原南栅餞陽曲王贊公賈少公石艾尹少公應舉赴上都序》。"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    },
+    {
+     "k": "在",
+     "zh": "那年春天，皇帝亲耕籍田、大赦天下，又下令举荐人才。序里写的「今春皇帝有事千亩……大搜群材」，说的正是这件事。",
+     "en": "That spring the emperor ploughed the sacred field, declared an amnesty and ordered officials to put forward men of talent. The preface's \"this spring the emperor attended to the thousand acres… searching widely for talent\" is that very event.",
+     "q": [
+      "開元二十三年春正月乙亥，親耕籍田，",
+      "大赦天下。",
+      "令五品以上淸官及刺史各舉一人。",
+      "此文所云：“今春皇帝有事千畝，湛恩八埏，大搜羣材，以緝邦政。"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405406,
+    12,
+    742
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "天宝元年（742），他游会稽，和道士吴筠一起住在剡中。",
+     "en": "In 742 he toured Kuaiji and lived in Shan with the Daoist Wu Yun.",
+     "q": "天寶元年，壬午。（四十二歲）時太白遊會𥡴，與道士吳筠共居剡中。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    400001,
+    12,
+    742
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "他替宋中丞写的自荐表里说：天宝初年，他已经「名动京师」，皇上听说后很高兴，召他进宫。",
+     "en": "In a memorial of self-recommendation he wrote on behalf of Vice Censor Song, he says that early in Tianbao his name had \"moved the capital\"; the emperor heard of him, was pleased, and summoned him to the palace.",
+     "q": [
+      "太白代宋中丞作自薦表",
+      "天寶初，五府交辟，不求聞達，亦由子眞谷口，名動京師。上皇聞而悅之，召入禁掖。"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    },
+    {
+     "k": "来",
+     "zh": "年谱考证：推荐他的是知章（贺知章）；他入朝，和「饮中八仙」的交游，都在天宝二年（743）十二月以前。",
+     "en": "The chronology works out that it was Zhizhang (He Zhizhang) who recommended him, and that his entry to court and his days among the \"Eight Immortals of the Wine Cup\" both came before the twelfth month of Tianbao 2 (743).",
+     "q": [
+      "蓋太白爲知章所薦",
+      "則太白之因其薦而入朝及爲飮中八仙之遊，在二年十二月以前"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    },
+    {
+     "k": "在",
+     "zh": "表里还说，他在宫中为朝廷润色文章，有时也起草诏令，很受赏识。",
+     "en": "The memorial goes on: at court he polished the dynasty's prose, at times drafted the emperor's words, and was singled out for praise.",
+     "q": "旣潤色於鴻業，亦間草於王言，雍容揄揚，特見褒賞。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    14568,
+    12,
+    744
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "年谱在这一条里记：邠州改名新平郡。他写新平的几首诗，《豳歌行上新平长史粲》《登新平楼》《赠新平少年》，都作于改名以后。",
+     "en": "The chronology notes here that Binzhou became Xinping commandery. His Xinping poems, \"Song of Bin for Administrator Can\", \"Climbing Xinping Tower\" and \"For a Young Man of Xinping\", all come after the change.",
+     "q": "是年改邠州爲新平郡，白有《豳歌行上新平長史粲》詩、《登新平樓》詩、《贈新平少年》詩，皆是時以後之作。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15741,
+    12,
+    754
+   ],
+   "note": {
+    "zh": "广陵在今扬州，金陵在今南京。CBDB 把这一条记在润州名下，所以在地图上落在今天的镇江。",
+    "en": "Guangling is today's Yangzhou and Jinling today's Nanjing. CBDB files this under Runzhou, so on the map it lands on today's Zhenjiang."
+   },
+   "lines": [
+    {
+     "k": "来",
+     "zh": "天宝十三载（754），他五十四岁，游广陵时遇到了魏万。两人同船进秦淮河，到了金陵，在那里分手。",
+     "en": "In 754, aged fifty-four, he toured Guangling and met Wei Wan. The two took one boat into the Qinhuai and up to Jinling, where they parted.",
+     "q": "天寶十三載，甲午。（五十四歲）太白遊廣陵，與魏萬相遇，遂同舟入秦淮，上金陵，與萬相別，",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405618,
+    12,
+    754
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "此后他往来于宣城一带。",
+     "en": "After that he came and went around Xuancheng.",
+     "q": "復往來宣城諸處。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15955,
+    12,
+    756
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "至德元载（756），他从宣城到了溧阳。",
+     "en": "In 756 he went from Xuancheng to Liyang.",
+     "q": [
+      "肅宗至德元載，丙申。",
+      "太白自宣城之溧陽，"
+     ],
+     "ref": "卷三五《李太白年譜》",
+     "rec": [
+      405406,
+      12,
+      756
+     ]
+    },
+    {
+     "k": "在",
+     "zh": "留下了《猛虎行》等诗。",
+     "en": "He left \"Song of the Fierce Tiger\" and other poems.",
+     "q": "卷六《猛虎行》等"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405406,
+    12,
+    756
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "这一年他从宣城到溧阳，又到了剡中，接着进了庐山。",
+     "en": "That year he went from Xuancheng to Liyang, on to Shan, and then into Mount Lu.",
+     "q": "太白自宣城之溧陽，又之剡中，遂入廬山。",
+     "ref": "卷三五《李太白年譜》"
+    },
+    {
+     "k": "去",
+     "zh": "进庐山以后：永王李璘任江陵府都督，兼领四道节度使，看重他的才名，召他做幕府僚佐；后来永王擅自率水军东下，胁迫他一同前往。",
+     "en": "After he went into Mount Lu: Prince Yong, Li Lin, commander at Jiangling over four circuits, prized his fame and took him onto his staff; when the prince led his fleet east without leave, he forced Li Bai to come along.",
+     "q": "永王璘爲江陵府都督，充山南東路及嶺南、黔中、江南西路四道節度使，重其才名，辟爲府僚佐。及璘擅引舟師東下，脅以偕行。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405650,
+    12,
+    757
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "至德二载（757）二月，永王兵败。他逃到彭泽，后来获罪，被关进浔阳的监狱。",
+     "en": "In the second month of 757 the prince's army was crushed. Li Bai fled to Pengze; he was then convicted and held in the Xunyang jail.",
+     "q": "至德二載，丁酉。（五十七歲）二月，永王璘兵敗，太白亡走彭澤，坐繫尋陽獄。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405656,
+    12,
+    758
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "乾元元年（758），他终究因为永王的事被判「长流夜郎」，于是渡洞庭、上三峡。",
+     "en": "In 758, for the prince's affair, he was at last sentenced to \"banishment for life to Yelang\", and set off across Dongting and up the Three Gorges.",
+     "q": [
+      "乾元元年，戊戌。",
+      "終以永王事長流夜郞，遂泛洞庭，上三峽至巫山。"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    },
+    {
+     "k": "在",
+     "zh": "流放路上走到江夏时，相隔千里的张相公托太府丞王昔的使车捎来两件罗衣，还有一首五月五日写给他的诗，他写诗作答。诗题说，张相公出镇荆州，不久改任太子詹事。",
+     "en": "On the road into exile, at Jiangxia, Minister Zhang, a thousand li away, sent him two silk robes by the carriage of the envoy Wang Xi, with a poem written for him on the fifth day of the fifth month; he answered with a poem. The title says Zhang had gone out to govern Jingzhou and was soon made Steward of the Heir Apparent.",
+     "q": "《張相公出鎭荆州尋除太子詹事予時流夜郞行至江夏與張公相去千里公因太府丞王昔使車寄羅衣二事及五月五日贈予詩予答以此》詩",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    406102,
+    17,
+    758
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "《旧唐书》本传写道：永王谋乱，兵败，李白因此获罪，长流夜郎。",
+     "en": "The Old Book of Tang says: Prince Yong rebelled and was defeated, and Li Bai was condemned for it to banishment for life in Yelang.",
+     "q": "永王謀亂，兵敗，白坐長流夜郞。",
+     "ref": "《舊唐書》卷一九〇《李白傳》"
+    },
+    {
+     "k": "在",
+     "zh": "可他其实没有走到夜郎：乾元二年（759），还没到就遇赦获释了。",
+     "en": "But he never reached Yelang: in 759, before he got there, he was pardoned and set free.",
+     "q": "乾元二年，己亥。（五十九歲）未至夜郞，遇赦得釋。",
+     "ref": "《李太白全集》卷三五《李太白年譜》"
+    },
+    {
+     "k": "去",
+     "zh": "获释以后，他回到江夏、岳阳歇脚，又去了浔阳。",
+     "en": "Freed, he rested at Jiangxia and Yueyang, then went on to Xunyang.",
+     "q": "還憩江夏、岳陽，復如尋陽。",
+     "ref": "卷三五《李太白年譜》",
+     "rec": [
+      405656,
+      12,
+      758
+     ]
+    }
+   ]
+  },
+  {
+   "rec": [
+    15741,
+    12,
+    761
+   ],
+   "note": {
+    "zh": "金陵在今南京。CBDB 把这一条记在润州名下，所以在地图上落在今天的镇江。",
+    "en": "Jinling is today's Nanjing. CBDB files this under Runzhou, so on the map it lands on today's Zhenjiang."
+   },
+   "lines": [
+    {
+     "k": "在",
+     "zh": "上元二年（761），他六十一岁，又游金陵。",
+     "en": "In 761, aged sixty-one, he toured Jinling again.",
+     "q": [
+      "上元二年，辛丑。",
+      "六十一歲）",
+      "太白遊金陵，"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    402339,
+    12,
+    761
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "又往来于宣城、历阳两郡之间。",
+     "en": "He came and went between the commanderies of Xuancheng and Liyang.",
+     "q": "又往來宣城、歷陽二郡間。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15717,
+    12,
+    null
+   ],
+   "year": 761,
+   "when": {
+    "q": "上元二年，辛丑。"
+   },
+   "lines": []
+  },
+  {
+   "rec": [
+    15953,
+    2,
+    null
+   ],
+   "year": 762,
+   "lines": [
+    {
+     "k": "来",
+     "zh": "宝应元年（762），李阳冰在当涂做县令，李白去投靠他。",
+     "en": "In 762 Li Yangbing was magistrate of Dangtu, and Li Bai went to stay with him.",
+     "q": [
+      "寶應元年，壬寅。",
+      "時李陽冰爲當塗令，太白往依之，"
+     ],
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15953,
+    10,
+    762
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "这年十一月，他病逝了，享年六十二岁。",
+     "en": "In the eleventh month of that year he died of illness, aged sixty-two.",
+     "q": "十一月以疾卒，年六十二。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15953,
+    9,
+    null
+   ],
+   "when": {
+    "zh": "身后",
+    "en": "after his death",
+    "q": "有唐高士李白之墓"
+   },
+   "lines": [
+    {
+     "k": "在",
+     "zh": "李华为他写的墓志说：在姑熟东南、青山北麓，是唐朝高士李白的墓。",
+     "en": "Li Hua's epitaph for him reads: southeast of Gushu, at the north foot of Green Mountain, lies the tomb of Li Bai, a lofty gentleman of Tang.",
+     "q": "嗚呼！姑熟東南，靑山北址，有唐高士李白之墓。",
+     "ref": "卷三一，李華撰《故翰林學士李君墓誌幷序》"
+    }
+   ]
+  }
+ ],
+ "undated": [
+  {
+   "rec": [
+    14903,
+    1,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "正史《旧唐书》的说法不同：李白是山东人（唐人说的山东，泛指崤山以东），少年时就才华超逸、志气宏放；父亲做过任城县尉，于是安家在这里。",
+     "en": "The official Old Book of Tang tells it otherwise: Li Bai was a man of Shandong (\"east of the mountains\", as the Tang used the name), of rare talent and lofty spirit from youth; his father served as sheriff of Rencheng, and so the family settled there.",
+     "q": [
+      "李白字太白，山東人。少有逸才，志氣宏放，",
+      "父爲任城尉，因家焉。"
+     ],
+     "ref": "卷一九〇《李白傳》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    14903,
+    2,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他到齐鲁一带，把家安在任城，和孔巢父、韩准、裴政、张叔明、陶沔在徂徕山相聚，纵酒酣饮，号称「竹溪六逸」。",
+     "en": "He went to Qi and Lu and made his home at Rencheng. With Kong Chaofu, Han Zhun, Pei Zheng, Zhang Shuming and Tao Mian he met on Mount Culai to drink deep, and they were called the \"Six Idlers of the Bamboo Stream\".",
+     "q": "去之齊、魯，寓家任城，與孔巢父、韓準、裴政、張叔明、陶沔會徂徠山，酣飮縱酒，號“竹溪六逸”。",
+     "ref": "卷三五《李太白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    14894,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《金乡送韦八之西京》。",
+     "en": "A poem places him here: \"At Jinxiang, Seeing Off Wei the Eighth to the Western Capital\".",
+     "q": "卷一六《金鄉送韋八之西京》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    14905,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《鲁中都东楼醉起作》。",
+     "en": "A poem places him here: \"Waking Drunk in the East Tower of Zhongdu in Lu\".",
+     "q": "卷二三《魯中都東樓醉起作》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    14928,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《留别曹南群官之江南》。独孤及也写过一篇《送李白之曹南序》。",
+     "en": "A poem places him here: \"Parting from the Officials of Caonan, Leaving for Jiangnan\". Dugu Ji also wrote a \"Preface Seeing Li Bai Off to Caonan\".",
+     "q": [
+      "卷一五《留别曹南羣官之江南》",
+      "獨孤及《毘陵集》卷一四《送李白之曹南序》"
+     ]
+    }
+   ]
+  },
+  {
+   "rec": [
+    14755,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《鸣皋歌送岑征君》。诗下原注：写在清泠池边，当时梁园积雪三尺。",
+     "en": "A poem places him here: \"Song of Minggao, Seeing Off the Recluse Cen\". The note under it: written by Qingling Pool, with three feet of snow on the Liang Garden.",
+     "q": "卷七《鳴皋歌送岑徵君》，原註：時梁園三尺雪，在淸泠池作。"
+    }
+   ]
+  },
+  {
+   "rec": [
+    402178,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《颍阳别元丹丘之淮阳》。",
+     "en": "A poem places him here: \"At Yingyang, Parting from Yuan Danqiu for Huaiyang\".",
+     "q": "卷一五《潁陽別元丹丘之淮陽》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    401888,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：写给元丹丘的《闻丹丘子于城北山营石门幽居……》和《颍阳别元丹丘之淮阳》。",
+     "en": "Poems place him here, both for Yuan Danqiu: \"Hearing that Danqiu Has Built a Retreat at Stone Gate…\" and \"At Yingyang, Parting from Yuan Danqiu for Huaiyang\".",
+     "q": [
+      "卷一三《聞丹丘子於城北山營石門幽居，",
+      "又卷一五《潁陽別元丹丘之淮陽》"
+     ]
+    },
+    {
+     "k": "在",
+     "zh": "诗里说，他和元丹丘是「异姓为天伦」的朋友。",
+     "en": "In the poem he calls Yuan Danqiu a brother \"of another surname\".",
+     "q": "吾將元夫子，異姓爲天倫。"
+    }
+   ]
+  },
+  {
+   "rec": [
+    14693,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《秋夜宿龙门香山寺……》《冬夜醉宿龙门，觉起言志》。",
+     "en": "Poems place him here: \"An Autumn Night at Xiangshan Temple, Longmen…\" and \"Drunk at Longmen on a Winter Night, I Wake and Speak My Mind\".",
+     "q": [
+      "卷一三《秋夜宿龍門香山寺，",
+      "卷二三《冬夜醉宿龍門，覺起言志》"
+     ]
+    }
+   ]
+  },
+  {
+   "rec": [
+    15513,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《忆崔郎中宗之游南阳，遗吾孔子琴，抚之潸然感旧》。",
+     "en": "A poem places him here: \"Remembering Cui Zongzhi's Trip to Nanyang: He Left Me a Confucius Zither, and I Weep as I Play It\".",
+     "q": "卷二三《憶崔郞中宗之遊南陽，遺吾孔子琴，撫之潸然感舊》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15501,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《忆襄阳旧游赠马少府巨》。",
+     "en": "A poem places him here: \"Remembering Old Travels in Xiangyang, for Sheriff Ma Ju\".",
+     "q": "卷一〇《憶襄陽舊遊贈馬少府巨》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    400387,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《邺中赠王大，劝入高凤石门山幽居》。",
+     "en": "A poem places him here: \"At Ye, for Wang the Eldest, Urging Him to Retire to Stone Gate Mountain\".",
+     "q": "卷九《鄴中贈王大，勸入高鳳石門山幽居》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15162,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《邯郸南亭观妓》《登邯郸洪波台置酒观发兵》《自广平乘醉走马六十里，至邯郸，登城楼，览古书怀》。",
+     "en": "Poems place him here: \"Watching Dancers at the South Pavilion of Handan\", \"Drinking on Hongbo Terrace, Watching the Troops Set Out\" and \"Riding Drunk Sixty Li from Guangping to Handan\".",
+     "q": [
+      "卷二〇《邯鄲南亭觀妓》",
+      "卷二一《登邯鄲洪波臺置酒觀發兵》",
+      "卷三〇《自廣平乘醉走馬六十里，至邯鄲，登城樓，覽古書懷》"
+     ]
+    }
+   ]
+  },
+  {
+   "rec": [
+    400402,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《魏郡别苏明府，因北游》。",
+     "en": "A poem places him here: \"Parting from Magistrate Su at Weijun, Then Travelling North\".",
+     "q": "卷一五《魏郡别蘇明府，因北遊》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    406860,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《经下邳圯桥怀张子房》。",
+     "en": "A poem places him here: \"Crossing the Yi Bridge at Xiapi, Thinking of Zhang Liang\".",
+     "q": "卷二二《經下邳圯橋懷張子房》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15707,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《赠徐安宜》。注家王琦说，唐代楚州有安宜县，后来改名宝应县；姓徐的大概就是安宜县令。",
+     "en": "A poem places him here: \"For Xu of Anyi\". The commentator Wang Qi notes that Anyi was a Tang county of Chuzhou, later renamed Baoying, and that Xu was probably its magistrate.",
+     "q": [
+      "卷九有《贈徐安宜》詩",
+      "唐時淮南道楚州有安宜縣",
+      "乃改安宜縣爲寶應縣。徐蓋爲安宜令者也。"
+     ]
+    },
+    {
+     "k": "在",
+     "zh": "今人根据诗里「游子滞安邑，怀恩未忍辞」两句，认为他当时受徐县令款待，在这里滞留了很久。",
+     "en": "From the lines \"the traveller lingers at Anyi, too grateful to take his leave\", modern scholars think he was the magistrate's guest here for a long while.",
+     "q": "據詩中“遊子滯安邑，懷恩未忍辭”二句，認為李白其時受徐令款待，在此滯留甚久。",
+     "ref": "安旗、薛天緯編《李白年譜》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    400405,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《苏台览古》。",
+     "en": "A poem places him here: \"Viewing the Past at the Gusu Terrace\".",
+     "q": "卷二二《蘇臺覽古》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15837,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《天台晓望》。",
+     "en": "A poem places him here: \"Dawn View from Mount Tiantai\".",
+     "q": "卷二一《天台曉望》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405622,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《下泾县陵阳溪至涩滩》等。",
+     "en": "Poems place him here, among them \"Down the Lingyang Stream of Jing County to the Se Rapids\".",
+     "q": "卷二二《下涇縣陵陽溪至澀灘》等"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405626,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《秋浦清溪雪夜对酒，客有唱鹧鸪者》。",
+     "en": "A poem places him here: \"Drinking on a Snowy Night by the Clear Stream of Qiupu, as a Guest Sings the Partridge Song\".",
+     "q": "卷二〇《秋浦清溪雪夜對酒，客有唱鷓鴣者》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    405629,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《南陵别儿童入京》。",
+     "en": "A poem places him here: \"At Nanling, Parting from My Children to Go to the Capital\".",
+     "q": "卷一五《南陵別兒童入京》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15953,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《夜泊牛渚怀古》。",
+     "en": "A poem places him here: \"Moored at Niuzhu by Night, Thinking of the Past\".",
+     "q": "卷二二《夜泊牛渚懷古》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15733,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《避地司空原言怀》。",
+     "en": "A poem places him here: \"Taking Refuge at Sikong Plain: My Thoughts\".",
+     "q": "卷二四《避地司空原言懷》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15854,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《陪宋中丞武昌夜饮怀古》。",
+     "en": "A poem places him here: \"Drinking at Night in Wuchang with Censor Song, Thinking of the Past\".",
+     "q": "卷二二《陪宋中丞武昌夜飲懷古》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15858,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《泛沔州城南郎官湖》，并有序。",
+     "en": "A poem places him here: \"Boating on Langguan Lake South of Mianzhou\", with a preface.",
+     "q": "卷二〇《泛沔州城南郞官湖幷序》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15883,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《春滞沅湘，有怀山中》。",
+     "en": "A poem places him here: \"Held Up in Spring on the Yuan and Xiang, Longing for the Mountains\".",
+     "q": "卷二三《春滯沅湘，有懷山中》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15999,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "贾至有诗《洞庭送李十二赴零陵》，CBDB 据此记他到过零陵。",
+     "en": "Jia Zhi's poem \"At Dongting, Seeing Li the Twelfth Off to Lingling\" is CBDB's evidence that he went to Lingling.",
+     "q": "卷二三五，賈至《洞庭送李十二赴零陵》"
+    }
+   ]
+  },
+  {
+   "rec": [
+    15456,
+    12,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "有诗为证：《早发白帝城》。",
+     "en": "A poem places him here: \"Leaving Baidi City at Dawn\".",
+     "q": "卷二二《早發白帝城》"
+    }
+   ]
+  }
+ ]
+}

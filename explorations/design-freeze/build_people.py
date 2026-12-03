@@ -8,7 +8,11 @@ Output  data/people.json
         people   {CBDB id: [name, English name, birth, death, dynasty, Wikipedia language editions, Wikidata id,
                             line]}   line = [[city id, kind, first year, last year, place name then, office], ...]
                                      in the order of a life: native place first, then by year, death and burial last;
-                                     only entries that fall in one of today's cities
+                                     only entries that fall in one of today's cities. A person with a life story
+                                     (stories/) has the story's order instead, and each entry carries a 7th item,
+                                     its page: {"l": [[来/在/去, 中文, English, [original words, ...], source]],
+                                     "w": [when, in words] for a page without a year, "n": [note] about the place,
+                                     "u": 1 when the year is not known at all (shown apart, after the life)}
         cities   {city id: {"n": people tied to the city, "by": {kind: count}, "top": [[CBDB id, kinds], ...]}}
                  the TOP best-known people first (most Wikipedia language editions)
 
@@ -23,6 +27,16 @@ Steps   Each CBDB place has a point (longitude, latitude). It is projected with 
         within 30 km, compared in simplified characters without the rank (鄭州 = 郑州; 登州 is not 邓州, the very mix-up
         behind the wrong Song 登州 point); otherwise it is left out. A stay that only repeats a posting (same city,
         same years) is dropped. Names are shown in simplified characters (OpenCC t2s).
+
+Stories  stories/<name>.json tells one person's life a page per CBDB record, in the order of the life (see its "about").
+        Each sentence points at the words of the source it rests on, and they are checked here letter for letter
+        against the note CBDB keeps with the record: a quote that is not in the note, or shorter than four characters,
+        stops the build. So does a year the story gives unless one of the page's quotes writes it as a whole number (an
+        era year such as 開元十三年, or the person's age that year such as 二十四歲, never 十一歲 read out of 六十一歲), and
+        a year later than the one CBDB gives (CBDB's year is read at most as an upper limit; the sentences themselves
+        are checked by a person, not here); a page with no year that sits in the life needs a quote saying
+        when; and every record that lands on today's map must have exactly one page. The owner chose sourced stories
+        only on 2026-12-03 (docs/DECISIONS.md).
 
 Usage   python3 build_people.py ../../data/interim/cbdb.json data
 Data    China Biographical Database (CBDB), release 2025-10-10, CC BY-NC-SA 4.0. The derived file is offered under the
@@ -57,8 +71,133 @@ NOT_WHERE = re.compile(r"^[吏戶户禮礼兵刑工]部.{1,4}司|鄉試|乡试")
 KNOWN_WRONG = {
     (30257, "籍", "洛陽"): "曹操：CBDB 记籍贯洛阳；通行说法是沛国谯县（今亳州），2026-12-01 抽查发现",
     (30261, "籍", "洛陽"): "曹丕：CBDB 记籍贯洛阳；生于谯县（今亳州），2026-12-01 抽查发现",
+    (32540, "居", "岳陽"): "李白：乾元二年「還憩江夏、岳陽」，CBDB 记在晋州的岳阳县（今山西古县）；原文是遇赦后沿长江回程，"
+                         "说的是湖南岳阳。2026-12-03 核对原文发现",
 }
 SUFFIX = re.compile(r"(直隸州|直隸廳|都督府|布政司|府|州|縣|县|軍|军|路|廳|厅|衛|卫|監|监|鎮|镇|城|市|区|區|旗|盟)$")
+
+
+STORIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stories")
+# era names with their first and last year, for checking a year a story reads out of its source
+ERAS = {"開元": (713, 741), "天寶": (742, 756), "至德": (756, 758), "乾元": (758, 760), "上元": (760, 761), "寶應": (762, 763)}
+STEPS = {"来", "在", "去"}          # why he came, what he did here, why he left
+
+
+def cn_number(n):
+    d = "〇一二三四五六七八九"
+    if n < 10:
+        return d[n]
+    tens, ones = divmod(n, 10)
+    return (d[tens] if tens > 1 else "") + "十" + (d[ones] if ones else "")
+
+
+def year_words(y, birth):
+    """The ways a source may write the year y: 開元十三年, 天寶三載, 寶應元年; or the age that year, 二十四歲, 年二十."""
+    out = set()
+    for era, (first, last) in ERAS.items():
+        if first <= y <= last:
+            n = "元" if y == first else cn_number(y - first + 1)
+            out |= {f"{era}{n}年", f"{era}{n}載"}
+    if birth and y >= birth:
+        age = cn_number(y - birth + 1)
+        out |= {f"{age}歲", f"年{age}"}
+    return out
+
+
+NUMERALS = "〇一二三四五六七八九十"
+MIN_QUOTE = 4                       # a quote this short could be found almost anywhere; it proves nothing
+
+
+def writes_year(words, frags):
+    """Whether one of the quotes writes the year in one of these ways, as a whole number: 十一歲 is not read out of
+    六十一歲, nor 年二十 out of 年二十五."""
+    return any(re.search(f"(?<![{NUMERALS}]){re.escape(w)}(?![{NUMERALS}])", f) for w in words for f in frags)
+
+
+def source_line(note, ref):
+    """Where the words come from, for the reader: the book CBDB names, then the chapter the story points at."""
+    book = (note[0] or "").split(":")[0]
+    if not ref:
+        return f"《{book}》" if book else ""
+    return ref if not book or ref.startswith("《") or book in ref else f"《{book}》{ref}"
+
+
+def story_line(p, story, expected, simp):
+    """The life line of a person with a story: one entry per page, in the story's order, each carrying its page.
+    expected = {(addr, type, first year): (city id, kind, place name)} for every record that lands on the map."""
+    who = f"{story.get('name')}（{p['id']}）"
+    notes = {}
+    for t, a, fy, _ly, note in p["places"]:
+        assert (a, t, fy) not in notes, f"{who}：记录 {(a, t, fy)} 重复，故事分不清是哪一条"
+        notes[(a, t, fy)] = note
+    twice = set()                                   # records without a point that share a key: a quote could hit the wrong one
+    for t, a, fy, _ly, _name, note in p.get("elsewhere", []):
+        if (a, t, fy) in notes and notes[(a, t, fy)] != note:
+            twice.add((a, t, fy))
+        notes.setdefault((a, t, fy), note)
+    last = {(a, t, fy): ly for t, a, fy, ly, _ in p["places"]}
+    line, seen, prev = [], set(), None
+    for undated, page in [(False, pg) for pg in story["pages"]] + [(True, pg) for pg in story.get("undated", [])]:
+        rec = tuple(page["rec"])
+        where = f"{who} {rec}"
+        assert rec in expected, f"{where}：这条记录不在地图上（没有坐标、没归到今天的城市，或列在 KNOWN_WRONG）"
+        assert rec not in seen, f"{where}：一条记录只能有一页"
+        seen.add(rec)
+        cid, kind, name = expected[rec]
+        said = []                                       # (words, record) the page quotes
+        out = []
+        for ln in page["lines"]:
+            src = tuple(ln.get("rec") or rec)
+            note = notes.get(src)
+            assert note, f"{where}：引的记录 {src} 没有原文"
+            assert src not in twice, f"{where}：记录 {src} 有两条，分不清引的是哪一条"
+            frags = ln["q"] if isinstance(ln["q"], list) else [ln["q"]]
+            for f in frags + ([ln["ref"]] if ln.get("ref") else []):
+                assert f and f in note[2], f"{where}：「{f}」不在 CBDB 的原文里"
+            for f in frags:
+                assert len(f) >= MIN_QUOTE, f"{where}：引文「{f}」太短，证明不了什么"
+            assert ln["k"] in STEPS and ln["zh"].strip() and ln["en"].strip(), f"{where}：每句要有 来/在/去、中文和英文"
+            said += frags
+            out.append([ln["k"], ln["zh"], ln["en"], frags, source_line(note, ln.get("ref"))])
+        when = page.get("when")
+        if when:
+            src = tuple(when.get("rec") or rec)
+            assert notes.get(src) and when["q"] in notes[src][2], f"{where}：时间的依据「{when['q']}」不在 CBDB 的原文里"
+            assert len(when["q"]) >= MIN_QUOTE, f"{where}：时间的依据「{when['q']}」太短"
+            said.append(when["q"])
+        y = page.get("year")
+        if y is not None:
+            words = year_words(y, p["birth"])
+            assert writes_year(words, said), f"{where}：{y} 年在本页引文里找不到（应写作 {sorted(words)} 之一）"
+            assert rec[2] is None or y <= rec[2], f"{where}：CBDB 记的是 {rec[2]} 年，故事只能把它当上限，不能改晚到 {y} 年"
+        y = y if y is not None else rec[2]
+        if undated:
+            assert y is None, f"{where}：有年份的记录要排进一生，不放在年份不详里"
+        elif y is None:
+            assert when and when.get("zh") and when.get("en"), f"{where}：没有年份的一页要写明什么时候（when）"
+        else:
+            assert prev is None or y >= prev, f"{where}：{y} 年排在 {prev} 年之后，顺序不对"
+            prev = y
+        pg = {"l": out}
+        if when and when.get("zh"):
+            pg["w"] = [when["zh"], when["en"]]
+        if page.get("note"):
+            pg["n"] = [page["note"]["zh"], page["note"]["en"]]
+        if undated:
+            pg["u"] = 1
+        line.append([cid, kind, y, last[rec], simp(name), None, pg])
+    missing = set(expected) - seen
+    assert not missing, f"{who}：这些记录在地图上却没有页：{sorted(missing, key=str)}"
+    return line
+
+
+def load_stories():
+    out = {}
+    for f in sorted(os.listdir(STORIES)) if os.path.isdir(STORIES) else []:
+        if f.endswith(".json"):
+            st = json.load(open(os.path.join(STORIES, f), encoding="utf-8"))
+            out[st["person"]] = st
+    return out
 
 
 def to_simplified():
@@ -102,6 +241,21 @@ class Filer:
         return any(math.hypot(x - px, y - py) <= CONFIRM_KM for px, py in self.places.get(stem(name, self.simp), ()))
 
 
+def tidy_line(line):
+    """One entry per (city, kind, years, office); a stay that only repeats a posting (same city, same years) goes;
+    then the order of a life."""
+    posted = {(e[0], e[2], e[3]) for e in line if e[1] == "官"}
+    seen, uniq = set(), []
+    for e in line:
+        key = (e[0], e[1], e[2], e[3], e[5])
+        if key not in seen and not (e[1] == "居" and (e[0], e[2], e[3]) in posted):
+            seen.add(key)
+            uniq.append(e)
+    when = lambda e: e[2] if e[2] is not None else e[3]  # noqa: E731
+    uniq.sort(key=lambda e: (ORDER[e[1]], when(e) is None, when(e) or 0))
+    return uniq
+
+
 def build(interim_path, data_dir):
     src = json.load(open(interim_path, encoding="utf-8"))
     cb = src["data"]
@@ -123,15 +277,17 @@ def build(interim_path, data_dir):
         stats["outside today's cities" if where[a] is None else "filed"] += 1
 
     people, ties = {}, defaultdict(dict)
+    stories = load_stories()
     for p in cb["people"]:
-        line = []
-        for t, a, fy, ly in p["places"]:
+        line, expected = [], {}
+        for t, a, fy, ly, *_ in p["places"]:
             k, cid = KIND.get(t), where.get(str(a))
             if (p["id"], k, cb["addresses"][str(a)][0]) in KNOWN_WRONG:
                 stats["known wrong, left out"] += 1
                 continue
             if k and cid:
                 line.append([cid, k, fy, ly, simp(cb["addresses"][str(a)][0]), None])
+                expected[(a, t, fy)] = (cid, k, cb["addresses"][str(a)][0])
         for office, a, fy, ly in p["posts"]:
             if NOT_WHERE.search(office):
                 stats["posting named after its subject, not its seat"] += 1
@@ -141,22 +297,18 @@ def build(interim_path, data_dir):
                 line.append([cid, "官", fy, ly, simp(cb["addresses"][str(a)][0]), simp(office)])
         if not line:
             continue
-        # one entry per (city, kind, years, office); a stay that only repeats a posting (same city, same years) goes;
-        # then the order of a life
-        posted = {(e[0], e[2], e[3]) for e in line if e[1] == "官"}
-        seen, uniq = set(), []
-        for e in line:
-            key = (e[0], e[1], e[2], e[3], e[5])
-            if key not in seen and not (e[1] == "居" and (e[0], e[2], e[3]) in posted):
-                seen.add(key)
-                uniq.append(e)
-        when = lambda e: e[2] if e[2] is not None else e[3]  # noqa: E731
-        uniq.sort(key=lambda e: (ORDER[e[1]], when(e) is None, when(e) or 0))
+        if p["id"] in stories:
+            assert not any(e[1] == "官" for e in line), f"{p['name']}：有任官记录的人还不能配故事（故事只按地点记录分页）"
+            uniq = story_line(p, stories.pop(p["id"]), expected, simp)
+            stats["life story pages"] += len(uniq)
+        else:
+            uniq = tidy_line(line)
         people[p["id"]] = [simp(p["name"]), p["name_en"], p["birth"], p["death"], simp(p["dynasty"] or "") or None,
                            p["sitelinks"], p["wikidata"], uniq]
         for e in uniq:
             ties[e[0]].setdefault(p["id"], set()).add(e[1])
 
+    assert not stories, f"有故事的人不在 CBDB 的结果里：{sorted(stories)}"
     cities = {}
     for cid, tied in ties.items():
         ranked = sorted(tied, key=lambda pid: (-people[pid][5], pid))
