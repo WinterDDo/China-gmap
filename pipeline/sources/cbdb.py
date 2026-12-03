@@ -43,7 +43,8 @@ were checked by hand on 2026-12-03 against the place's parent and today's map, a
 them, the 劍浦 of 948–959, then counts as suspect (filed under a 劍州 whose other places are in Sichuan).
 
 Notes: CBDB writes the evidence for a place record (a line of a chronology, a poem's title) in c_notes, with the book in
-c_source. They are kept with the record, for the life stories that quote them.
+c_source. They are kept with the record, for the life stories that quote them; so are the notes of postings and of ties
+to other people (ASSOC_DATA: often a line of the other person's entry in 宋人傳記資料索引, such as 「適蘇軾謫惠 日與相倡和」).
 
 Output (data/interim/cbdb.json):
     release      {date, sha256, commit, licence, card, notice}
@@ -54,7 +55,12 @@ Output (data/interim/cbdb.json):
                    places: [[type code, addr_id, first year, last year, note]],   note = [book, pages, text] or None
                    elsewhere: [[type code, addr_id, first year, last year, place name, note]]   records whose place has
                               no point even after borrowing, kept only when they carry a note
-                   posts:  [[office, addr_id, first year, last year]]}]   most-known first
+                   posts:  [[office, addr_id, first year, last year, note]]   a posting whose place has no point is
+                           kept only when it carries a note
+                   assoc:  [[other person's id, their name, the tie in CBDB's words, first year, note]]}]   ties to
+                           other people that carry a note (either side's record), once per person and note; CBDB's -1
+                           for an unknown year becomes None
+                 most-known first
     counts       {people_in_cbdb, kept, with_places, addresses, suspect}
 """
 
@@ -204,7 +210,7 @@ def tidy(db_path, sitelinks: dict) -> dict:
         wd, sl = sitelinks[pid]
         people[pid] = {"id": pid, "name": name, "name_en": name_en or None, "birth": year(by), "death": year(dy),
                        "index_year": year(iy), "dynasty": dyn.get(d), "female": bool(fem), "wikidata": wd, "sitelinks": sl,
-                       "places": [], "posts": [], "elsewhere": []}
+                       "places": [], "posts": [], "elsewhere": [], "assoc": []}
     located = lambda a: a in addr and addr[a][4] and addr[a][5]  # noqa: E731
     for pid, a, t, fy, ly, src, pages, note in q(
             "SELECT c_personid, c_addr_id, c_addr_type, c_firstyear, c_lastyear, c_source, c_pages, c_notes FROM BIOG_ADDR_DATA "
@@ -216,12 +222,33 @@ def tidy(db_path, sitelinks: dict) -> dict:
             people[pid]["places"].append([t, a, year(fy), year(ly), note])
         elif note:                        # no point anywhere: kept for its note, which a life story may quote
             people[pid]["elsewhere"].append([t, a, year(fy), year(ly), addr[a][0] if a in addr else None, note])
-    for pid, office, a, fy, ly in q(
-            "SELECT o.c_personid, oc.c_office_chn, pa.c_addr_id, o.c_firstyear, o.c_lastyear FROM POSTED_TO_OFFICE_DATA o "
+    noted = lambda src, pages, note: [books.get(src), pages or None, note.replace("\r\n", "\n").strip()] \
+        if note and note.strip() else None  # noqa: E731
+    for pid, office, a, fy, ly, src, pages, note in q(
+            "SELECT o.c_personid, oc.c_office_chn, pa.c_addr_id, o.c_firstyear, o.c_lastyear, o.c_source, o.c_pages, o.c_notes "
+            "FROM POSTED_TO_OFFICE_DATA o "
             "JOIN POSTED_TO_ADDR_DATA pa ON pa.c_posting_id = o.c_posting_id AND pa.c_office_id = o.c_office_id "
-            "JOIN OFFICE_CODES oc ON oc.c_office_id = o.c_office_id ORDER BY o.c_personid, o.c_firstyear, o.c_sequence"):
-        if pid in people and located(a):
-            people[pid]["posts"].append([office, a, year(fy), year(ly)])
+            "JOIN OFFICE_CODES oc ON oc.c_office_id = o.c_office_id ORDER BY o.c_personid, o.c_firstyear, o.c_sequence, o.rowid"):
+        note = noted(src, pages, note)
+        if pid in people and (located(a) or note):
+            people[pid]["posts"].append([office, a, year(fy), year(ly), note])
+    ties = dict(q("SELECT c_assoc_code, c_assoc_desc_chn FROM ASSOC_CODES"))
+    names = {}
+    tied = set()
+    for code, pid, other, fy, src, pages, note in q(
+            "SELECT c_assoc_code, c_personid, c_assoc_id, c_assoc_first_year, c_source, c_pages, c_notes FROM ASSOC_DATA "
+            "WHERE c_notes IS NOT NULL AND trim(c_notes) != '' ORDER BY c_personid, c_sequence, rowid"):
+        note_ = noted(src, pages, note)
+        for me, them in ((pid, other), (other, pid)):   # a tie is filed on both people's records; either may carry the note
+            if me in people and them and them != me and (me, them, note_[2]) not in tied:
+                tied.add((me, them, note_[2]))
+                names.setdefault(them, None)
+                people[me]["assoc"].append([them, None, ties.get(code), year(fy) if (fy or 0) > 0 else None, note_])
+    names.update(q("SELECT c_personid, c_name_chn FROM BIOG_MAIN WHERE c_personid IN (%s)" % ",".join(map(str, names)))
+                 if names else [])
+    for p in people.values():
+        for r in p["assoc"]:
+            r[1] = names.get(r[0])
     con.close()
 
     # CBDB sometimes holds one person twice; Wikidata links both to the same item. Keep the fuller record.
@@ -231,7 +258,7 @@ def tidy(db_path, sitelinks: dict) -> dict:
         if w is None or (len(p["places"]) + len(p["posts"]), -p["id"]) > (len(w["places"]) + len(w["posts"]), -w["id"]):
             best[p["wikidata"]] = p
     kept = sorted(best.values(), key=lambda p: (-p["sitelinks"], p["id"]))
-    used = {r[1] for p in kept for r in p["places"] + p["posts"]}
+    used = {r[1] for p in kept for r in p["places"] + p["posts"] if located(r[1])}
     return {
         "place_types": {t: n for t, n in dict(q_types(db_path)).items() if t in PLACE_TYPES},
         "addresses": {a: addr[a] + [bad.get(a)] for a in sorted(used)},

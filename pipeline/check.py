@@ -227,10 +227,14 @@ def check_cbdb(data: dict) -> list[str]:
                 problems.append(f"{who}：{key}={p.get(key)} 不合规则（不详应为空）")
         for kind in ("places", "posts"):
             for r in p.get(kind) or []:
-                if str(r[1]) not in addresses and r[1] not in addresses:
+                noted_post = kind == "posts" and len(r) > 4 and r[4]   # a posting without a point is kept for its note
+                if str(r[1]) not in addresses and r[1] not in addresses and not noted_post:
                     problems.append(f"{who}：{kind} 指向的地点 {r[1]} 不在地点表里")
                 if not (ok_year(r[2]) and ok_year(r[3])):
                     problems.append(f"{who}：{kind} 年份 {r[2]}–{r[3]} 不合规则（不详应为空）")
+        for r in p.get("assoc") or []:
+            if not ok_year(r[3]) or not (r[4] and r[4][2]):
+                problems.append(f"{who}：和 {r[1]}（{r[0]}）的交往记录年份 {r[3]} 不合规则或没有原文")
     return problems
 
 

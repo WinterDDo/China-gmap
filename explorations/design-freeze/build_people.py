@@ -21,22 +21,30 @@ Steps   Each CBDB place has a point (longitude, latitude). It is projected with 
         places too large or not real enough to stand for one city (provinces, circuits, ministries, fief titles; see
         COARSE). A posting whose place is the subject of the office rather than its seat (a ministry's provincial
         bureau, a provincial examiner; see NOT_WHERE) is not filed under that place. Records found wrong in spot
-        checks are listed in KNOWN_WRONG with the reason and left out, not corrected. A point CBDB's
+        checks are listed in KNOWN_WRONG with the reason and left out, not corrected (a point wrong for the place
+        itself, whoever went there, in WRONG_POINT). A point CBDB's
         own check marks suspect (far from the other places under the same parent; see pipeline/sources/cbdb.py) is
         used only when one of today's cities or counties with the same name (read in pinyin, so 鄭州 = 郑州) lies
-        within 30 km, compared in simplified characters without the rank (鄭州 = 郑州; 登州 is not 邓州, the very mix-up
-        behind the wrong Song 登州 point); otherwise it is left out. A stay that only repeats a posting (same city,
-        same years) is dropped. Names are shown in simplified characters (OpenCC t2s).
+        within 30 km, compared in simplified characters without the rank, today's and the old one (鄭州 = 郑州; the
+        county-level city 定州市 = 定州; 登州 is not 邓州, the very mix-up behind the wrong Song 登州 point); otherwise it
+        is left out. A stay that only repeats a posting (same city,
+        same years) is dropped. Names are shown in simplified characters (OpenCC t2s). In an office CBDB writes the
+        place as 某 (知某州軍州事); it is filled in with the posting's own place when that place ends the same way
+        (密州: 知密州軍州事).
 
-Stories  stories/<name>.json tells one person's life a page per CBDB record, in the order of the life (see its "about").
-        Each sentence points at the words of the source it rests on, and they are checked here letter for letter
-        against the note CBDB keeps with the record: a quote that is not in the note, or shorter than four characters,
-        stops the build. So does a year the story gives unless one of the page's quotes writes it as a whole number (an
+Stories  stories/<name>.json tells one person's life a page per CBDB record (a place or a posting), in the order of
+        the life (see its "about"). Each sentence points at the words of the source it rests on, and they are checked
+        here letter for letter against the note CBDB keeps with the record, with another of the person's records, or
+        with their tie to another person ("with": that person's CBDB id; often a line from one of the two people's
+        entries in 宋人傳記資料索引, cited as the tie): a quote that is not in the note, or shorter than four characters, stops the build. A sentence
+        no such note supports may still be told, marked "wild": it shows as 来源可能不实 (source may be untrue) and may
+        not carry a number or a year. So does a year the story gives unless one of the page's quotes writes it as a whole number (an
         era year such as 開元十三年, or the person's age that year such as 二十四歲, never 十一歲 read out of 六十一歲), and
         a year later than the one CBDB gives (CBDB's year is read at most as an upper limit; the sentences themselves
         are checked by a person, not here); a page with no year that sits in the life needs a quote saying
-        when; and every record that lands on today's map must have exactly one page. The owner chose sourced stories
-        only on 2026-12-03 (docs/DECISIONS.md).
+        when (a native place may open the life and a grave close it without one); and every record that lands on
+        today's map must have exactly one page. The owner chose sourced stories on
+        2026-12-03 and then allowed the unsourced ones, marked, the same day (docs/DECISIONS.md).
 
 Usage   python3 build_people.py ../../data/interim/cbdb.json data
 Data    China Biographical Database (CBDB), release 2025-10-10, CC BY-NC-SA 4.0. The derived file is offered under the
@@ -73,6 +81,14 @@ KNOWN_WRONG = {
     (30261, "籍", "洛陽"): "曹丕：CBDB 记籍贯洛阳；生于谯县（今亳州），2026-12-01 抽查发现",
     (32540, "居", "岳陽"): "李白：乾元二年「還憩江夏、岳陽」，CBDB 记在晋州的岳阳县（今山西古县）；原文是遇赦后沿长江回程，"
                          "说的是湖南岳阳。2026-12-03 核对原文发现",
+    (94556, "籍", "慶州"): "崔致远：CBDB 原文写「慶州/沙梁部/新羅」，是新罗的庆州（今韩国庆州），却连到了唐代的庆州（今甘肃庆阳）。"
+                         "2026-12-03 发现",
+    (3767, "居", "密州"): "苏轼：CBDB 记他住密州始于 1974 年，显系 1074 之误（年份超出范围，读成不详）；同期的知密州任官记录"
+                        "（1074–1076）照常保留。2026-12-03 发现",
+}
+# CBDB points found wrong for the place itself (not just for one person), left out for everyone: {addr id: reason}
+WRONG_POINT = {
+    6188: "明代萬州（1368–1643）属广东琼州府，在今海南万宁；CBDB 的坐标是重庆万州（唐、元的萬州）。2026-12-03 发现",
 }
 SUFFIX = re.compile(r"(直隸州|直隸廳|都督府|布政司|府|州|縣|县|軍|军|路|廳|厅|衛|卫|監|监|鎮|镇|城|市|区|區|旗|盟)$")
 
@@ -81,6 +97,8 @@ STORIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stories")
 # era names with their first and last year, for checking a year a story reads out of its source
 ERAS = {"開元": (713, 741), "天寶": (742, 756), "至德": (756, 758), "乾元": (758, 760), "上元": (760, 761), "寶應": (762, 763)}
 STEPS = {"来", "在", "去"}          # why he came, what he did here, why he left
+# what an unsourced ("wild") sentence may not say: a number or a year (digits, or 三年, 元年, 十歲 written out)
+UNCHECKABLE = re.compile(r"\d|[〇一二三四五六七八九十百]+[年歲岁载載]|元年")
 
 
 def cn_number(n):
@@ -130,35 +148,58 @@ def story_line(p, story, expected, simp):
     for t, a, fy, _ly, note in p["places"]:
         assert (a, t, fy) not in notes, f"{who}：记录 {(a, t, fy)} 重复，故事分不清是哪一条"
         notes[(a, t, fy)] = note
+    for office, a, fy, _ly, note in p.get("posts", []):
+        if note:
+            assert (a, "官", fy, office) not in notes, f"{who}：任官记录 {(a, office, fy)} 重复，故事分不清是哪一条"
+            notes[(a, "官", fy, office)] = note
+    ties = defaultdict(list)                        # the notes of the person's ties to others, by the other person
+    for other, oname, _tie, _fy, note in p.get("assoc", []):
+        ties[other].append((oname, note))
     twice = set()                                   # records without a point that share a key: a quote could hit the wrong one
     for t, a, fy, _ly, _name, note in p.get("elsewhere", []):
         if (a, t, fy) in notes and notes[(a, t, fy)] != note:
             twice.add((a, t, fy))
         notes.setdefault((a, t, fy), note)
     last = {(a, t, fy): ly for t, a, fy, ly, _ in p["places"]}
-    line, seen, prev = [], set(), None
+    last.update({(a, "官", fy, office): ly for office, a, fy, ly, *_ in p.get("posts", [])})
+    line, seen, prev, closed = [], set(), None, False
     for undated, page in [(False, pg) for pg in story["pages"]] + [(True, pg) for pg in story.get("undated", [])]:
         rec = tuple(page["rec"])
         where = f"{who} {rec}"
         assert rec in expected, f"{where}：这条记录不在地图上（没有坐标、没归到今天的城市，或列在 KNOWN_WRONG）"
         assert rec not in seen, f"{where}：一条记录只能有一页"
         seen.add(rec)
-        cid, kind, name = expected[rec]
+        cid, kind, name, office = expected[rec]
         said = []                                       # (words, record) the page quotes
         out = []
         for ln in page["lines"]:
-            src = tuple(ln.get("rec") or rec)
-            note = notes.get(src)
-            assert note, f"{where}：引的记录 {src} 没有原文"
-            assert src not in twice, f"{where}：记录 {src} 有两条，分不清引的是哪一条"
+            assert ln["k"] in STEPS and ln["zh"].strip() and ln["en"].strip(), f"{where}：每句要有 来/在/去、中文和英文"
+            if ln.get("wild"):
+                assert not any(ln.get(k) for k in ("q", "ref", "rec", "with")), f"{where}：标了来源可能不实，就不再引原文"
+                assert not UNCHECKABLE.search(ln["zh"] + ln["en"]), f"{where}：来源可能不实的句子不写年份和数字：{ln['zh']}"
+                out.append([ln["k"], ln["zh"], ln["en"], [], None])
+                continue
+            assert ln.get("q"), f"{where}：没有引文的句子要标 wild（来源可能不实）：{ln['zh']}"
             frags = ln["q"] if isinstance(ln["q"], list) else [ln["q"]]
-            for f in frags + ([ln["ref"]] if ln.get("ref") else []):
-                assert f and f in note[2], f"{where}：「{f}」不在 CBDB 的原文里"
             for f in frags:
                 assert len(f) >= MIN_QUOTE, f"{where}：引文「{f}」太短，证明不了什么"
-            assert ln["k"] in STEPS and ln["zh"].strip() and ln["en"].strip(), f"{where}：每句要有 来/在/去、中文和英文"
+            if ln.get("with"):
+                hits = [(oname, note) for oname, note in ties.get(ln["with"], [])
+                        if all(f in note[2] for f in frags + ([ln["ref"]] if ln.get("ref") else []))]
+                assert hits, f"{where}：「{'……'.join(frags)}」不在 CBDB 记的他和 {ln['with']} 的交往原文里"
+                oname, note = hits[0]
+                # CBDB files the note on the tie (often on both people), not on one entry: name the tie, not the entry
+                cite = source_line(note, ln.get("ref")) + f"（{p.get('name') or story.get('name')}與{oname or ln['with']}）"
+            else:
+                src = tuple(ln.get("rec") or rec)
+                note = notes.get(src)
+                assert note, f"{where}：引的记录 {src} 没有原文"
+                assert src not in twice, f"{where}：记录 {src} 有两条，分不清引的是哪一条"
+                for f in frags + ([ln["ref"]] if ln.get("ref") else []):
+                    assert f and f in note[2], f"{where}：「{f}」不在 CBDB 的原文里"
+                cite = source_line(note, ln.get("ref"))
             said += frags
-            out.append([ln["k"], ln["zh"], ln["en"], frags, source_line(note, ln.get("ref"))])
+            out.append([ln["k"], ln["zh"], ln["en"], frags, cite])
         when = page.get("when")
         if when:
             src = tuple(when.get("rec") or rec)
@@ -173,9 +214,13 @@ def story_line(p, story, expected, simp):
         y = y if y is not None else rec[2]
         if undated:
             assert y is None, f"{where}：有年份的记录要排进一生，不放在年份不详里"
-        elif y is None:
-            assert when and when.get("zh") and when.get("en"), f"{where}：没有年份的一页要写明什么时候（when）"
-        else:
+        elif y is None and not (when and when.get("zh") and when.get("en")):
+            # a native place needs no date to open a life, nor a grave to close it; anything else needs a when
+            assert kind in ("籍", "葬"), f"{where}：没有年份的一页要写明什么时候（when）"
+            assert kind == "葬" or prev is None, f"{where}：没有年份的籍贯只能排在一生的开头"
+            closed = closed or kind == "葬"
+        elif y is not None:
+            assert not closed, f"{where}：葬地之后不能再排有年份的一站"
             assert prev is None or y >= prev, f"{where}：{y} 年排在 {prev} 年之后，顺序不对"
             prev = y
         pg = {"l": out}
@@ -185,7 +230,7 @@ def story_line(p, story, expected, simp):
             pg["n"] = [page["note"]["zh"], page["note"]["en"]]
         if undated:
             pg["u"] = 1
-        line.append([cid, kind, y, last[rec], simp(name), None, pg])
+        line.append([cid, kind, y, last[rec], simp(name), simp(office) if office else None, pg])
     missing = set(expected) - seen
     assert not missing, f"{who}：这些记录在地图上却没有页：{sorted(missing, key=str)}"
     return line
@@ -209,7 +254,9 @@ def to_simplified():
 def stem(name, simp):
     """The name in simplified characters without its rank (府, 州, 县, …): 鄭州 → 郑, 登州 → 登, 郑州市 → 郑."""
     s = simp(name)
-    return SUFFIX.sub("", s) or s
+    for _ in range(2):                  # today's rank on an old one: 定州市 → 定州 → 定
+        s = SUFFIX.sub("", s) or s
+    return s
 
 
 class Filer:
@@ -241,6 +288,13 @@ class Filer:
         return any(math.hypot(x - px, y - py) <= CONFIRM_KM for px, py in self.places.get(stem(name, self.simp), ()))
 
 
+def office_at(office, place):
+    """CBDB writes the place of an office as 某: 知某州軍州事 at 密州 is 知密州軍州事. Filled in only when the place ends the
+    same way (州, 府, 軍, 縣, 監), so 知某府軍府事 at a place named 開封 stays as it is."""
+    m = re.search(r"某([州府軍縣監])", office)
+    return office.replace(m.group(0), place, 1) if m and place.endswith(m.group(1)) else office
+
+
 def tidy_line(line):
     """One entry per (city, kind, years, office); a stay that only repeats a posting (same city, same years) goes;
     then the order of a life."""
@@ -265,6 +319,9 @@ def build(interim_path, data_dir):
     where = {}
     for a, row in cb["addresses"].items():
         name, _fy, _ly, admin, lon, lat, suspect = row
+        if int(a) in WRONG_POINT:
+            stats["point known wrong, left out"] += 1
+            continue
         if admin in COARSE:
             stats["too coarse for a city"] += 1
             continue
@@ -287,18 +344,19 @@ def build(interim_path, data_dir):
                 continue
             if k and cid:
                 line.append([cid, k, fy, ly, simp(cb["addresses"][str(a)][0]), None])
-                expected[(a, t, fy)] = (cid, k, cb["addresses"][str(a)][0])
-        for office, a, fy, ly in p["posts"]:
+                expected[(a, t, fy)] = (cid, k, cb["addresses"][str(a)][0], None)
+        for office, a, fy, ly, *_ in p["posts"]:
             if NOT_WHERE.search(office):
                 stats["posting named after its subject, not its seat"] += 1
                 continue
             cid = where.get(str(a))
             if cid:
-                line.append([cid, "官", fy, ly, simp(cb["addresses"][str(a)][0]), simp(office)])
+                name = cb["addresses"][str(a)][0]
+                line.append([cid, "官", fy, ly, simp(name), simp(office_at(office, name))])
+                expected[(a, "官", fy, office)] = (cid, "官", name, office_at(office, name))
         if not line:
             continue
         if p["id"] in stories:
-            assert not any(e[1] == "官" for e in line), f"{p['name']}：有任官记录的人还不能配故事（故事只按地点记录分页）"
             uniq = story_line(p, stories.pop(p["id"]), expected, simp)
             stats["life story pages"] += len(uniq)
         else:

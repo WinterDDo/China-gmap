@@ -1,0 +1,905 @@
+{
+ "person": 3767,
+ "name": "蘇軾",
+ "written": "2026-12-03",
+ "about": "蘇軾一生每一站的故事。有原文的句子只引 CBDB 2025-10-10 版在這些記錄上的原文：任官記錄的附注，和他與別人交往記錄的附注（多出自昌彼得等《宋人傳記資料索引》），build_people.py 逐字核對，對不上就停。找不到原文的句子標 wild，網頁上註明「來源可能不實」，當野史讀，不寫年份和數字（用戶 2026-12-03 定）。rec = [CBDB 地點編號, 地點類型, CBDB 記的起始年]，任官記錄是 [地點編號, \"官\", 起始年, 官名]。with = 交往對象的 CBDB 編號。徐州、登州兩站 CBDB 的坐標標錯，地圖上不畫，故事寫在前一站，並加註說明。",
+ "pages": [
+  {
+   "rec": [
+    13305,
+    1,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "小时候，他和同乡陈太初一起跟道士张易简读书。",
+     "en": "As a boy he studied with the Daoist Zhang Yijian, alongside Chen Taichu of the same town.",
+     "q": "眉山人 初與蘇軾同學於道士張易簡",
+     "with": 47744
+    },
+    {
+     "k": "在",
+     "zh": "同乡刘巨做过他们兄弟的老师。",
+     "en": "Liu Ju, also of Meishan, taught him and his brother.",
+     "q": "眉山人 為蘇軾兄弟與家勤國師",
+     "with": 26417
+    }
+   ]
+  },
+  {
+   "rec": [
+    13305,
+    8,
+    1037
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他生在这里。父亲苏洵、弟弟苏辙和他，后来并称「三苏」。",
+     "en": "He was born here. His father Su Xun, his brother Su Zhe and he came to be known together as the Three Sus.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    13291,
+    12,
+    1056
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "父亲带着他和弟弟出蜀赶考，先到成都拜见益州知州张方平。",
+     "en": "His father took him and his brother out of Sichuan to sit the examinations, calling first on Zhang Fangping, the governor at Chengdu.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    3,
+    1056
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他们北上到了京城开封。他考中进士，主考官欧阳修读了他的文章，大为惊喜。",
+     "en": "They went north to the capital, Kaifeng. He passed the palace examination; the chief examiner, Ouyang Xiu, was delighted by his essay.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    13305,
+    3,
+    1057
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "母亲程氏去世，他和弟弟回乡守丧。",
+     "en": "When his mother, Lady Cheng, died, he and his brother went home to mourn her.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    3,
+    1059
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "守丧期满，他随父亲、弟弟沿长江出峡，再回京城。",
+     "en": "After the mourning he went back to the capital with his father and brother, down the Yangtze through the Gorges.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    12092,
+    3,
+    1061
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    12092,
+    "官",
+    1061,
+    "簽書判官廳"
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "他通过制科考试，被派到凤翔府做签书判官，第一次在外做官。",
+     "en": "After passing the decree examination he was sent to Fengxiang as an assistant prefectural judge: his first post away from the capital.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    3,
+    1065
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "任满回到京城。不久妻子王弗去世，父亲苏洵也接着去世。",
+     "en": "His term over, he returned to the capital. Soon his wife, Wang Fu, died, and then his father, Su Xun.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    "官",
+    1065,
+    "判登聞鼓院事"
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    13305,
+    3,
+    1066
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "他和弟弟护送父亲的灵柩回乡安葬，在家守丧。",
+     "en": "He and his brother took their father's coffin home for burial and stayed to mourn.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    3,
+    1069
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "守丧期满回京，正赶上王安石推行新法。",
+     "en": "Back in the capital after the mourning, he found Wang Anshi pushing through his New Policies.",
+     "wild": true
+    },
+    {
+     "k": "去",
+     "zh": "他上书说新法不便。王安石发怒，让御史谢景温弹劾他的过失，追查到底什么也没查到；他于是请求外放。",
+     "en": "He wrote to the throne that the new laws did harm. Wang Anshi, angered, had the censor Xie Jingwen impeach him; the inquiry found nothing, and he asked to be sent out of the capital.",
+     "q": [
+      "軾上書論其不便 安石怒 使御史謝景溫論奏其過",
+      "窮治無所得 軾遂請外"
+     ],
+     "with": 728
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    "官",
+    1069,
+    "判祠部司事"
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    100658,
+    "官",
+    1069,
+    "官告院"
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    11027,
+    "官",
+    1069,
+    "開封府推官"
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    101088,
+    3,
+    1071
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    101088,
+    "官",
+    1071,
+    "通判某州軍州事"
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "他被派到杭州做通判，是知州的副手。",
+     "en": "He was sent to Hangzhou as vice-prefect.",
+     "wild": true
+    },
+    {
+     "k": "在",
+     "zh": "做杭州通判时，他和周邠常常写诗唱和。",
+     "en": "As vice-prefect of Hangzhou he often exchanged poems with Zhou Bin.",
+     "q": "蘇軾倅杭 多與酬唱",
+     "with": 16566
+    },
+    {
+     "k": "在",
+     "zh": "他请僧人维琳到景山的寺院住持。",
+     "en": "He invited the monk Weilin to head the monastery at Jingshan.",
+     "q": "熙寧中蘇軾倅杭 請住景山",
+     "with": 53806
+    },
+    {
+     "k": "去",
+     "zh": "任满后，他请求调到离弟弟苏辙近些的地方，改任密州知州。",
+     "en": "When his term ended he asked for a post nearer his brother Su Zhe, and was made prefect of Mizhou.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    11151,
+    "官",
+    1074,
+    "知某州軍州事"
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "州学教授陈开深受他器重。",
+     "en": "He thought highly of Chen Kai, who taught at the prefectural school.",
+     "q": "調密州教授 太守蘇軾深器重之",
+     "with": 47520
+    },
+    {
+     "k": "在",
+     "zh": "中秋夜他想念弟弟，写下《水调歌头·明月几时有》。",
+     "en": "On a Mid-Autumn night, missing his brother, he wrote the lyric that begins “When will the bright moon appear?”",
+     "wild": true
+    },
+    {
+     "k": "去",
+     "zh": "任满后改派河中府。",
+     "en": "When his term ended he was assigned to Hezhong.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    11921,
+    "官",
+    1076,
+    "知某府軍府事"
+   ],
+   "note": {
+    "zh": "徐州这一站，CBDB 的坐标标错了地方（落在今河北徐水附近），地图上暂不画出。",
+    "en": "Xuzhou is not drawn on the map: CBDB puts its point in the wrong place (near today's Xushui, Hebei)."
+   },
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他还没到河中府，又改派去做徐州知州。",
+     "en": "Before he reached Hezhong he was reassigned as prefect of Xuzhou.",
+     "wild": true
+    },
+    {
+     "k": "在",
+     "zh": "在徐州，秦观来拜见他，为黄楼作赋；他认为秦观有屈原、宋玉那样的才华。",
+     "en": "In Xuzhou Qin Guan called on him and wrote a rhapsody on the Yellow Tower; he judged Qin Guan to have the gifts of Qu Yuan and Song Yu.",
+     "q": "見蘇軾於徐 為賦黃樓 軾以為有屈宋之才",
+     "with": 3043
+    },
+    {
+     "k": "在",
+     "zh": "徐州州学教授舒焕常和他饮酒论诗，极为相得。",
+     "en": "Shu Huan, who taught at the Xuzhou school, drank and talked poetry with him; they got on famously.",
+     "q": "官徐州教授 時蘇軾守徐 詩酒談讌極相歡",
+     "with": 49213
+    },
+    {
+     "k": "去",
+     "zh": "他从徐州调任湖州知州。",
+     "en": "From Xuzhou he was moved to be prefect of Huzhou.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    101092,
+    3,
+    1079
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    101092,
+    "官",
+    1079,
+    "知某州軍州事"
+   ],
+   "lines": [
+    {
+     "k": "去",
+     "zh": "到任不久，御史们摘出他诗文里的句子，说他讥讽朝廷；他在湖州被捕，押往京城。",
+     "en": "He had barely arrived when censors picked lines from his poems as proof that he mocked the court. He was arrested in Huzhou and taken to the capital.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    3,
+    1079
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "御史中丞李定以「怨谤」的罪名弹劾他。",
+     "en": "The chief censor, Li Ding, impeached him for “resentment and slander”.",
+     "q": "累官御史中丞 以劾蘇軾怨謗",
+     "with": 1097
+    },
+    {
+     "k": "在",
+     "zh": "他被关进监狱，处境非常危险，没有人敢替他求情。",
+     "en": "He was thrown into prison; his life was in danger, and no one dared plead for him.",
+     "q": "蘇軾下獄 勢危甚 無敢求者",
+     "with": 1760
+    },
+    {
+     "k": "去",
+     "zh": "后来从轻发落，他被贬为黄州团练副使。",
+     "en": "In the end he was let off lightly, demoted to assistant militia commissioner of Huangzhou.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    12650,
+    3,
+    1080
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    12650,
+    "官",
+    1080,
+    "團練副使"
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "他名义上是团练副使，实际上被看管在黄州，不许过问公事。",
+     "en": "He held the title of assistant militia commissioner, but in truth he was kept under watch in Huangzhou and barred from official business.",
+     "wild": true
+    },
+    {
+     "k": "在",
+     "zh": "他在城东的坡地上开荒种地，从此自号「东坡居士」。",
+     "en": "He farmed a slope east of the town and took the name Dongpo, “Eastern Slope”.",
+     "wild": true
+    },
+    {
+     "k": "在",
+     "zh": "贬在黄州时，他和闾丘孝终交好，彼此推重。",
+     "en": "In his Huangzhou exile he became close friends with Lüqiu Xiaozhong; each held the other in high regard.",
+     "q": "蘇軾謫黃時與孝終友善 相推重",
+     "with": 15878
+    },
+    {
+     "k": "在",
+     "zh": "董钺辞官回乡路过黄州，他和了董钺的《满江红》词。",
+     "en": "When Dong Yue passed through Huangzhou on his way home from office, he wrote a lyric in reply to Dong's “Man jiang hong”.",
+     "q": "致仕歸 過黃州 蘇軾和鉞之滿江紅詞",
+     "with": 1751
+    },
+    {
+     "k": "在",
+     "zh": "《念奴娇·赤壁怀古》和前后《赤壁赋》都写在这里。",
+     "en": "The lyric “Remembering the Past at Red Cliff” and his two Red Cliff rhapsodies were written here.",
+     "wild": true
+    },
+    {
+     "k": "去",
+     "zh": "过了几年，朝廷把他移到离京城近些的汝州。",
+     "en": "After some years the court moved him to Ruzhou, nearer the capital.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    11520,
+    3,
+    1084
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    11520,
+    "官",
+    1084,
+    "團練副使"
+   ],
+   "note": {
+    "zh": "登州这一站，CBDB 的坐标标错了地方（落在今河南邓州附近），地图上暂不画出。",
+    "en": "Dengzhou is not drawn on the map: CBDB puts its point in the wrong place (near today's Dengzhou, Henan, a different town)."
+   },
+   "lines": [
+    {
+     "k": "在",
+     "zh": "去汝州的路上，他在金陵拜访了退居的王安石。",
+     "en": "On the way to Ruzhou he called on the retired Wang Anshi at Jinling.",
+     "wild": true
+    },
+    {
+     "k": "去",
+     "zh": "神宗去世后，朝廷起用他做登州知州；到任没几天，又被召回京城。",
+     "en": "After Emperor Shenzong died he was made prefect of Dengzhou, and recalled to the capital within days of arriving.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    3,
+    1086
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "回京后，他升任中书舍人、翰林学士，替朝廷起草诏令。",
+     "en": "Back in the capital he rose to drafting official and Hanlin academician, writing the court's edicts.",
+     "wild": true
+    },
+    {
+     "k": "在",
+     "zh": "元祐三年（1088）他主持科举，取中了郑少微、杨天惠、李新，当时人称「三俊」。",
+     "en": "In 1088 (Yuanyou 3) he ran the examinations and passed Zheng Shaowei, Yang Tianhui and Li Xin, whom people called the Three Talents.",
+     "q": "元祐三年登進士 時蘇軾知貢舉 得少微與古郫楊天惠、三嵎李新 時人號為三儁",
+     "with": 51326
+    },
+    {
+     "k": "在",
+     "zh": "毕仲游到学士院应试，他惊异于毕仲游的文章，把他列为第一。",
+     "en": "When Bi Zhongyou sat the Academy examination, his writing so struck Su Shi that he placed him first.",
+     "q": "召試學士院 蘇軾異其文 擢為第一",
+     "with": 1417
+    },
+    {
+     "k": "在",
+     "zh": "也有人反对他：监察御史孙升把他比作王安石，说他德业器识不足，不能让他辅佐朝政。",
+     "en": "He had critics too: the censor Sun Sheng likened him to Wang Anshi and said he lacked the virtue and judgement to help govern.",
+     "q": [
+      "惟比蘇軾於王安石 謂其德業器識不足",
+      "不可使輔佐經綸"
+     ],
+     "with": 1542
+    },
+    {
+     "k": "去",
+     "zh": "朝中攻击不断，他请求外放，出任杭州知州。",
+     "en": "Attacked again and again at court, he asked to leave and was made prefect of Hangzhou.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    "官",
+    1086,
+    "中書舍人"
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    100658,
+    "官",
+    1086,
+    "翰林學士、知制誥"
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    100658,
+    "官",
+    1087,
+    "翰林侍讀學士"
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    101088,
+    3,
+    1089
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    101088,
+    "官",
+    1089,
+    "知某州軍州事"
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "通判杨蟠是他的副手，两人诗词唱和最多。",
+     "en": "His vice-prefect, Yang Pan, was the friend he exchanged the most poems with.",
+     "q": "蘇軾知杭州 蟠通判州事 與軾倡酬居多",
+     "with": 2020
+    },
+    {
+     "k": "在",
+     "zh": "元宵节看灯的晚上，他特地去拜访清贫自守的僧人可久。",
+     "en": "On the night of the Lantern Festival he went to call on Kejiu, a monk who kept to his bare cell.",
+     "q": "清介自守 蘇軾守錢塘 元夕觀燈 嘗詣其室",
+     "with": 53114
+    },
+    {
+     "k": "在",
+     "zh": "他在杭州积存钱粮，开设病坊收治病人；到南宋，刘震孙还仿照这个旧例办了寿安院，收容无依无靠的病人。",
+     "en": "In Hangzhou he set aside money and grain for an infirmary; under the Southern Song, Liu Zhensun followed his example and opened a house for the sick with no one to care for them.",
+     "q": [
+      "寶祐間 提舉廣東常平倉 傚蘇軾在杭蓄錢糧作病坊故事",
+      "起壽安院 容收病無依者"
+     ],
+     "with": 3591
+    },
+    {
+     "k": "在",
+     "zh": "他疏浚西湖，用挖出的葑泥筑起一道长堤，后人叫它「苏堤」。",
+     "en": "He dredged the West Lake and built a causeway from the weed and mud: the Su Causeway, as it came to be called.",
+     "wild": true
+    },
+    {
+     "k": "去",
+     "zh": "不久他又被召回京城。",
+     "en": "Before long he was called back to the capital.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100658,
+    3,
+    1091
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    100658,
+    "官",
+    1091,
+    "翰林學士承旨"
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他回京做翰林学士承旨，没多久又遭弹劾，请求外放。",
+     "en": "He returned as chief Hanlin academician, was soon impeached again, and asked to leave.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    101060,
+    3,
+    1091
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    101060,
+    "官",
+    1091,
+    "知某州軍州事"
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他出任颍州知州，不久又调往扬州。",
+     "en": "He served as prefect of Yingzhou, and was soon moved to Yangzhou.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    12434,
+    3,
+    1092
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    12434,
+    "官",
+    1092,
+    "知某州軍州事"
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "扬州石塔院的僧人戒是他的老朋友；这时他来镇守扬州。",
+     "en": "The monk Jie of the Stone Pagoda temple in Yangzhou was an old friend; now Su Shi came to govern the city.",
+     "q": "住揚州石塔院 蘇軾與之善 及軾鎮維揚",
+     "with": 52951
+    },
+    {
+     "k": "去",
+     "zh": "他被召回京城任职，随后又出知定州。",
+     "en": "He was recalled to the capital and then sent out to govern Dingzhou.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    101067,
+    3,
+    1093
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    101067,
+    "官",
+    1093,
+    "知某州軍州事"
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "太皇太后高氏去世、哲宗亲政，他出任定州知州。这是北方的边防重镇。",
+     "en": "When the regent, Empress Dowager Gao, died and Emperor Zhezong ruled for himself, he went to govern Dingzhou, a frontier stronghold in the north.",
+     "wild": true
+    },
+    {
+     "k": "在",
+     "zh": "李之仪跟随他到定州，在他幕府里做事。",
+     "en": "Li Zhiyi followed him to Dingzhou to serve on his staff.",
+     "q": "從蘇軾於定州幕府",
+     "with": 3484
+    },
+    {
+     "k": "去",
+     "zh": "新党重新掌权，他被一贬再贬，发往岭南。",
+     "en": "With the reformers back in power he was demoted again and again, and sent south beyond the mountains.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    101130,
+    "官",
+    1094,
+    "知某州軍州事"
+   ],
+   "lines": [
+    {
+     "k": "去",
+     "zh": "他先被降职去做英州知州；还没走到，又接到再贬的命令。",
+     "en": "First he was demoted to prefect of Yingzhou (in Guangdong); before he got there, a further demotion overtook him.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    14073,
+    3,
+    1094
+   ],
+   "lines": []
+  },
+  {
+   "rec": [
+    14073,
+    "官",
+    1094,
+    "節度副使"
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "他以宁远军节度副使的名义，被安置在惠州。",
+     "en": "He was sent to live in Huizhou under the title of vice-commissioner of Ningyuan.",
+     "q": "以寧遠軍節度副使安置惠州"
+    },
+    {
+     "k": "在",
+     "zh": "惠州知州方子容正好在任，天天和他作诗唱和。",
+     "en": "The prefect of Huizhou, Fang Zirong, happened to be there, and they exchanged poems every day.",
+     "q": "累官守惠州 適蘇軾謫惠 日與相倡和",
+     "with": 11415
+    },
+    {
+     "k": "在",
+     "zh": "住在白鹤峰东边的翟逢亨常和他来往。",
+     "en": "Zhai Fengheng, who lived east of White Crane Peak, often visited him.",
+     "q": "居白鶴峰東 蘇軾謫惠時 嘗與往還",
+     "with": 50020
+    },
+    {
+     "k": "在",
+     "zh": "石汝砺来和他谈论《易》理，谈了一整天还舍不得分别。",
+     "en": "Shi Ruli came to talk about the Book of Changes with him; they talked all day and could not bear to part.",
+     "q": "蘇軾謫惠州 與論易理 竟日不忍別",
+     "with": 38678
+    },
+    {
+     "k": "在",
+     "zh": "他写诗说，天天有荔枝吃，情愿长做岭南人。",
+     "en": "He wrote that with lychees to eat every day he would gladly stay a man of the south for good.",
+     "wild": true
+    },
+    {
+     "k": "去",
+     "zh": "他在白鹤峰盖了新居，刚住进去，又被贬往海南。",
+     "en": "He built a house on White Crane Peak; he had only just moved in when he was exiled again, to Hainan.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    101051,
+    3,
+    1097
+   ],
+   "lines": [
+    {
+     "k": "来",
+     "zh": "他以琼州别驾的名义，被安置在昌化军（今海南儋州）。",
+     "en": "He was sent to live in Changhua (today's Danzhou, Hainan) under the title of aide to the prefect of Qiongzhou.",
+     "q": "以瓊州別駕安置昌化",
+     "rec": [
+      14312,
+      "官",
+      1097,
+      "州別駕"
+     ]
+    },
+    {
+     "k": "在",
+     "zh": "琼山人姜君弼跟他读书，他很看重姜君弼的才学。",
+     "en": "Jiang Junbi of Qiongshan studied with him, and he thought highly of his talent.",
+     "q": "瓊山人 從蘇軾學 軾重其才",
+     "with": 42853
+    },
+    {
+     "k": "在",
+     "zh": "江阴人葛延之不远万里来儋耳看他，他留葛延之住了一个月；葛延之向他请教作文的方法。",
+     "en": "Ge Yanzhi came all the way from Jiangyin to see him in Dan'er; he kept him for a month, and Ge asked him how to write.",
+     "q": "江陰人 元符間自鄉不遠萬里省蘇軾於儋耳 軾留之一月 延之請作文之法",
+     "with": 49871
+    },
+    {
+     "k": "去",
+     "zh": "新皇帝即位，大赦天下，他渡海北还。",
+     "en": "A new emperor came to the throne and declared an amnesty; he crossed the sea to go north again.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    101134,
+    3,
+    1100
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他先被移到廉州安置。",
+     "en": "He was first moved to Lianzhou.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    13052,
+    3,
+    1100
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "随后又改为在永州居住。",
+     "en": "Then he was told to live in Yongzhou instead.",
+     "wild": true
+    },
+    {
+     "k": "去",
+     "zh": "后来朝廷给了他一个挂名的闲职：提举成都玉局观。",
+     "en": "Later the court gave him a title with no duties: superintendent of the Yuju Daoist temple in Chengdu.",
+     "q": "提舉成都玉局觀",
+     "rec": [
+      0,
+      "官",
+      1101,
+      "提舉宮觀"
+     ]
+    }
+   ]
+  },
+  {
+   "rec": [
+    12721,
+    10,
+    1101
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "北归路上他病倒了，在常州去世。",
+     "en": "On the road north he fell ill, and died in Changzhou.",
+     "wild": true
+    }
+   ]
+  },
+  {
+   "rec": [
+    100578,
+    9,
+    null
+   ],
+   "lines": [
+    {
+     "k": "在",
+     "zh": "他葬在汝州郏城县；后来弟弟苏辙也葬在他身旁。",
+     "en": "He was buried in Jiacheng county, Ruzhou; his brother Su Zhe was later buried beside him.",
+     "wild": true
+    }
+   ]
+  }
+ ]
+}

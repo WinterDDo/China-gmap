@@ -21,9 +21,13 @@ CREATE TABLE BIOG_ADDR_CODES (c_addr_type INT, c_addr_desc_chn TEXT);
 CREATE TABLE BIOG_ADDR_DATA (c_personid INT, c_addr_id INT, c_addr_type INT, c_sequence INT, c_firstyear INT, c_lastyear INT,
                              c_source INT, c_pages TEXT, c_notes TEXT);
 CREATE TABLE TEXT_CODES (c_textid INT, c_title_chn TEXT);
-CREATE TABLE POSTED_TO_OFFICE_DATA (c_personid INT, c_office_id INT, c_posting_id INT, c_sequence INT, c_firstyear INT, c_lastyear INT);
+CREATE TABLE POSTED_TO_OFFICE_DATA (c_personid INT, c_office_id INT, c_posting_id INT, c_sequence INT, c_firstyear INT, c_lastyear INT,
+                                    c_source INT, c_pages TEXT, c_notes TEXT);
 CREATE TABLE POSTED_TO_ADDR_DATA (c_posting_id INT, c_personid INT, c_office_id INT, c_addr_id INT);
 CREATE TABLE OFFICE_CODES (c_office_id INT, c_office_chn TEXT);
+CREATE TABLE ASSOC_CODES (c_assoc_code INT, c_assoc_desc_chn TEXT);
+CREATE TABLE ASSOC_DATA (c_assoc_code INT, c_personid INT, c_assoc_id INT, c_assoc_first_year INT, c_sequence INT,
+                         c_source INT, c_pages TEXT, c_notes TEXT);
 """
 
 
@@ -48,17 +52,28 @@ def make_db(path):
         (9002, "某乙", None, None, 1906, 1967, 19, 0, None, None),          # born after 1900: not history
         (339780, "溥仪", None, None, None, None, 19, 0, None, None),        # no year at all
         (9003, "無名", None, 1100, 1040, 1100, 15, 0, None, None),          # no Wikipedia article: not kept
-        (9004, "蘇軾", "Su Shi", 1036, 1036, 1101, 15, 0, None, None)])     # a second record of the same person
+        (9004, "蘇軾", "Su Shi", 1036, 1036, 1101, 15, 0, None, None),      # a second record of the same person
+        (11415, "方子容", None, None, None, None, 15, 0, None, None)])       # no Wikipedia article: named in a tie only
     con.executemany("INSERT INTO TEXT_CODES VALUES (?,?)", [(7, "宋史:列傳")])
     con.executemany("INSERT INTO BIOG_ADDR_DATA VALUES (?,?,?,?,?,?,?,?,?)", [
         (3767, 200, 1, 1, 0, 0, None, None, None), (3767, 201, 3, 2, 1071, 1074, 7, "10801", "通判杭州。\r\n"),
         (3767, 11242, 3, 3, 1077, 1079, None, None, " "), (3767, 202, 3, 4, 1080, 1084, 7, None, "謫居黃州。"),
         (3767, 200, 13, 5, 1036, None, None, None, None), (9001, 201, 9, 1, 0, 0, None, None, None),
         (9001, 3424, 3, 2, 1140, None, None, None, None)])
-    con.executemany("INSERT INTO POSTED_TO_OFFICE_DATA VALUES (?,?,?,?,?,?)", [
-        (3767, 7, 1, 1, 1071, 1074), (3767, 8, 2, 2, 1974, 1076)])            # 1974: a typo for 1074 in the release
-    con.executemany("INSERT INTO POSTED_TO_ADDR_DATA VALUES (?,?,?,?)", [(1, 3767, 7, 201), (2, 3767, 8, 11242)])
-    con.executemany("INSERT INTO OFFICE_CODES VALUES (?,?)", [(7, "通判某州軍州事"), (8, "知某州軍州事")])
+    con.executemany("INSERT INTO POSTED_TO_OFFICE_DATA VALUES (?,?,?,?,?,?,?,?,?)", [
+        (3767, 7, 1, 1, 1071, 1074, None, None, None), (3767, 8, 2, 2, 1974, 1076, None, None, None),   # 1974: a typo
+        (3767, 9, 3, 3, 1101, None, None, None, "提舉成都玉局觀\r\n"),       # no point, but a note: kept
+        (3767, 10, 4, 4, 1086, None, None, None, None)])                      # no point, no note: left out
+    con.executemany("INSERT INTO POSTED_TO_ADDR_DATA VALUES (?,?,?,?)", [(1, 3767, 7, 201), (2, 3767, 8, 11242),
+                                                                         (3, 3767, 9, 202), (4, 3767, 10, 202)])
+    con.executemany("INSERT INTO OFFICE_CODES VALUES (?,?)", [(7, "通判某州軍州事"), (8, "知某州軍州事"), (9, "提舉宮觀"),
+                                                             (10, "知禮部貢舉事")])
+    con.executemany("INSERT INTO ASSOC_CODES VALUES (?,?)", [(1, "相唱和"), (2, "友")])
+    con.executemany("INSERT INTO ASSOC_DATA VALUES (?,?,?,?,?,?,?,?)", [
+        (1, 3767, 11415, -1, 1, 7, "3", "累官守惠州 適蘇軾謫惠 日與相倡和"),   # filed on both people, the note twice
+        (1, 11415, 3767, -1, 1, 7, "3", "累官守惠州 適蘇軾謫惠 日與相倡和"),
+        (2, 9001, 3767, 1080, 1, None, None, "謫黃時與之友善"),               # only on the other person's record
+        (2, 3767, 9001, -1, 2, None, None, " ")])                             # a blank note: no tie kept
     con.commit()
     con.close()
 
@@ -79,7 +94,13 @@ def test_people_years_places_and_suspect_points(tmp_path):
     assert su["places"][1][4] == ["宋史:列傳", "10801", "通判杭州。"]   # the note CBDB keeps, with its book and page
     assert su["places"][2][4] is None                              # a blank note is no note
     assert su["elsewhere"] == [[3, 202, 1080, 1084, "[未詳]", ["宋史:列傳", None, "謫居黃州。"]]]   # no point: kept for its note
-    assert su["posts"] == [["通判某州軍州事", 201, 1071, 1074], ["知某州軍州事", 11242, None, 1076]]   # 1974 is no year here
+    assert su["posts"] == [["通判某州軍州事", 201, 1071, 1074, None],
+                           ["提舉宮觀", 202, 1101, None, [None, None, "提舉成都玉局觀"]],       # no point, kept for its note
+                           ["知某州軍州事", 11242, None, 1076, None]]       # sorted by CBDB's 1974, which is no year here
+    # ties to other people, once per person and note, from either side's record; -1 (unknown year) is None
+    assert su["assoc"] == [[11415, "方子容", "相唱和", None, ["宋史:列傳", "3", "累官守惠州 適蘇軾謫惠 日與相倡和"]],
+                           [9001, "某甲", "友", 1080, [None, None, "謫黃時與之友善"]]]
+    assert people[9001]["assoc"] == [[3767, "蘇軾", "友", 1080, [None, None, "謫黃時與之友善"]]]
     assert people[9001]["birth"] is None and people[9001]["death"] is None
     xz = out["addresses"][11242]
     assert xz[6] and "京東西路" in xz[6]                             # the Song 徐州 point is suspect
@@ -101,6 +122,11 @@ def test_processed_sample_passes_the_rules_and_a_broken_one_does_not(tmp_path):
     assert any("只讲历史" in p for p in check_cbdb(modern))
     newer = {**data, "release": {"date": "2026-11-28", "licence": "CBDB terms"}}
     assert any("只用 2025-10-10" in p for p in check_cbdb(newer))
+    su = data["people"][0]
+    unnoted = {**data, "people": [dict(su, posts=su["posts"] + [["知禮部貢舉事", 202, 1086, None, None]])]}
+    assert any("不在地点表里" in p for p in check_cbdb(unnoted))          # a posting without a point needs its note
+    bare = {**data, "people": [dict(su, assoc=[[9001, "某甲", "友", 0, None]])]}
+    assert any("交往记录" in p for p in check_cbdb(bare))
 
 
 def test_sitelinks_file_keeps_the_best_linked_item(tmp_path):
