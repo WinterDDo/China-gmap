@@ -516,3 +516,11 @@
 - 谁定的：用户（2026-12-02，开统计、报告发在对话里；看过「关于」页对照图 `explorations/interaction-options/sheets/analytics-about-sheet.jpg` 回复「可以上线，Vercel 那边我点好了」）；数什么、怎么数 Claude
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj；`docs/plans/2026-12-02-weekly-metrics.md`
 - 相关文件：tools/city_pages.py, tools/build_site.py, tools/site/about.html, explorations/design-freeze/index.html, README.md, docs/outreach/launch-posts.md, tests/test_build_site.py
+
+### 2026-12-02 · 电脑端开场：先问「你从哪儿来」，选完卷轴才展开；触控板两指滑动改成移动地图
+- 决定：① 第一次来的访客，卷轴在「你从哪儿来」（英文「Where shall we start?」）的问题后面保持卷起，地图、图例、缩放按钮都先不出现；选了城市或点「先随便逛逛」后，问题淡出、卷轴展开、镜头再飞到选的城市；带城市的分享链接也是先展开再飞；中英文提示等镜头到了再出。② 电脑上：触控板两指滑动改成移动地图（像拖动），捏合才缩放；鼠标滚轮照旧缩放；在网站任何地方捏合都不再放大缩小整个网页。③ 历史人物「籍」这一类改写「籍贯或出生地」，不再写「生于此」。
+- 为什么：用户反馈「我一进来先是你从哪来，这个页面我还没选完，卷轴特效就出来了」「电脑登录之后屏幕会自己动，窗口大小也会自己弹来弹去」。原来展开动画在地图一出现时就播，被问题挡住；原来两指滑动是缩放，手指离开后的惯性还会继续缩放，在问题框、小笺上捏合会缩放整个网页（Mac 的 Safari 缩小后会弹回来）。在没人操作时连看 18 秒、四种常见屏幕尺寸，画面和窗口都没动，所以判断是触控板手势；用户用的是不是触控板、哪个浏览器还没确认。「籍」包含 CBDB 的籍贯、出生地、户籍几种，李白记的是任城（今济宁）籍贯，写「生于此」是错的。
+- 放弃了：展开和问题同时出现（现状）；选完直接飞、不再展开（少了开场的仪式感，用户原话期待「选完之后再切入卷轴特效」）；两指滑动仍是缩放、只调慢速度（惯性照样会让地图自己缩放）。
+- 谁定的：用户提出问题；怎么改 Claude（技术判断），等用户看对照图 `explorations/interaction-options/sheets/opening-522-sheet.jpg`
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/index.html, tools/city_pages.py

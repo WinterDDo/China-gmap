@@ -172,7 +172,7 @@ HOW = {
 }
 KIND = {"municipality": ("直辖市", "Municipality"), "city": ("地级市", "Prefecture-level city"), "prefecture": ("地区", "Prefecture"),
         "autonomous_prefecture": ("自治州", "Autonomous prefecture"), "league": ("盟", "League"), "sar": ("特别行政区", "Special administrative region")}
-KIND16 = {"籍": ("生于此", "Born here"), "居": ("住过", "Lived here"), "官": ("在此做官", "Served here"), "葬": ("葬于此", "Buried here")}
+KIND16 = {"籍": ("籍贯或出生地", "Native place or birthplace"), "居": ("住过", "Lived here"), "官": ("在此做官", "Served here"), "葬": ("葬于此", "Buried here")}
 CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
 
 
