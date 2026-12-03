@@ -581,3 +581,12 @@
 - 谁定的：Claude（设计判断），等负责人看对照图说可以再上线
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj，负责人 2026-12-03 的手机截图和留言
 - 相关文件：explorations/design-freeze/index.html
+
+### 2026-12-03 · 5.24 苏轼故事书和 5.25 手机修复一起上线
+
+- 决定：5.24（苏轼一生的故事书，找不到原文的句子标「来源可能不实」）和 5.25（手机地图按真实屏幕高度画、手机上随时切换中/EN）一起并进主线上线
+- 为什么：负责人看过两张对照图（story-524-sheet.jpg、phone-525-sheet.jpg），选 A「两版一起上线」
+- 放弃了：只上手机修复、苏轼故事书再等等（B）
+- 谁定的：用户（负责人），2026-12-03
+- 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
+- 相关文件：explorations/design-freeze/index.html, explorations/design-freeze/stories/sushi.json
