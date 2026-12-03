@@ -91,14 +91,21 @@ WRONG_POINT = {
     6188: "明代萬州（1368–1643）属广东琼州府，在今海南万宁；CBDB 的坐标是重庆万州（唐、元的萬州）。2026-12-03 发现",
 }
 SUFFIX = re.compile(r"(直隸州|直隸廳|都督府|布政司|府|州|縣|县|軍|军|路|廳|厅|衛|卫|監|监|鎮|镇|城|市|区|區|旗|盟)$")
+OLD_RANK = re.compile(r"(府|州|軍|军|監|监|衛|卫|廳|厅)$")   # what may come off under a modern rank (not 城, 镇, 路)
 
 
 STORIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stories")
 # era names with their first and last year, for checking a year a story reads out of its source
 ERAS = {"開元": (713, 741), "天寶": (742, 756), "至德": (756, 758), "乾元": (758, 760), "上元": (760, 761), "寶應": (762, 763)}
 STEPS = {"来", "在", "去"}          # why he came, what he did here, why he left
-# what an unsourced ("wild") sentence may not say: a number or a year (digits, or 三年, 元年, 十歲 written out)
-UNCHECKABLE = re.compile(r"\d|[〇一二三四五六七八九十百]+[年歲岁载載]|元年")
+# what an unsourced ("wild") sentence may not say: a number, a length of time, an order or a year. Digits; a numeral
+# before a unit of time or a count (三十多年, 两年后, 三个月, 百日, 一次), an ordinal (第一), 元年 and era years (元祐年间);
+# in English, number words. A name with a numeral in it (三苏) is a name, not a count, and is not caught.
+CN_NUMERAL = "〇零一二三四五六七八九十百千万萬两兩廿卅"
+UNCHECKABLE = re.compile(
+    rf"\d|[{CN_NUMERAL}]+[余餘多]?[个個]?[年歲岁载載月日天旬次回趟]|第[{CN_NUMERAL}]|元年|年间|年間"
+    r"|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|hundred|"
+    r"thousand|first|second|third|twice|dozens?|decades?)\b", re.I)
 
 
 def cn_number(n):
@@ -189,7 +196,8 @@ def story_line(p, story, expected, simp):
                 assert hits, f"{where}：「{'……'.join(frags)}」不在 CBDB 记的他和 {ln['with']} 的交往原文里"
                 oname, note = hits[0]
                 # CBDB files the note on the tie (often on both people), not on one entry: name the tie, not the entry
-                cite = source_line(note, ln.get("ref")) + f"（{p.get('name') or story.get('name')}與{oname or ln['with']}）"
+                cite = "·".join(filter(None, [source_line(note, ln.get("ref")),
+                                              f"{p.get('name') or story.get('name')}與{oname or ln['with']}"]))
             else:
                 src = tuple(ln.get("rec") or rec)
                 note = notes.get(src)
@@ -219,10 +227,11 @@ def story_line(p, story, expected, simp):
             assert kind in ("籍", "葬"), f"{where}：没有年份的一页要写明什么时候（when）"
             assert kind == "葬" or prev is None, f"{where}：没有年份的籍贯只能排在一生的开头"
             closed = closed or kind == "葬"
-        elif y is not None:
-            assert not closed, f"{where}：葬地之后不能再排有年份的一站"
-            assert prev is None or y >= prev, f"{where}：{y} 年排在 {prev} 年之后，顺序不对"
-            prev = y
+        else:
+            assert not closed, f"{where}：葬地之后不能再排别的一站"
+            if y is not None:
+                assert prev is None or y >= prev, f"{where}：{y} 年排在 {prev} 年之后，顺序不对"
+                prev = y
         pg = {"l": out}
         if when and when.get("zh"):
             pg["w"] = [when["zh"], when["en"]]
@@ -252,11 +261,13 @@ def to_simplified():
 
 
 def stem(name, simp):
-    """The name in simplified characters without its rank (府, 州, 县, …): 鄭州 → 郑, 登州 → 登, 郑州市 → 郑."""
+    """The name in simplified characters without its rank (府, 州, 县, …): 鄭州 → 郑, 登州 → 登. A second, old rank comes
+    off only under today's 市/区/县/旗 (定州市 → 定州 → 定); 庆城县 stays 庆城 and 江城区 stays 江城."""
     s = simp(name)
-    for _ in range(2):                  # today's rank on an old one: 定州市 → 定州 → 定
-        s = SUFFIX.sub("", s) or s
-    return s
+    t = SUFFIX.sub("", s) or s
+    if t != s and s[-1] in "市区县旗":
+        t = OLD_RANK.sub("", t) or t
+    return t
 
 
 class Filer:

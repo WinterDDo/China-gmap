@@ -57,9 +57,10 @@ Output (data/interim/cbdb.json):
                               no point even after borrowing, kept only when they carry a note
                    posts:  [[office, addr_id, first year, last year, note]]   a posting whose place has no point is
                            kept only when it carries a note
-                   assoc:  [[other person's id, their name, the tie in CBDB's words, first year, note]]}]   ties to
-                           other people that carry a note (either side's record), once per person and note; CBDB's -1
-                           for an unknown year becomes None
+                   assoc:  [[other person's id, their name, the tie in CBDB's words from this person's side,
+                             first year, note]]}]   ties to other people that carry a note (this person's own row first,
+                           else the other side's row with the tie turned around), once per person and note; CBDB's
+                           -1 for an unknown year becomes None. A note's book is None when CBDB names none (text 0)
                  most-known first
     counts       {people_in_cbdb, kept, with_places, addresses, suspect}
 """
@@ -194,7 +195,7 @@ def tidy(db_path, sitelinks: dict) -> dict:
         addr[a][4:6] = addr[b][4:6]
     # a borrowed point is then checked like any other: far from the places under its own parent, it is suspect
     bad.update({a: why for a, why in suspects(addr, parents).items() if a in lent})
-    books = dict(q("SELECT c_textid, c_title_chn FROM TEXT_CODES"))
+    books = dict(q("SELECT c_textid, c_title_chn FROM TEXT_CODES WHERE c_textid > 0"))  # 0 is 「未知」: no book
 
     people = {}
     for pid, name, name_en, iy, by, dy, d, fem, fl1, fl2 in q(
@@ -232,18 +233,25 @@ def tidy(db_path, sitelinks: dict) -> dict:
         note = noted(src, pages, note)
         if pid in people and (located(a) or note):
             people[pid]["posts"].append([office, a, year(fy), year(ly), note])
-    ties = dict(q("SELECT c_assoc_code, c_assoc_desc_chn FROM ASSOC_CODES"))
+    ties, pair = {}, {}
+    for code, other_side, desc in q("SELECT c_assoc_code, c_assoc_pair, c_assoc_desc_chn FROM ASSOC_CODES"):
+        ties[code], pair[code] = desc, other_side
     names = {}
     tied = set()
-    for code, pid, other, fy, src, pages, note in q(
-            "SELECT c_assoc_code, c_personid, c_assoc_id, c_assoc_first_year, c_source, c_pages, c_notes FROM ASSOC_DATA "
-            "WHERE c_notes IS NOT NULL AND trim(c_notes) != '' ORDER BY c_personid, c_sequence, rowid"):
-        note_ = noted(src, pages, note)
-        for me, them in ((pid, other), (other, pid)):   # a tie is filed on both people's records; either may carry the note
+    rows = list(q(
+        "SELECT c_assoc_code, c_personid, c_assoc_id, c_assoc_first_year, c_source, c_pages, c_notes FROM ASSOC_DATA "
+        "WHERE c_notes IS NOT NULL AND trim(c_notes) != '' ORDER BY c_personid, c_sequence, rowid"))
+    # CBDB files a tie on both people, each row worded from its own person's side (是Y的恩主 / 恩主是Y). A person's own
+    # rows go first; the other person's row is used only for a note their own rows lack, with the code turned around.
+    for mirrored in (False, True):
+        for code, pid, other, fy, src, pages, note in rows:
+            me, them = (other, pid) if mirrored else (pid, other)
+            note_ = noted(src, pages, note)
             if me in people and them and them != me and (me, them, note_[2]) not in tied:
                 tied.add((me, them, note_[2]))
                 names.setdefault(them, None)
-                people[me]["assoc"].append([them, None, ties.get(code), year(fy) if (fy or 0) > 0 else None, note_])
+                label = ties.get(pair.get(code)) if mirrored else ties.get(code)
+                people[me]["assoc"].append([them, None, label, year(fy) if (fy or 0) > 0 else None, note_])
     names.update(q("SELECT c_personid, c_name_chn FROM BIOG_MAIN WHERE c_personid IN (%s)" % ",".join(map(str, names)))
                  if names else [])
     for p in people.values():
@@ -251,11 +259,13 @@ def tidy(db_path, sitelinks: dict) -> dict:
             r[1] = names.get(r[0])
     con.close()
 
-    # CBDB sometimes holds one person twice; Wikidata links both to the same item. Keep the fuller record.
+    # CBDB sometimes holds one person twice; Wikidata links both to the same item. Keep the fuller record, counting
+    # only records with a point on the map (postings kept just for their note do not make a record fuller).
+    mapped = lambda p: len(p["places"]) + sum(1 for r in p["posts"] if located(r[1]))  # noqa: E731
     best = {}
     for p in people.values():
         w = best.get(p["wikidata"])
-        if w is None or (len(p["places"]) + len(p["posts"]), -p["id"]) > (len(w["places"]) + len(w["posts"]), -w["id"]):
+        if w is None or (mapped(p), -p["id"]) > (mapped(w), -w["id"]):
             best[p["wikidata"]] = p
     kept = sorted(best.values(), key=lambda p: (-p["sitelinks"], p["id"]))
     used = {r[1] for p in kept for r in p["places"] + p["posts"] if located(r[1])}
@@ -264,7 +274,7 @@ def tidy(db_path, sitelinks: dict) -> dict:
         "addresses": {a: addr[a] + [bad.get(a)] for a in sorted(used)},
         "borrowed": {a: lent[a] for a in sorted(used) if a in lent},
         "people": kept,
-        "counts": {"people_in_cbdb": total, "kept": len(kept), "with_places": sum(1 for p in kept if p["places"] or p["posts"]),
+        "counts": {"people_in_cbdb": total, "kept": len(kept), "with_places": sum(1 for p in kept if mapped(p)),
                    "addresses": len(used), "suspect": sum(1 for a in used if a in bad),
                    "borrowed": sum(1 for a in used if a in lent)},
     }

@@ -25,7 +25,7 @@ CREATE TABLE POSTED_TO_OFFICE_DATA (c_personid INT, c_office_id INT, c_posting_i
                                     c_source INT, c_pages TEXT, c_notes TEXT);
 CREATE TABLE POSTED_TO_ADDR_DATA (c_posting_id INT, c_personid INT, c_office_id INT, c_addr_id INT);
 CREATE TABLE OFFICE_CODES (c_office_id INT, c_office_chn TEXT);
-CREATE TABLE ASSOC_CODES (c_assoc_code INT, c_assoc_desc_chn TEXT);
+CREATE TABLE ASSOC_CODES (c_assoc_code INT, c_assoc_pair INT, c_assoc_desc_chn TEXT);
 CREATE TABLE ASSOC_DATA (c_assoc_code INT, c_personid INT, c_assoc_id INT, c_assoc_first_year INT, c_sequence INT,
                          c_source INT, c_pages TEXT, c_notes TEXT);
 """
@@ -54,7 +54,7 @@ def make_db(path):
         (9003, "無名", None, 1100, 1040, 1100, 15, 0, None, None),          # no Wikipedia article: not kept
         (9004, "蘇軾", "Su Shi", 1036, 1036, 1101, 15, 0, None, None),      # a second record of the same person
         (11415, "方子容", None, None, None, None, 15, 0, None, None)])       # no Wikipedia article: named in a tie only
-    con.executemany("INSERT INTO TEXT_CODES VALUES (?,?)", [(7, "宋史:列傳")])
+    con.executemany("INSERT INTO TEXT_CODES VALUES (?,?)", [(0, "未知"), (7, "宋史:列傳")])   # 0: no book named
     con.executemany("INSERT INTO BIOG_ADDR_DATA VALUES (?,?,?,?,?,?,?,?,?)", [
         (3767, 200, 1, 1, 0, 0, None, None, None), (3767, 201, 3, 2, 1071, 1074, 7, "10801", "通判杭州。\r\n"),
         (3767, 11242, 3, 3, 1077, 1079, None, None, " "), (3767, 202, 3, 4, 1080, 1084, 7, None, "謫居黃州。"),
@@ -68,11 +68,11 @@ def make_db(path):
                                                                          (3, 3767, 9, 202), (4, 3767, 10, 202)])
     con.executemany("INSERT INTO OFFICE_CODES VALUES (?,?)", [(7, "通判某州軍州事"), (8, "知某州軍州事"), (9, "提舉宮觀"),
                                                              (10, "知禮部貢舉事")])
-    con.executemany("INSERT INTO ASSOC_CODES VALUES (?,?)", [(1, "相唱和"), (2, "友")])
+    con.executemany("INSERT INTO ASSOC_CODES VALUES (?,?,?)", [(1, 1, "相唱和"), (2, 2, "友"), (3, 4, "是Y的恩主"), (4, 3, "恩主是Y")])
     con.executemany("INSERT INTO ASSOC_DATA VALUES (?,?,?,?,?,?,?,?)", [
         (1, 3767, 11415, -1, 1, 7, "3", "累官守惠州 適蘇軾謫惠 日與相倡和"),   # filed on both people, the note twice
         (1, 11415, 3767, -1, 1, 7, "3", "累官守惠州 適蘇軾謫惠 日與相倡和"),
-        (2, 9001, 3767, 1080, 1, None, None, "謫黃時與之友善"),               # only on the other person's record
+        (3, 9001, 3767, 1080, 1, 0, None, "謫黃時與之友善"),                  # only on the other person's record
         (2, 3767, 9001, -1, 2, None, None, " ")])                             # a blank note: no tie kept
     con.commit()
     con.close()
@@ -97,10 +97,11 @@ def test_people_years_places_and_suspect_points(tmp_path):
     assert su["posts"] == [["通判某州軍州事", 201, 1071, 1074, None],
                            ["提舉宮觀", 202, 1101, None, [None, None, "提舉成都玉局觀"]],       # no point, kept for its note
                            ["知某州軍州事", 11242, None, 1076, None]]       # sorted by CBDB's 1974, which is no year here
-    # ties to other people, once per person and note, from either side's record; -1 (unknown year) is None
+    # ties to other people, once per person and note, from either side's record; -1 (unknown year) is None. A tie read
+    # from the other person's row is turned around (是Y的恩主 → 恩主是Y); CBDB's book 0 (「未知」) is no book
     assert su["assoc"] == [[11415, "方子容", "相唱和", None, ["宋史:列傳", "3", "累官守惠州 適蘇軾謫惠 日與相倡和"]],
-                           [9001, "某甲", "友", 1080, [None, None, "謫黃時與之友善"]]]
-    assert people[9001]["assoc"] == [[3767, "蘇軾", "友", 1080, [None, None, "謫黃時與之友善"]]]
+                           [9001, "某甲", "恩主是Y", 1080, [None, None, "謫黃時與之友善"]]]
+    assert people[9001]["assoc"] == [[3767, "蘇軾", "是Y的恩主", 1080, [None, None, "謫黃時與之友善"]]]
     assert people[9001]["birth"] is None and people[9001]["death"] is None
     xz = out["addresses"][11242]
     assert xz[6] and "京東西路" in xz[6]                             # the Song 徐州 point is suspect
@@ -108,6 +109,19 @@ def test_people_years_places_and_suspect_points(tmp_path):
     assert out["addresses"][201][6] is None
     assert out["counts"]["kept"] == 2 and out["counts"]["suspect"] == 2
     assert out["borrowed"] == {} and out["counts"]["borrowed"] == 0
+
+
+def test_a_twin_record_is_not_fuller_for_postings_off_the_map(tmp_path):
+    db = tmp_path / "cbdb.db"
+    make_db(db)
+    con = sqlite3.connect(db)                 # the twin 9004 gets many postings, all at a place with no point, all noted
+    con.executemany("INSERT INTO POSTED_TO_OFFICE_DATA VALUES (?,?,?,?,?,?,?,?,?)",
+                    [(9004, 9, 10 + i, i, 1090 + i, None, None, None, "某觀") for i in range(9)])
+    con.executemany("INSERT INTO POSTED_TO_ADDR_DATA VALUES (?,?,?,?)", [(10 + i, 9004, 9, 202) for i in range(9)])
+    con.commit()
+    con.close()
+    out = cbdb.tidy(db, SITELINKS)
+    assert [p["id"] for p in out["people"] if p["wikidata"] == "Q36020"] == [3767]   # the record with map points wins
 
 
 def test_processed_sample_passes_the_rules_and_a_broken_one_does_not(tmp_path):

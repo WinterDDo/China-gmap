@@ -124,7 +124,7 @@ def test_a_posting_has_its_page_quoting_its_note_a_tie_and_a_marked_line():
     page = out[2]
     assert page[:6] == ["430100", "官", 760, 761, "某州", "知某州軍州事"]
     assert page[6]["l"][0][3:] == [["以某官安置某州"], "《某譜》"]
-    assert page[6]["l"][1][3:] == [["適某甲謫此 日與相倡和"], "《宋人傳記資料索引(電子版)》（某與某乙）"]   # the tie it is filed on
+    assert page[6]["l"][1][3:] == [["適某甲謫此 日與相倡和"], "《宋人傳記資料索引(電子版)》·某與某乙"]   # the tie it is filed on
     assert page[6]["l"][2] == ["去", "他在城东开荒种地。", "He farmed a slope east of town.", [], None]   # shown as 来源可能不实
 
 
@@ -136,6 +136,11 @@ def wild(**kw):
     (wild(q="以某官安置某州"), "就不再引原文"),                                         # marked untrue, yet quoting
     (wild(zh="他在城东开荒种地，住了三年。"), "不写年份和数字"),                          # a number no source gives
     (wild(en="In 1080 he farmed a slope."), "不写年份和数字"),
+    (wild(zh="两年后他开荒种地。"), "不写年份和数字"),                                     # a length of time
+    (wild(zh="他在这里住了三十多年。"), "不写年份和数字"),
+    (wild(zh="元祐年间他在城东开荒。"), "不写年份和数字"),                                 # an era year
+    (wild(zh="他第一次开荒种地。"), "不写年份和数字"),                                     # an order
+    (wild(en="He farmed there for two years."), "不写年份和数字"),                         # a number word
     (lambda st: st["pages"][2]["lines"][2].pop("wild"), "要标 wild"),                 # no quote, not marked
     (lambda st: st["pages"][2]["lines"][1].update(q="日與相倡和詩"), "交往原文"),        # not in the tie's note
     (lambda st: st["pages"][2]["lines"][1].update(**{"with": 78}), "交往原文"),          # no tie with that person
@@ -157,6 +162,14 @@ def test_a_native_place_may_open_a_life_and_a_grave_close_it_without_a_year():
     st["pages"].insert(2, st["pages"].pop())                    # the grave before 730
     with pytest.raises(AssertionError, match="葬地之后"):
         bp.story_line(p, st, expected, lambda s: s)
+    st = copy.deepcopy(STORY)
+    st["pages"].insert(0, st["undated"].pop())
+    emei = st["pages"].pop(1)
+    emei.pop("year")
+    emei["when"] = {"q": "辭親遠遊", "zh": "离家远游时", "en": "When he left home"}
+    st["pages"] += [{"rec": [13, 9, None], "lines": []}, emei]    # a page told by its when, after the grave
+    with pytest.raises(AssertionError, match="葬地之后"):
+        bp.story_line(p, st, expected, lambda s: s)
 
 
 def test_an_office_gets_its_place_and_old_names_match_todays():
@@ -166,3 +179,5 @@ def test_an_office_gets_its_place_and_old_names_match_todays():
     simp = bp.to_simplified()
     assert bp.stem("定州市", simp) == bp.stem("定州", simp) == "定"         # a county-level city keeps its old name
     assert bp.stem("郑州市", simp) == bp.stem("鄭州", simp) == "郑"
+    assert bp.stem("庆城县", simp) == "庆城" != bp.stem("慶州", simp)       # 城 is part of the name: 慶州 is not 庆城
+    assert bp.stem("江城区", simp) == "江城" and bp.stem("柳城县", simp) == "柳城"

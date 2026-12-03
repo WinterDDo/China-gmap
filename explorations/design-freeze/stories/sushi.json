@@ -13,8 +13,8 @@
    "lines": [
     {
      "k": "在",
-     "zh": "小时候，他和同乡陈太初一起跟道士张易简读书。",
-     "en": "As a boy he studied with the Daoist Zhang Yijian, alongside Chen Taichu of the same town.",
+     "zh": "早年，他和同乡陈太初一起跟道士张易简读书。",
+     "en": "Early on he studied with the Daoist Zhang Yijian, alongside Chen Taichu of the same town.",
      "q": "眉山人 初與蘇軾同學於道士張易簡",
      "with": 47744
     },
@@ -36,8 +36,8 @@
    "lines": [
     {
      "k": "在",
-     "zh": "他生在这里。父亲苏洵、弟弟苏辙和他，后来并称「三苏」。",
-     "en": "He was born here. His father Su Xun, his brother Su Zhe and he came to be known together as the Three Sus.",
+     "zh": "他生在这里。父亲苏洵、弟弟苏辙和他，后来都以文章出名，人称「三苏」。",
+     "en": "He was born here. He, his father Su Xun and his brother Su Zhe all became famous writers, remembered together as the Su family of letters.",
      "wild": true
     }
    ]
@@ -52,7 +52,7 @@
     {
      "k": "来",
      "zh": "父亲带着他和弟弟出蜀赶考，先到成都拜见益州知州张方平。",
-     "en": "His father took him and his brother out of Sichuan to sit the examinations, calling first on Zhang Fangping, the governor at Chengdu.",
+     "en": "His father took him and his brother out of Sichuan to sit the examinations; on the way they called on Zhang Fangping, the governor at Chengdu.",
      "wild": true
     }
    ]
@@ -67,7 +67,7 @@
     {
      "k": "在",
      "zh": "他们北上到了京城开封。他考中进士，主考官欧阳修读了他的文章，大为惊喜。",
-     "en": "They went north to the capital, Kaifeng. He passed the palace examination; the chief examiner, Ouyang Xiu, was delighted by his essay.",
+     "en": "They went north to the capital, Kaifeng. He passed the jinshi examination; Ouyang Xiu, who ran it at the Ministry of Rites, was delighted by his essay.",
      "wild": true
     }
    ]
@@ -120,8 +120,8 @@
    "lines": [
     {
      "k": "来",
-     "zh": "他通过制科考试，被派到凤翔府做签书判官，第一次在外做官。",
-     "en": "After passing the decree examination he was sent to Fengxiang as an assistant prefectural judge: his first post away from the capital.",
+     "zh": "他通过制科考试，被派到凤翔府做签书判官，从此开始在外做官。",
+     "en": "After passing the decree examination he was sent to Fengxiang as an assistant prefectural judge: the start of his career in the provinces.",
      "wild": true
     }
    ]
@@ -317,7 +317,7 @@
     },
     {
      "k": "在",
-     "zh": "徐州州学教授舒焕常和他饮酒论诗，极为相得。",
+     "zh": "徐州州学教授舒焕和他饮酒论诗，极为相得。",
      "en": "Shu Huan, who taught at the Xuzhou school, drank and talked poetry with him; they got on famously.",
      "q": "官徐州教授 時蘇軾守徐 詩酒談讌極相歡",
      "with": 49213
@@ -370,10 +370,16 @@
     },
     {
      "k": "在",
-     "zh": "他被关进监狱，处境非常危险，没有人敢替他求情。",
-     "en": "He was thrown into prison; his life was in danger, and no one dared plead for him.",
+     "zh": "他被关进监狱，处境非常危险，一时没有人敢替他求情。",
+     "en": "He was thrown into prison; his life was in danger, and at first no one dared plead for him.",
      "q": "蘇軾下獄 勢危甚 無敢求者",
      "with": 1760
+    },
+    {
+     "k": "在",
+     "zh": "王安礼却站了出来，替他向皇帝说情。",
+     "en": "Wang Anli, though, spoke up for him to the emperor.",
+     "wild": true
     },
     {
      "k": "去",
@@ -428,7 +434,7 @@
     {
      "k": "在",
      "zh": "《念奴娇·赤壁怀古》和前后《赤壁赋》都写在这里。",
-     "en": "The lyric “Remembering the Past at Red Cliff” and his two Red Cliff rhapsodies were written here.",
+     "en": "The lyric “Remembering the Past at Red Cliff” and his rhapsodies on Red Cliff were written here.",
      "wild": true
     },
     {
@@ -563,15 +569,15 @@
    "lines": [
     {
      "k": "在",
-     "zh": "通判杨蟠是他的副手，两人诗词唱和最多。",
-     "en": "His vice-prefect, Yang Pan, was the friend he exchanged the most poems with.",
+     "zh": "通判杨蟠是他的副手，和他写了许多唱和的诗词。",
+     "en": "His vice-prefect, Yang Pan, exchanged a great many poems with him.",
      "q": "蘇軾知杭州 蟠通判州事 與軾倡酬居多",
      "with": 2020
     },
     {
      "k": "在",
-     "zh": "元宵节看灯的晚上，他特地去拜访清贫自守的僧人可久。",
-     "en": "On the night of the Lantern Festival he went to call on Kejiu, a monk who kept to his bare cell.",
+     "zh": "元宵节看灯的晚上，他曾去拜访清贫自守的僧人可久。",
+     "en": "On the night of the Lantern Festival he once called on Kejiu, a monk who kept to his bare cell.",
      "q": "清介自守 蘇軾守錢塘 元夕觀燈 嘗詣其室",
      "with": 53114
     },
@@ -587,7 +593,7 @@
     },
     {
      "k": "在",
-     "zh": "他疏浚西湖，用挖出的葑泥筑起一道长堤，后人叫它「苏堤」。",
+     "zh": "他疏浚西湖，用挖出的葑泥筑起长堤，后人叫它「苏堤」。",
      "en": "He dredged the West Lake and built a causeway from the weed and mud: the Su Causeway, as it came to be called.",
      "wild": true
     },
@@ -665,8 +671,8 @@
    "lines": [
     {
      "k": "在",
-     "zh": "扬州石塔院的僧人戒是他的老朋友；这时他来镇守扬州。",
-     "en": "The monk Jie of the Stone Pagoda temple in Yangzhou was an old friend; now Su Shi came to govern the city.",
+     "zh": "扬州石塔院的僧人戒和他交好；这时他来镇守扬州。",
+     "en": "The monk Jie of the Stone Pagoda temple in Yangzhou was a friend of his; now Su Shi came to govern the city.",
      "q": "住揚州石塔院 蘇軾與之善 及軾鎮維揚",
      "with": 52951
     },
@@ -709,7 +715,7 @@
     },
     {
      "k": "去",
-     "zh": "新党重新掌权，他被一贬再贬，发往岭南。",
+     "zh": "新党重新掌权，他接连被贬，发往岭南。",
      "en": "With the reformers back in power he was demoted again and again, and sent south beyond the mountains.",
      "wild": true
     }
@@ -726,7 +732,7 @@
     {
      "k": "去",
      "zh": "他先被降职去做英州知州；还没走到，又接到再贬的命令。",
-     "en": "First he was demoted to prefect of Yingzhou (in Guangdong); before he got there, a further demotion overtook him.",
+     "en": "He was demoted to prefect of Yingzhou (in Guangdong); before he got there, a further demotion overtook him.",
      "wild": true
     }
    ]
@@ -762,8 +768,8 @@
     },
     {
      "k": "在",
-     "zh": "住在白鹤峰东边的翟逢亨常和他来往。",
-     "en": "Zhai Fengheng, who lived east of White Crane Peak, often visited him.",
+     "zh": "住在白鹤峰东边的翟逢亨和他有过往来。",
+     "en": "Zhai Fengheng, who lived east of White Crane Peak, exchanged visits with him.",
      "q": "居白鶴峰東 蘇軾謫惠時 嘗與往還",
      "with": 50020
     },
@@ -839,7 +845,7 @@
     {
      "k": "在",
      "zh": "他先被移到廉州安置。",
-     "en": "He was first moved to Lianzhou.",
+     "en": "To begin with he was moved to Lianzhou.",
      "wild": true
     }
    ]
@@ -859,15 +865,16 @@
     },
     {
      "k": "去",
-     "zh": "后来朝廷给了他一个挂名的闲职：提举成都玉局观。",
-     "en": "Later the court gave him a title with no duties: superintendent of the Yuju Daoist temple in Chengdu.",
+     "zh": "后来朝廷让他提举成都玉局观。",
+     "en": "Later the court made him superintendent of the Yuju Daoist temple in Chengdu.",
      "q": "提舉成都玉局觀",
      "rec": [
       0,
       "官",
       1101,
       "提舉宮觀"
-     ]
+     ],
+     "ref": "蘇轍《亡兄子瞻端明墓誌銘》"
     }
    ]
   },
