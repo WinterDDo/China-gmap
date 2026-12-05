@@ -16,7 +16,7 @@ import city_pages  # noqa: E402
 API = ROOT / "explorations/design-freeze/api"
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1"
 GOOD = {"v": 1, "id": "abc123def4567890", "page": "city", "lang": "en", "ref": "search", "host": "google.com",
-        "utm": "", "dev": "m", "steps": ["map", "city"]}
+        "utm": "", "dev": "m", "steps": ["map", "city"], "secs": 42}
 
 
 def clean(body, headers=None):
@@ -31,7 +31,8 @@ def clean(body, headers=None):
 def test_a_good_record_keeps_only_what_the_about_page_lists():
     row = clean(GOOD)
     assert row == {"id": GOOD["id"], "page": "city", "lang": "en", "ref": "search", "host": "google.com",
-                   "dev": "m", "country": "DE", "steps": ["city", "map"]}
+                   "dev": "m", "country": "DE", "steps": ["city", "map"], "seq": ["map", "city"], "secs": 42,
+                   "items": []}
     assert clean(json.dumps(GOOD))["id"] == GOOD["id"]                    # sendBeacon sends it as text
 
 
@@ -70,8 +71,57 @@ def test_the_server_knows_every_action_and_page_the_pages_send():
     assert {"home", "city", "province", "cities", "about", "other"} == pages
 
 
-def test_the_dashboard_answers_sums_only_and_needs_a_key():
+def test_what_was_opened_is_kept_only_as_city_province_and_person_codes():
+    items = ["c:330100", "v:33", "p:3767"]
+    assert clean({**GOOD, "items": items})["items"] == items
+    for bad in (["c:3301"], ["x:330100"], ["p:abc"], ["c:330100 "], [330100], "c:330100", ["c:330100"] * 31):
+        assert clean({**GOOD, "items": bad}) is None, bad
+
+
+def test_the_page_only_sends_items_the_server_will_accept():
+    src = (API / "_visit.js").read_text(encoding="utf-8")
+    server = re.search(r"const ITEM = /(.*?)/;", src).group(1)
+    assert "/" + server + "/.test(t)" in city_pages.VISIT_COUNT    # one odd id must not drop a whole record
+    app = (ROOT / "explorations/design-freeze/index.html").read_text(encoding="utf-8")
+    assert {"c", "p"} <= set(re.findall(r'jsItem\("(\w)"', app))
+    # the about page promises the hometown never reaches our server: opening it is not recorded
+    assert '!home && id !== dHome()) jsItem("c", id)' in app and "selectCity(id, true, true)" in app and 'id !== M.home) jsItem("c", id)' in app
+
+
+def test_on_screen_time_is_a_whole_number_of_seconds_capped_at_an_hour():
+    assert clean({**GOOD, "secs": 99999})["secs"] == 3600
+    assert clean({**GOOD, "secs": -3})["secs"] is None and clean({**GOOD, "secs": "9"})["secs"] is None
+    assert clean({k: v for k, v in GOOD.items() if k != "secs"})["secs"] is None       # pages cached from before: unknown
+
+
+def test_the_dashboard_answers_groups_only_and_only_to_the_owner():
     src = (API / "stats.js").read_text(encoding="utf-8")
-    assert "'city' = ANY(steps)" in src and "ARRAY['city','map']" not in src    # opened a city means a city
-    assert "timingSafeEqual" in src and "STATS_KEY" in src and "key.length < 8" in src
-    assert "SELECT *" not in src and " id" not in src.split("const DEEP")[1]     # no row, no id leaves
+    assert "who(req)" in src and "STATS_KEY" not in src and "authorization" not in src.lower()   # no password any more
+    q = src.split("`SELECT")[1].split("GROUP BY")[0]
+    assert "SELECT *" not in src and " id" not in q and "count(*)" in q                       # groups, never a row or an id
+
+
+def auth(js):
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    env = {"GITHUB_CLIENT_SECRET": "x" * 40, "STATS_KEY": "abcdefgh12", "PATH": "/usr/bin:/bin:/usr/local/bin"}
+    pre = f"const A = require({json.dumps(str(API / '_auth.js'))}); const res = {{ h: {{}}, getHeader(k) {{ return this.h[k]; }}, setHeader(k, v) {{ this.h[k] = v; }} }};"
+    return json.loads(subprocess.run(["node", "-e", pre + js], capture_output=True, text=True, check=True, env=env).stdout)
+
+
+def test_only_the_owners_signed_cookie_gets_in():
+    out = auth("""
+      const cookieOf = (u) => { const r = { ...res, h: {} }; A.issue(r, u); return r.h["Set-Cookie"][0]; };
+      const c = cookieOf({ id: A.OWNER_ID, login: "WinterDDo" }), v = c.split(";")[0];
+      const other = cookieOf({ id: 1, login: "someone" }).split(";")[0];
+      const forged = v.slice(0, -3) + (v.slice(-3) === "AAA" ? "BBB" : "AAA");
+      const ask = (cookie) => !!A.who({ headers: { cookie } });
+      process.stdout.write(JSON.stringify({ attrs: c, owner: ask(v), other: ask(other), forged: ask(forged), none: ask("") }));""")
+    assert out["owner"] and not out["other"] and not out["forged"] and not out["none"]
+    for flag in ("HttpOnly", "Secure", "SameSite=Lax", "Path=/api"):
+        assert flag in out["attrs"]
+
+
+def test_sign_in_is_off_until_github_is_set_up():
+    out = auth("""process.env.GITHUB_CLIENT_SECRET = ""; process.stdout.write(JSON.stringify({ s: A.secret() }));""")
+    assert out["s"] is None

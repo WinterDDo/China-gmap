@@ -606,3 +606,11 @@
 - 谁定的：用户（2026-12-05，选择题 D；看过对照图 `explorations/interaction-options/sheets/own-analytics-sheet.jpg` 选「可以上线」）；做法 Claude；一轮独立复查后改了 map 只在城市页记、刷新不算新进来、不留 utm、时间只到小时、每天写入上限
 - 出处：会话 session_01DGeZrZ4D1qiU5ASMEWQ9C3；`docs/plans/2026-12-05-own-analytics.md`
 - 相关文件：docs/plans/2026-12-05-own-analytics.md
+
+### 2026-12-05 · 看板用 GitHub 登录，并记下看了哪座城、哪位古人
+- 决定：看板改为「用 GitHub 登录」，只认负责人的 GitHub 账号，口令登录拿掉；访问记录多记做事先后、在屏幕上的秒数，以及打开了哪座城、哪个省、哪位古人（只是计数，不和任何人挂钩，不记成绩）。关于页隐私说明同步改。
+- 为什么：用户要按使用习惯决定加强哪个功能，要更专业、更方便的登录，担心看板被人找到（页面是空壳，数据只在验过身份后给）。
+- 放弃了：只记「打开了城市」不记哪一座（看不出内容偏好）；把看了什么和某个访客串起来（违背不认人的承诺）。
+- 谁定的：用户（2026-12-05，选择题「记，但不和人挂钩」）；做法 Claude。
+- 出处：会话 session_01DGeZrZ4D1qiU5ASMEWQ9C3；`docs/plans/2026-12-05-own-analytics.md`「第二版」
+- 相关文件：docs/plans/2026-12-05-own-analytics.md

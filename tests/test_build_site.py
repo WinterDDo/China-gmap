@@ -94,11 +94,11 @@ def test_every_page_counts_visits_once_and_only_on_chinamap_app(site):
 
 
 def test_the_owners_dashboard_is_private(site):
-    """stats.html (2026-12-05) is the owner's: not counted, not in the sitemap, not indexed, and it needs the key."""
+    """stats.html (2026-12-05) is the owner's: not counted, not in the sitemap, not indexed, and only the owner's GitHub sign-in opens it."""
     page = text_of(site / "stats.html")
     assert city_pages.VISIT_COUNT not in page and 'name="robots" content="noindex' in page
     assert "stats" not in (site / "sitemap.xml").read_text(encoding="utf-8")
-    assert "Authorization" in page and "/api/stats" in page
+    assert "/api/auth/login" in page and "/api/stats" in page and "localStorage" not in page and "sessionStorage" not in page
 
 
 # what each counted action is called on the about page; a new action needs a line here and on the page
