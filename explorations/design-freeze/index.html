@@ -3736,7 +3736,7 @@ function initMob() { const el = $("[data-mmap]"); if (!el) return;
     else if (k === "gx-share") { const g = M.gx; GXT.forEach(clearTimeout); M.shareEd = { city: g.city, ed: g.ed, hand: g.hand }; M.city = g.city; M.gx = null; if (M.ob === 2) { M.ob = 3; M.coach = 0; } M.shareKind = "share"; M.modal = "share"; renderMob(); }
     else if (k === "tasks") { M.tab = "me"; renderMob(); mPush(); }
     else if (k === "ob-done") { M.ob = 3; M.coach = 1; M.sheet = "peek"; mSelect(M.home); langFlush(); } else if (k === "skip-ob") { M.ob = 3; M.coach = 1; renderMob(); if (MAPP) flyTo(MAPP, { ...MAPP.home }, 500); langFlush(); }
-    else if (k === "person-back") { M.person = null; M.page = null; renderMob(); if (MAPP && M.city) flyTo(MAPP, mTarget(BYID.get(M.city), 2.6), RM() ? 0 : 700); }
+    else if (k === "person-back") { M.person = null; M.page = null; renderMob(); mPush(); if (MAPP && M.city) flyTo(MAPP, mTarget(BYID.get(M.city), 2.6), RM() ? 0 : 700); }
     else if (k === "coach-next") { M.coach = M.coach >= 3 ? 0 : M.coach + 1; renderMob(); }
     else if (k === "onboard" || k === "restart") { Object.assign(M, { tab: "map", ob: 0, home: null, homeCounty: null, county: null, city: null, sheet: "peek", coach: 0, q: "", modal: null }); renderMob(); if (MAPP) flyTo(MAPP, { ...MAPP.home }, 600); } });
   document.addEventListener("input", e => { if (e.target.matches && e.target.matches("[data-mq]")) { M.q = e.target.value; const pos = e.target.selectionStart; renderMob(); const i = $("[data-mq]"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } }); }
@@ -3858,12 +3858,25 @@ function mFixHTML() { const c = M.city && BYID.get(M.city);
 function mWxTop() { return M.wx ? `<div class="m-wx"><button aria-label="${ZH("关闭", "Close")}">✕</button><b>${ZH("江山图鉴 · 你的城市排第几", "Jiangshan Atlas")}</b><button data-m="wx-more" aria-label="${ZH("更多", "More")}">···</button></div>` : ""; }
 function mWxGuide() { return M.wxGuide ? `<div class="m-wxguide" data-m="wx-close"><div class="arrow"></div><b>${ZH("点右上角 ··· ", "Tap ··· at top right")}</b><span>${ZH("发送给朋友，或分享到朋友圈", "to send to a friend or post to Moments")}</span><div class="m-wxcard"><div><b>${ZH(`${cname(BYID.get(M.city || M.home || "540400"))}：被低估的宝藏小城？`, `${cname(BYID.get(M.city || M.home || "540400"))}: an underrated gem?`)}</b><span>${ZH("点开看它在全国排第几 · 江山图鉴", "See where it ranks · Jiangshan Atlas")}</span></div><canvas data-art="${M.city || M.home || "540400"}" width="120" height="120"></canvas></div><span class="note" style="color:#f6efe0">${ZH("↑ 朋友在聊天里看到的卡片", "↑ what friends see in chat")}</span><button class="btn">${ZH("知道了", "Got it")}</button></div>` : ""; }
 /* ---- deep links & back ---- */
-function mHash() { const p = ["m", M.tab]; if (M.view) p.push("v-" + M.view); if (M.city) p.push(M.city); if (M.sheet === "full") p.push("full"); if (M.view === "rank") p.push(M.rankK); return "#" + p.join("/"); }
+/* every screen has its own address (2026-12-05, first batch of "smoother than an app"): a link sent to a friend opens the
+   same city, county, province, person and story page, and the browser's back button steps back one screen */
+function mHash() { const p = ["m", M.tab]; if (M.view) p.push("v-" + M.view); if (M.city) p.push(M.city); else if (M.prov && M.tab === "map") p.push("p-" + M.prov);
+  if (M.city && M.county) p.push("k-" + M.county); if (M.person) p.push("h-" + M.person); if (M.person && M.page != null) p.push("pg-" + M.page);
+  if (M.sheet === "full" && !M.person) p.push("full"); if (M.view === "rank") p.push(M.rankK); return "#" + p.join("/"); }
 function mPush() { if (M.restoring) return; const h = mHash(); if (location.hash !== h) try { history.pushState({ m: 1 }, "", h); } catch (e) { } }
 function mRestore(h) { const p = (h || "").replace(/^#/, "").split("/"); if (p[0] !== "m") return false; M.restoring = true; M.ob = 3; M.coach = 0; M.tab = p[1] || "map"; M.view = null; M.city = null; M.sheet = "peek";
-  for (const x of p.slice(2)) { if (x.startsWith("v-")) M.view = x.slice(2); else if (BYID.has(x)) M.city = x; else if (x === "full") M.sheet = "full"; else if (RANKS.some(r => r[0] === x)) M.rankK = x; }
+  M.prov = null; M.county = null; M.person = null; M.page = null; let person = null, page = null;
+  for (const x of p.slice(2)) { if (x.startsWith("v-")) M.view = x.slice(2); else if (BYID.has(x)) M.city = x; else if (x === "full") M.sheet = "full"; else if (RANKS.some(r => r[0] === x)) M.rankK = x;
+    else if (/^p-\d\d$/.test(x) && provCities(x.slice(2)).length) M.prov = x.slice(2); else if (/^k-\d{6}$/.test(x)) M.county = x.slice(2); else if (/^h-\d+$/.test(x)) person = x.slice(2); else if (/^pg-\d+$/.test(x)) page = +x.slice(3); }
   if (!M.city && M.sheet === "full") M.sheet = "peek";   // 5.26: a link to a city we do not have opened a blank page
-  renderMob(); if (M.city && MAPP && MAPP.home && BYID.get(M.city)) flyTo(MAPP, mTarget(BYID.get(M.city), 2.6), 0); M.restoring = false; return true; }   // on a reload the map is not laid out yet
+  if (M.city) M.prov = BYID.get(M.city).prov; else M.county = null;
+  renderMob(); const c = M.city && BYID.get(M.city);
+  const fly = () => { if (!MAPP || !MAPP.home) return; if (c) flyTo(MAPP, prefFit(MAPP, c, 9, [8, 104, 374, 330]) || mTarget(c, 2.6), 0); else if (M.prov) { const b = provBox(M.prov); if (b) flyTo(MAPP, boxFit(MAPP, b, [0, 100, 390, MH() - 100 - 84 - Math.min(210, MPEEK())], 6), 0); } };
+  if (MAPP && MAPP.home) fly(); else setTimeout(fly, 0);      // opened from a link: the map is laid out just after this
+  M.restoring = false;
+  // a person (and a page of their story book) needs the people file, which loads on demand: open them when it is in
+  if (person && M.city) peopleLoad().then(d => { if (!d || !d.people[person] || location.hash !== h) return; M.restoring = true; mPersonGo(person); if (page != null) pageGo(page, true); M.restoring = false; });
+  return true; }   // on a reload the map is not laid out yet
 function mBack() { if (M.exp || M.fix) { M.exp = null; M.fix = null; } else if (M.modal) M.modal = null; else if (M.view) M.view = null; else if (M.sheet === "book") { M.page = null; M.sheet = "full"; } else if (M.sheet === "full") M.sheet = "peek"; else if (M.city) M.city = null; else if (M.tab !== "map") M.tab = "map"; renderMob(); mPush(); }
 let DLS = null; (async () => { try { if (window.claude && window.claude.use) DLS = await window.claude.use("downloads"); } catch (e) { DLS = null; } })();
 window.__jsatlas = { map: () => MAPP, state: () => M, desk: () => APPS[0], pool: id => poolOf(BYID.get(id)), poolLoad,
@@ -3978,7 +3991,7 @@ function cvCounties(app, ctx, u, v, sel) { const d = cntGet(sel); if (!d) return
   ctx.restore(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-mcounty],[data-dcounty]"); if (!b) return; const mob = b.dataset.mcounty != null, code = mob ? b.dataset.mcounty : b.dataset.dcounty, st = mob ? M : S, cid = mob ? M.city : S.city, c = BYID.get(cid); if (!c) return;
   const home = cid === (mob ? M.home : dHome()); st.county = st.county === code && !home ? null : code; if (home) { st.homeCounty = st.homeCounty === code ? null : code; st.county = st.homeCounty; if (mob) mSave(); }
-  if (mob) renderMob(); else renderPanels(false); const app = mob ? MAPP : APPS[0]; if (app && app.view) { if (app.zoom() < 2.1) flyTo(app, prefFit(app, c, mob ? 9 : 6.5, mob ? MFREE() : undefined) || viewOn(app, c, 2.4)); else frame(app); } snd("stamp"); });
+  if (mob) { renderMob(); mPush(); } else renderPanels(false); const app = mob ? MAPP : APPS[0]; if (app && app.view) { if (app.zoom() < 2.1) flyTo(app, prefFit(app, c, mob ? 9 : 6.5, mob ? MFREE() : undefined) || viewOn(app, c, 2.4)); else frame(app); } snd("stamp"); });
 /* ---------- 抽卡 ---------- */
 let GXT = [];
 function gachaStart(cityId) { const c = BYID.get(cityId); if (!c) return; const ed = rollEd(), prev = M.gx && M.gx.city === cityId ? M.gx.hand : M.lastHand && M.lastHand.city === cityId ? M.lastHand.hand : null; M.eds = M.eds || {}; M.eds[cityId] = edSet(c) | (1 << ed); const day = new Date().toLocaleDateString("sv"); if (!M.draw || M.draw.d !== day) M.draw = { d: day, n: 0 }; M.draw.n++;
@@ -4432,7 +4445,7 @@ function personHTML(c, id = D16.person, pg = D16.page) { const p = D16.people &&
 /* turn to page v ("list" closes the book) on the desk or the phone; the map frames the leg from the stop before */
 function pageGo(v, phone) { const id = phone ? M.person : D16.person, p = D16.people && D16.people.people[id]; if (!p) return; if (v !== "list") window.jsCount && jsCount("story"); const stops = lifeStops(p), st = phone ? M : D16, old = st.page;
   st.page = v === "list" ? null : clamp(+v, 0, stops.length - 1); D16.pageDir = old != null && st.page != null && st.page < old ? "prev" : "next"; D16.tp = performance.now();
-  if (phone) { M.sheet = st.page == null ? "full" : "book"; renderMob(); } else renderPanels(false);
+  if (phone) { M.sheet = st.page == null ? "full" : "book"; renderMob(); mPush(); } else renderPanels(false);
   const sc = phone ? $("[data-msheet] .m-sc", mRoot()) : $("[data-panel]:not([hidden]) .cp-body"); if (sc) sc.scrollTop = 0;
   snd("flip"); const app = phone ? MAPP : APPS[0], s = st.page != null && stops[st.page]; if (!app) return;
   if (s) { const c = BYID.get(s.id), b = stops[st.page - 1] && !s.u ? BYID.get(stops[st.page - 1].id) : c, area = phone ? [24, 96, 342, MBOOK() - 96 - 14] : null;
@@ -4534,7 +4547,7 @@ function mProvHTML() { const pid = M.prov, cs = provCities(pid).slice().sort((x,
     <div class="st-hits">${cs.slice(0, 12).map(c => `<button class="chip" data-mgo="${c.id}">${cname(c)}</button>`).join("")}</div><p class="note" style="margin:0">${ZH("点地图上省里的一座城，或点上面的名字；点海回到全国", "Tap a city in the province or a name above; tap the sea for the whole country")}</p></div>`; }
 function mPeopleHTML(c, n) { const h = peopleHTML(c, n); return h.replace(/data-person=/g, "data-mperson="); }
 function mPersonHTML(c) { return personHTML(c, M.person, M.page).replace(/data-goto-stop=/g, "data-mstop=").replace(/data-page=/g, "data-mpage=").replace('data-d16="city"', 'data-m="person-back"'); }
-function mPersonGo(id) { window.jsItem && jsItem("p", id); window.jsCount && jsCount("person"); M.person = id; M.page = null; D16.t0 = performance.now(); M.sheet = "full"; renderMob(); const p = D16.people && D16.people.people[id]; if (!p || !MAPP) return;
+function mPersonGo(id) { window.jsItem && jsItem("p", id); window.jsCount && jsCount("person"); M.person = id; M.page = null; D16.t0 = performance.now(); M.sheet = "full"; renderMob(); mPush(); const p = D16.people && D16.people.people[id]; if (!p || !MAPP) return;
   const pts = lifeStops(p).map(s => BYID.get(s.id)); if (pts.length) flyTo(MAPP, boxFit(MAPP, [Math.min(...pts.map(c => c.x)), Math.min(...pts.map(c => c.y)), Math.max(...pts.map(c => c.x)), Math.max(...pts.map(c => c.y))], [0, 100, 390, MH() - 100 - 84 - Math.min(210, MPEEK())], 4), RM() ? 0 : 900);
   if (!RM()) { const step = now => { frame(MAPP); if (now - D16.t0 < 2200 && M.person === id) requestAnimationFrame(step); }; requestAnimationFrame(step); } snd("flip"); }
 /* 5.25: the first screen offers the other language, named in that language, before anything else is asked */
