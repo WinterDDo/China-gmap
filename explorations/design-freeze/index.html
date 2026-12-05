@@ -1256,6 +1256,15 @@ html[data-site] .m-sheet.peek .m-sc { -webkit-mask-image: linear-gradient(#000 c
 :root[data-site] .m-loading > b, :root[data-site] .m-loading > .note { opacity: 0; transition: opacity .25s var(--ease); }
 :root[data-site] .m-loading.inked > b, :root[data-site] .m-loading.inked > .note { opacity: 1; }
 .m-loading.leaving { opacity: 0; transition: opacity .28s var(--ease); pointer-events: none; }
+/* 2026-12-05 morph: the red banner tapped on the map (or the picture on a start card) becomes the city's seal in the
+   panel, instead of the panel just appearing (the browser's view transitions; skipped where unsupported or motion is
+   reduced). On the map only the seal moves; from the welcome card the page also fades into the map. */
+:root.vt-still::view-transition-old(root), :root.vt-still::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }   /* the welcome card fades into the map */
+:root.vt-on .m-head > .seal { view-transition-name: city-seal; }
+::view-transition-group(city-seal) { animation-duration: .46s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(city-seal), ::view-transition-new(city-seal) { animation-duration: .46s; height: 100%; object-fit: fill; }
+.vt-ghost { position: fixed; z-index: 2147483000; pointer-events: none; view-transition-name: city-seal; }
 .m-srch { display: grid; gap: 12px; }
 .m-srch-bar { display: flex; gap: 4px; align-items: center; margin-left: -10px; }
 .m-srch-bar .field { flex: 1; height: 44px; border-radius: 22px; }
@@ -3699,8 +3708,22 @@ function bindMobMap(a) { const cv = a.canvas; let drag = null, moved = 0, pinch 
     for (const h of a.hits) { if (!h.city) continue; if (h.rect) { const [rx, ry, rw, rh] = h.rect; if (X >= rx && X <= rx + rw && Y >= ry && Y <= ry + rh) { best = h; break; } continue; } const d = Math.hypot(h.x - X, h.y - Y); if (d < Math.max(h.r, 16 * a.u) && d < bd) { bd = d; best = h; } }
     // at the whole-country view a fingertip covers several labels: a tap opens the province first, as anywhere else on land
     if (best && M.tab === "map" && !M.city && !M.prov && a.zoom() < 1.6) best = null;
-    if (best) { spatterAt(e.clientX, e.clientY, 12); mSelect(best.city.id); } else if (M.tab === "map") mTapLand(a, X, Y); });
+    if (best) { spatterAt(e.clientX, e.clientY, 12); const id = best.city.id, bx = best.rect || [best.x - best.r, best.y - best.r, 2 * best.r, 2 * best.r];
+      if (id === M.city) mSelect(id); else mMorph(cv, bx, () => mSelect(id)); } else if (M.tab === "map") mTapLand(a, X, Y); });
   cv.addEventListener("wheel", e => { const [x, y] = loc(e); mapWheel(a, e, x, y, cv.width / cv.getBoundingClientRect().width); }, { passive: false }); }
+/* the morph: a copy of the pixels the person tapped stands where they tapped, carries the seal's name, and the browser
+   moves and reshapes it into the panel's seal. src = a canvas, box = [x, y, w, h] in its pixels. */
+function mMorph(src, box, go, still = true) {
+  if (!document.startViewTransition || RM() || !src || !box || document.documentElement.classList.contains("vt-on")) return go();
+  const r = src.getBoundingClientRect(), k = src.width / r.width, [x, y, w, h] = box; if (!(w > 2 && h > 2)) return go();
+  const g = document.createElement("canvas"); g.width = Math.round(w); g.height = Math.round(h); g.className = "vt-ghost";
+  try { g.getContext("2d").drawImage(src, x, y, w, h, 0, 0, g.width, g.height); } catch (e) { return go(); }
+  Object.assign(g.style, { left: r.left + x / k + "px", top: r.top + y / k + "px", width: w / k + "px", height: h / k + "px" });
+  const had = document.querySelector(".m-head > .seal"); if (had) had.style.viewTransitionName = "none";   // only one seal may carry the name
+  document.body.appendChild(g); const root = document.documentElement;
+  let t; try { t = document.startViewTransition(() => { g.remove(); root.classList.add("vt-on"); go(); }); } catch (e) { g.remove(); return go(); }
+  root.classList.add("vt-on");  // before the old picture is taken: the old seal, if any, has already given up the name
+  if (still) root.classList.add("vt-still"); t.finished.finally(() => root.classList.remove("vt-on", "vt-still")); }
 function mSelect(id, zoom = 2.6, county) { if (window.jsItem && id !== M.home) jsItem("c", id);   /* the hometown stays in the browser (about page) */ const c = BYID.get(id); if (!c) return; M.tab = M.tab === "album" ? "album" : "map"; M.city = id; M.prov = c.prov; M.person = null; M.flows = false; D16.q = null; M.county = county || (id === M.home ? M.homeCounty || null : null); M.sheet = "peek"; M.view = null; mVisit(id); renderMob("count"); mPush(); snd("pluck"); if (MAPP) flyTo(MAPP, prefFit(MAPP, c, 9, [8, 104, 374, 330]) || mTarget(c, zoom), RM() ? 0 : 700); }
 function mStamp() { const c = BYID.get(M.city); if (!c || AL.got.includes(c.id)) return; AL.got.push(c.id); window.jsCount && jsCount("stamp"); AL.newest = c.id; AL.t0 = performance.now(); const before = new Set(AL.done); achs().forEach(a => { if (a.ids.length && a.ids.every(id => AL.got.includes(id))) AL.done.add(a.id); }); stSave();
   const un = [...AL.done].filter(x => !before.has(x)); snd("stamp"); spatter($("[data-m=stamp]"), 16); mTask("stamp"); renderMob(); full(MAPP); renderAlbum(); if (!un.length) setTimeout(() => mToast(`${seal("打卡")}<span>${ZH(`已打卡 ${c.n} · 共 ${AL.got.length} 城。下一步：拉它去 PK，或晒一晒`, `Stamped ${c.en} · ${AL.got.length} total. Next: PK it or share`)}</span>`, 3000), 500);
@@ -3717,7 +3740,7 @@ function initMob() { const el = $("[data-mmap]"); if (!el) return;
     if (b.dataset.mtab) { M.tab = b.dataset.mtab; M.view = null; if (M.tab !== "map") M.sheet = "peek"; renderMob("count"); mPush(); snd("tick"); if (MAPP) { MAPP.hoverPref = -1; full(MAPP); } return; }
     if (b.dataset.mgo) { M.tab = "map"; mSelect(b.dataset.mgo, 2.6, b.dataset.mcty); return; }
     if (b.dataset.mob) { mObPick(b.dataset.mob, b.dataset.mobc); return; }
-    if (b.dataset.mob16) { M.ob = 3; M.coach = 0; M.q = ""; mSelect(b.dataset.mob16); langFlush(); return; }
+    if (b.dataset.mob16) { const art = b.querySelector("canvas"); mMorph(art, art && [0, 0, art.width, art.height], () => { M.ob = 3; M.coach = 0; M.q = ""; mSelect(b.dataset.mob16); langFlush(); }, false); return; }
     if (b.dataset.mperson) { mPersonGo(b.dataset.mperson); return; }
     if (b.dataset.mstop) { const c = BYID.get(b.dataset.mstop); if (c && MAPP) { M.sheet = "peek"; renderMob(); flyTo(MAPP, mTarget(c, 3), RM() ? 0 : 800); } return; }
     if (b.dataset.m6pick) { if (G6.picked != null) return; const q = G6.qs[G6.i], w = gwin(q), ok = b.dataset.m6pick === w; G6.picked = b.dataset.m6pick; G6.res[G6.i] = ok; G6.streak = ok ? G6.streak + 1 : 0; G6.best = Math.max(G6.best, G6.streak); stGuess(G6); snd("stamp"); renderMob("count"); setTimeout(() => { spatter($("[data-mview] .stampmark"), 18, ok ? "#b23a2b" : "#2b231d"); snd(ok ? "ok" : "no"); }, 250); return; }
