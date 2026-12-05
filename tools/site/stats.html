@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>江山图鉴 · 访问看板</title>
+<!-- The owner's dashboard for our own visit counts (docs/plans/2026-12-05-own-analytics.md). Not linked, not in the
+     sitemap, not counted. Opens with the STATS_KEY set in Vercel; the key is kept in this browser only. -->
+<style>
+  :root { --paper: #f6efe1; --ink: #2b2118; --soft: #68594b; --line: #d9ccb4; --bar: #3f6f6a; --red: #a8352a; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 0 0 8px; }
+  .sub { color: var(--soft); font-size: 13px; margin: 0 0 16px; }
+  .bar-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  button, input { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf0; color: var(--ink); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .card { background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .big { display: flex; gap: 24px; flex-wrap: wrap; } .big b { display: block; font-size: 28px; } .big span { color: var(--soft); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding: 3px 0; vertical-align: middle; }
+  td.n { text-align: right; width: 4em; white-space: nowrap; font-variant-numeric: tabular-nums; } td.f { width: 7.5em; }
+  td:first-child { max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; } td.b { width: 45%; }
+  .b i { display: block; height: 8px; background: var(--bar); border-radius: 4px; min-width: 2px; }
+  .err { color: var(--red); } .muted { color: var(--soft); font-size: 13px; }
+  .wide { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<main>
+<h1>访问看板</h1>
+<p class="sub">只数本站自己记的访问：一行一次打开页面，认不出人。「进来」指从站外进来的那一次（不含站内点来点去）。日期按北京时间。</p>
+<form class="bar-row" id="login" hidden>
+  <input id="key" type="password" placeholder="看板口令（Vercel 里的 STATS_KEY）" autocomplete="current-password" required>
+  <button>打开</button>
+</form>
+<div class="bar-row" id="ranges" hidden>
+  <button data-d="1">今天</button><button data-d="7" aria-pressed="true">7 天</button><button data-d="30">30 天</button><button data-d="90">90 天</button>
+  <button id="logout" type="button">退出</button>
+</div>
+<p id="msg" class="muted"></p>
+<div class="grid" id="out"></div>
+</main>
+<script>
+(function () {
+  var NAME = { home: "首页（地图）", city: "城市页", province: "省页", cities: "城市目录", about: "关于", other: "其他",
+    direct: "直接打开 / 不明", search: "搜索引擎", social: "社交和社区", other_ref: "其他网站",
+    m: "手机", d: "电脑", zh: "中文", en: "英文", "": "（不明）",
+    city_s: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home_s: "认家乡", share: "分享",
+    person: "看古人", story: "翻故事书", map: "从城市页进地图" };
+  var $ = function (s) { return document.querySelector(s); }, days = 7, store = window.localStorage;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function label(k, kind) { if (kind === "ref" && k === "other") return NAME.other_ref; if (kind === "step" && (k === "city" || k === "home")) return NAME[k + "_s"]; return NAME[k] != null ? NAME[k] : k; }
+  function table(title, rows, kind, wide) {
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
+    var body = rows.length ? rows.map(function (r) { return "<tr><td>" + esc(label(r.k, kind)) + "</td><td class=b><i style='width:" + (100 * r.n / max) + "%'></i></td><td class=n>" + r.n + "</td></tr>"; }).join("") : "<tr><td class=muted>这段时间还没有</td></tr>";
+    return "<section class='card" + (wide ? " wide" : "") + "'><h2>" + title + "</h2><table>" + body + "</table></section>";
+  }
+  function pct(a, b) { return b ? Math.round(100 * a / b) + "%" : "–"; }
+  function render(j) {
+    var entries = j.daily.reduce(function (s, r) { return s + r.entries; }, 0), loads = j.daily.reduce(function (s, r) { return s + r.n; }, 0);
+    var f = j.funnel.reduce(function (s, r) { s.l += r.landed; s.o += r.opened; s.d += r.deeper; s.s += r.shared; return s; }, { l: 0, o: 0, d: 0, s: 0 });
+    var html = "<section class='card wide'><div class=big><div><b>" + entries + "</b><span>次从站外进来</span></div><div><b>" + loads + "</b><span>次打开页面</span></div>" +
+      "<div><b>" + pct(f.o, f.l) + "</b><span>进来后打开了城市</span></div><div><b>" + pct(f.d, f.l) + "</b><span>再往深处看（档案、古人、PK…）</span></div><div><b>" + pct(f.s, f.l) + "</b><span>分享了</span></div></div></section>";
+    html += table("每天（从站外进来）", j.daily.map(function (r) { return { k: r.k.slice(5), n: r.entries }; }), "day", true);
+    html += table("从哪类页进来", j.pages, "page") + table("从哪来", j.refs, "ref") + table("来源网站（前十）", j.hosts, "host") + table("国家或地区（前十）", j.countries, "country");
+    html += table("手机还是电脑", j.devs, "dev") + table("语言", j.langs, "lang") + table("做过的事（次数）", j.steps, "step");
+    html += "<section class='card wide'><h2>按入口分的漏斗</h2><table><tr class=muted><td>入口</td><td class=n>进来</td><td class='n f'>开城市</td><td class='n f'>往深处</td><td class='n f'>分享</td></tr>" +
+      (j.funnel.length ? j.funnel.map(function (r) { return "<tr><td>" + esc(label(r.k, "page")) + "</td><td class=n>" + r.landed + "</td><td class='n f'>" + r.opened + " · " + pct(r.opened, r.landed) + "</td><td class='n f'>" + r.deeper + " · " + pct(r.deeper, r.landed) + "</td><td class='n f'>" + r.shared + " · " + pct(r.shared, r.landed) + "</td></tr>"; }).join("") : "<tr><td class=muted>这段时间还没有</td></tr>") + "</table></section>";
+    $("#out").innerHTML = html;
+  }
+  function load() {
+    var key = store.getItem("jsStatsKey");
+    if (!key) { $("#login").hidden = false; $("#ranges").hidden = true; $("#out").innerHTML = ""; $("#msg").textContent = ""; return; }
+    $("#login").hidden = true; $("#ranges").hidden = false; $("#msg").textContent = "读取中…";
+    fetch("/api/stats?days=" + days, { headers: { Authorization: "Bearer " + key }, cache: "no-store" }).then(function (r) {
+      return r.json().catch(function () { return { error: "bad" }; }).then(function (j) { j.status = r.status; return j; });
+    }).then(function (j) {
+      if (j.status === 401) { store.removeItem("jsStatsKey"); $("#msg").textContent = "口令不对，请重新输入。"; $("#login").hidden = false; $("#ranges").hidden = true; return; }
+      if (j.error === "no_key") { $("#msg").innerHTML = "<span class=err>网站还没设口令：在 Vercel 环境变量里加 STATS_KEY（至少 8 位），重新部署后再来。</span>"; return; }
+      if (j.error) { $("#msg").innerHTML = "<span class=err>读不到数据（数据库没连上或出错）。这不是 0：等一会儿再试，或告诉 Claude。</span>"; $("#out").innerHTML = ""; return; }
+      $("#msg").textContent = "最近 " + j.days + " 天 · " + new Date().toLocaleString("zh-CN");
+      render(j);
+    }).catch(function () { $("#msg").innerHTML = "<span class=err>网络出错，读不到数据。这不是 0。</span>"; });
+  }
+  $("#login").addEventListener("submit", function (e) { e.preventDefault(); store.setItem("jsStatsKey", $("#key").value.trim()); $("#key").value = ""; load(); });
+  $("#logout").addEventListener("click", function () { store.removeItem("jsStatsKey"); load(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-d]"), function (b) {
+    b.addEventListener("click", function () { days = +b.dataset.d; Array.prototype.forEach.call(document.querySelectorAll("[data-d]"), function (x) { x.setAttribute("aria-pressed", x === b); }); load(); });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

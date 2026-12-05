@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Only for the visit-count endpoints in api/ (docs/plans/2026-12-05-own-analytics.md); the site itself is static.",
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  }
+}

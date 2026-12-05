@@ -30,36 +30,61 @@ from pipeline.check import _is_quoted, _quoted_numbers  # noqa: E402  the same "
 
 SRC = os.path.join(ROOT, "explorations", "design-freeze", "data")
 SITE = "https://www.chinamap.app"
-# Anonymous visit counts (Vercel Web Analytics; the owner chose this 2026-12-02, docs/DECISIONS.md). Runs only on chinamap.app,
-# so previews, the GitHub Pages copy and local checks count nothing. No cookies; Vercel's visitor hash resets daily.
-# One page view per page load, sent by hand: the app keeps its views in the address after "#", and automatic tracking
-# would count every city opened as another view. Each action below is counted once per page load, with no details, and
-# the address is sent without "?" and "#" (a city page's map link carries ?city=…). Nothing is read from or stored in the
-# visitor's browser for counting (that would need a consent banner in Europe), so return visits are not counted.
+# Anonymous visit counts. Two counters, both only on chinamap.app, so previews, the GitHub Pages copy and local checks
+# count nothing; neither uses cookies or stores or reads anything in the visitor's browser (that would need a consent
+# banner in Europe), so return visits are not counted.
+# 1. Vercel Web Analytics (owner, 2026-12-02): one page view per page load, sent by hand (the app keeps its views after "#",
+#    and automatic tracking would count every city opened as another view); the address goes without "?" and "#".
+#    Its free plan drops the actions (jsCount), which is why there is a second counter.
+# 2. Our own (owner, 2026-12-05; docs/plans/2026-12-05-own-analytics.md): one record per page load, built in memory and
+#    sent to /api/v on the site itself: page type, language, where the visit came from (a kind and the referring site's
+#    host name only), phone or computer, utm_source, and which actions were done (never which city or score). Its id is
+#    random per page load and dies with the page. Sent once the page has been seen, after the first action, and when
+#    the page is hidden or left; the server merges them into one row (explorations/design-freeze/api/).
 # The about page says exactly this; change both together (tests/test_build_site.py holds the list).
 VISIT_COUNT = """<script>
 (function () {
   if (!/(^|\\.)chinamap\\.app$/.test(location.hostname)) return;
-  var w = window, once = {};
+  var w = window, d = document, once = {}, seen = 0, h = "", p = location.pathname, m = /^\\/(?:zh|en)\\/(city|province|cities)\\b/.exec(p);
+  var V = { v: 1, id: (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 16), ref: "direct", host: "", utm: "",
+    page: p === "/" || p === "/index.html" ? "home" : m ? m[1] : /^\\/about/.test(p) ? "about" : "other", dev: w.innerWidth < 768 ? "m" : "d", steps: [] };
+  try { h = d.referrer ? new URL(d.referrer).hostname.replace(/^www\\./, "") : ""; } catch (x) { }
+  if (h) V.ref = /(^|\\.)chinamap\\.app$/.test(h) ? "internal" : /(^|\\.)(google|bing|baidu|duckduckgo|yandex|sogou|so|sm|yahoo|ecosia|naver|startpage|qwant|search\\.brave)\\./.test(h + ".") ? "search"
+    : /(^|\\.)(t\\.co|x\\.com|twitter\\.com|facebook\\.com|reddit\\.com|news\\.ycombinator\\.com|weibo\\.(com|cn)|zhihu\\.com|xiaohongshu\\.com|douban\\.com|v2ex\\.com|weixin\\.qq\\.com|linkedin\\.com|bilibili\\.com|threads\\.net|bsky\\.app|lobste\\.rs)$/.test(h) ? "social" : "other";
+  if (V.ref !== "internal") V.host = h;
+  try { V.utm = (new URLSearchParams(location.search).get("utm_source") || "").slice(0, 40); } catch (x) { }
+  function send() {
+    if (!seen || !navigator.sendBeacon) return;
+    V.lang = /^en/.test(d.documentElement.lang) ? "en" : "zh";
+    try { navigator.sendBeacon("/api/v", JSON.stringify(V)); } catch (x) { }
+  }
+  function look() { if (!seen && d.visibilityState === "visible") { seen = 1; setTimeout(send, 3000); } }
+  look();
+  d.addEventListener("visibilitychange", function () { look(); if (d.visibilityState === "hidden") send(); });
+  w.addEventListener("pagehide", send);
   w.va = w.va || function () { (w.vaq = w.vaq || []).push(arguments); };
   w.va("beforeSend", function (e) { e.url = String(e.url).split(/[?#]/)[0]; return e; });
-  w.jsCount = function (n) { if (once[n]) return; once[n] = 1; w.va("event", { name: n }); };
+  w.jsCount = function (n) { if (once[n]) return; once[n] = 1; w.va("event", { name: n }); V.steps.push(n); send(); };
+  d.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (a && V.page !== "home" && a.host === location.host && (a.pathname === "/" || a.pathname === "/index.html")) w.jsCount("map");
+  }, true);
   ["pushState", "replaceState"].forEach(function (k) {
     var f = history[k]; if (!f) return;
     history[k] = function (s, t, u) {
       var r = f.apply(this, arguments);
       try {
-        var h = String(u || "").split("#")[1] || "", m = /^(?:s-|m\\/)(archive|duel|guess|cards|pk)\\b/.exec(h);
-        if (/(^|\\/)\\d{6}(\\/|$)/.test(h)) w.jsCount("city");
-        if (m) w.jsCount(m[1] === "duel" ? "pk" : m[1]);
+        var g = String(u || "").split("#")[1] || "", q = /^(?:s-|m\\/)(archive|duel|guess|cards|pk)\\b/.exec(g);
+        if (/(^|\\/)\\d{6}(\\/|$)/.test(g)) w.jsCount("city");
+        if (q) w.jsCount(q[1] === "duel" ? "pk" : q[1]);
       } catch (x) { }
       return r;
     };
   });
-  w.va("pageview", { path: location.pathname });
-  var s = document.createElement("script");
+  w.va("pageview", { path: p });
+  var s = d.createElement("script");
   s.defer = true; s.src = "/_vercel/insights/script.js"; s.setAttribute("data-disable-auto-track", "1");
-  document.head.appendChild(s);
+  d.head.appendChild(s);
 })();
 </script>
 """

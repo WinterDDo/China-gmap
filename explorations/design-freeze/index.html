@@ -4366,7 +4366,7 @@ function personHTML(c, id = D16.person, pg = D16.page) { const p = D16.people &&
     <h4>${ZH(`一生走过的城 · ${main.length} 站`, `Cities of a life · ${main.length} stops`)}${stops.length > main.length ? `<small>${ZH(`另有 ${stops.length - main.length} 处年份不详`, `+ ${stops.length - main.length} undated`)}</small>` : ""}</h4><ol class="jn-stops">${stops.map(li).join("")}</ol>
     <p class="jn-cite">${ZH("据 CBDB 2025-10-10 版记载，按今天的城市归位；只记到省、坐标可疑的地点不上图。CC BY-NC-SA 4.0", "As recorded by CBDB (2025-10-10), filed under today's cities; places known only to the province, or with doubtful points, are left out. CC BY-NC-SA 4.0")}</p></div>`; }
 /* turn to page v ("list" closes the book) on the desk or the phone; the map frames the leg from the stop before */
-function pageGo(v, phone) { const id = phone ? M.person : D16.person, p = D16.people && D16.people.people[id]; if (!p) return; const stops = lifeStops(p), st = phone ? M : D16, old = st.page;
+function pageGo(v, phone) { const id = phone ? M.person : D16.person, p = D16.people && D16.people.people[id]; if (!p) return; if (v !== "list") window.jsCount && jsCount("story"); const stops = lifeStops(p), st = phone ? M : D16, old = st.page;
   st.page = v === "list" ? null : clamp(+v, 0, stops.length - 1); D16.pageDir = old != null && st.page != null && st.page < old ? "prev" : "next"; D16.tp = performance.now();
   if (phone) { M.sheet = st.page == null ? "full" : "book"; renderMob(); } else renderPanels(false);
   const sc = phone ? $("[data-msheet] .m-sc", mRoot()) : $("[data-panel]:not([hidden]) .cp-body"); if (sc) sc.scrollTop = 0;
@@ -4374,7 +4374,7 @@ function pageGo(v, phone) { const id = phone ? M.person : D16.person, p = D16.pe
   if (s) { const c = BYID.get(s.id), b = stops[st.page - 1] && !s.u ? BYID.get(stops[st.page - 1].id) : c, area = phone ? [24, 96, 342, MBOOK() - 96 - 14] : null;
     flyTo(app, boxFit(app, [Math.min(b.x, c.x), Math.min(b.y, c.y), Math.max(b.x, c.x), Math.max(b.y, c.y)], area, phone ? 4.5 : 5), RM() ? 0 : 850); }
   if (!RM()) { const step = now => { frame(app); if (now - D16.tp < 1100) requestAnimationFrame(step); }; requestAnimationFrame(step); } else frame(app); }
-function personGo(id) { D16.person = id; D16.page = null; D16.t0 = performance.now(); renderPanels(false); renderD16(); const a = APPS[0], p = D16.people.people[id]; if (!a || !p) return;
+function personGo(id) { window.jsCount && jsCount("person"); D16.person = id; D16.page = null; D16.t0 = performance.now(); renderPanels(false); renderD16(); const a = APPS[0], p = D16.people.people[id]; if (!a || !p) return;
   const pts = lifeStops(p).map(s => BYID.get(s.id)); if (pts.length) { const b = [Math.min(...pts.map(c => c.x)), Math.min(...pts.map(c => c.y)), Math.max(...pts.map(c => c.x)), Math.max(...pts.map(c => c.y))]; flyTo(a, boxFit(a, b, null, 4), 900); }
   if (!RM()) { const step = now => { frame(a); if (now - D16.t0 < 2200 && D16.person === id) requestAnimationFrame(step); }; requestAnimationFrame(step); } snd("flip"); }
 /* the route through the dated stops; undated ones are dots, not joined. While a page is open, the leg into its stop is drawn last and bold, the rest faded */
@@ -4470,7 +4470,7 @@ function mProvHTML() { const pid = M.prov, cs = provCities(pid).slice().sort((x,
     <div class="st-hits">${cs.slice(0, 12).map(c => `<button class="chip" data-mgo="${c.id}">${cname(c)}</button>`).join("")}</div><p class="note" style="margin:0">${ZH("点地图上省里的一座城，或点上面的名字；点海回到全国", "Tap a city in the province or a name above; tap the sea for the whole country")}</p></div>`; }
 function mPeopleHTML(c, n) { const h = peopleHTML(c, n); return h.replace(/data-person=/g, "data-mperson="); }
 function mPersonHTML(c) { return personHTML(c, M.person, M.page).replace(/data-goto-stop=/g, "data-mstop=").replace(/data-page=/g, "data-mpage=").replace('data-d16="city"', 'data-m="person-back"'); }
-function mPersonGo(id) { M.person = id; M.page = null; D16.t0 = performance.now(); M.sheet = "full"; renderMob(); const p = D16.people && D16.people.people[id]; if (!p || !MAPP) return;
+function mPersonGo(id) { window.jsCount && jsCount("person"); M.person = id; M.page = null; D16.t0 = performance.now(); M.sheet = "full"; renderMob(); const p = D16.people && D16.people.people[id]; if (!p || !MAPP) return;
   const pts = lifeStops(p).map(s => BYID.get(s.id)); if (pts.length) flyTo(MAPP, boxFit(MAPP, [Math.min(...pts.map(c => c.x)), Math.min(...pts.map(c => c.y)), Math.max(...pts.map(c => c.x)), Math.max(...pts.map(c => c.y))], [0, 100, 390, MH() - 100 - 84 - Math.min(210, MPEEK())], 4), RM() ? 0 : 900);
   if (!RM()) { const step = now => { frame(MAPP); if (now - D16.t0 < 2200 && M.person === id) requestAnimationFrame(step); }; requestAnimationFrame(step); } snd("flip"); }
 /* 5.25: the first screen offers the other language, named in that language, before anything else is asked */

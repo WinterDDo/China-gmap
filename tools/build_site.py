@@ -65,6 +65,7 @@ SITE = city_pages.SITE
 STATIC = ["favicon.svg", "favicon-48.png", "apple-touch-icon.png", "og.png"]      # tools/site/, made by make_assets.js
 # Google Search Console ownership file, from the owner's account (2026-12-02). Google re-checks it: never remove it.
 VERIFY = ["googled055182380f8d78e.html"]
+PRIVATE = ["stats.html"]   # the owner's visit dashboard: not linked, not in the sitemap, not counted (docs/plans/2026-12-05-own-analytics.md)
 HEAD_EXTRA = MIT_NOTE + city_pages.VISIT_COUNT + f"""<link rel="canonical" href="{SITE}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="江山图鉴">
@@ -313,7 +314,7 @@ def build(out, with_fonts=True):
           f"{'' if D['satellite'] else ' (no Pillow: the satellite measures are left out, so no ribbons)'}")
     html = open(os.path.join(SRC, "index.html"), encoding="utf-8").read()
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page(html, intro=city_pages.intro_html(D)))
-    for f in STATIC + VERIFY:
+    for f in STATIC + VERIFY + PRIVATE:
         shutil.copy2(os.path.join(ROOT, "tools", "site", f), os.path.join(out, f))
     open(os.path.join(out, "robots.txt"), "w", encoding="utf-8").write(robots())
     open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8").write(sitemap(pages))

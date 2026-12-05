@@ -15,3 +15,6 @@ shots/
 web/
 tools/.font-cache/
 explorations/design-freeze/.site/
+
+# the visit-count endpoints install their one dependency on Vercel
+node_modules/

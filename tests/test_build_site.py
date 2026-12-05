@@ -76,7 +76,7 @@ def test_every_page_counts_visits_once_and_only_on_chinamap_app(site):
     """The owner chose anonymous visit counts (2026-12-02). Every page carries the counter exactly once, so a page view
     is never counted twice and no page is left out; it does nothing away from chinamap.app (previews, the GitHub Pages copy)."""
     v = city_pages.VISIT_COUNT
-    pages = [p for p in site.rglob("*.html") if p.name not in build_site.VERIFY]
+    pages = [p for p in site.rglob("*.html") if p.name not in build_site.VERIFY + build_site.PRIVATE]
     assert len(pages) > 700
     for p in pages:
         assert text_of(p).count(v) == 1, p
@@ -86,18 +86,30 @@ def test_every_page_counts_visits_once_and_only_on_chinamap_app(site):
     assert v.count('w.va("event"') == 1 and 'w.va("event", { name: n })' in v           # an action is a bare name
     assert not re.search(r"cookie|localStorage|sessionStorage|indexedDB|data:", v)       # nothing read or stored for counting
     assert "/_vercel/insights/script.js" in v and "http" not in v                         # loaded from the site itself
+    assert v.count('sendBeacon("/api/v"') == 1                                           # our own count goes to the site itself
+    assert "Math.random()" in v and "crypto" not in v                                     # the record's id lives in the page only
+    assert "location.href" not in v and "d.referrer ? new URL(d.referrer).hostname" in v   # never a full address
+
+
+def test_the_owners_dashboard_is_private(site):
+    """stats.html (2026-12-05) is the owner's: not counted, not in the sitemap, not indexed, and it needs the key."""
+    page = text_of(site / "stats.html")
+    assert city_pages.VISIT_COUNT not in page and 'name="robots" content="noindex' in page
+    assert "stats" not in (site / "sitemap.xml").read_text(encoding="utf-8")
+    assert "Authorization" in page and "/api/stats" in page
 
 
 # what each counted action is called on the about page; a new action needs a line here and on the page
 COUNTED = {"city": ("点开城市", "opens a city"), "archive": ("看档案", "the archive"), "pk": ("PK", "PK"),
            "guess": ("猜城", "the quiz"), "cards": ("抽卡", "the cards"), "stamp": ("打卡", "collects a stamp"),
-           "home": ("认家乡", "picks a hometown"), "share": ("分享", "shares")}
+           "home": ("认家乡", "picks a hometown"), "share": ("分享", "shares"), "person": ("看古人", "looks at a person"),
+           "story": ("翻故事书", "turns a page of a life story"), "map": ("从城市页进地图", "goes from a city page to the map")}
 
 
 def test_the_about_page_says_what_is_counted_in_both_languages(site):
     about = text_of(site / "about.html")
     assert "不放统计" not in about and "nothing is collected" not in about
-    zh = re.search(r"<p>本站只用网站托管商 Vercel 自带的匿名访问统计.*?</p>", about).group(0)
+    zh = re.search(r"<p>本站数访问用两样东西.*?</p>", about).group(0)
     en = re.search(r"Visits are counted anonymously.*?No ads\.", about).group(0)
     assert "不用 cookie" in zh and "no cookies" in en
     for z, e in COUNTED.values():
@@ -106,7 +118,7 @@ def test_the_about_page_says_what_is_counted_in_both_languages(site):
         assert z in zh and e in en                       # what Vercel reads from every visit
     app = (ROOT / "explorations/design-freeze/index.html").read_text(encoding="utf-8")
     assert not re.search(r"jsCount\((?!\")", app)     # every call names its action outright
-    sent = set(re.findall(r'jsCount\("(\w+)"\)', app)) | {"city"}
+    sent = set(re.findall(r'jsCount\("(\w+)"\)', app)) | {"city", "map"}       # "map" is counted by the counter itself
     sent |= set(re.search(r"\((archive\|[\w|]+)\)", city_pages.VISIT_COUNT).group(1).split("|")) - {"duel"}
     assert sent == set(COUNTED), sent
 

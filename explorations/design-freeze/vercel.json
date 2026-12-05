@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "python3 -m pip install --user pillow || python3 -m pip install --break-system-packages pillow || true",
+  "installCommand": "npm install --no-audit --no-fund && { python3 -m pip install --user pillow || python3 -m pip install --break-system-packages pillow || true; }",
   "buildCommand": "cd ../.. && python3 tools/build_site.py explorations/design-freeze/.site",
   "outputDirectory": ".site",
   "framework": null,
