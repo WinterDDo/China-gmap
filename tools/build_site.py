@@ -59,6 +59,7 @@ try:        # a build machine without Pillow (Vercel's, if its install step fail
     HAVE_PIL = True
 except ImportError:
     HAVE_PIL = False
+SHELL_LATER = ["people.json", "pool.json"]    # fetched only when a person or a card draw is opened: kept then, not ahead
 FONTS = {"ma-shan-zheng": [400], "noto-sans-sc": [300, 400, 500, 700], "noto-serif-sc": [400, 600, 900]}   # what the page asks Google for
 FONT_VERSION = "5.3.1"
 BLOCK_FACES = ("Ma Shan Zheng", "Noto Serif SC")    # font-display: block (a moment blank, never a stand-in); the rest swap
@@ -81,7 +82,8 @@ MIT_NOTE = ("<!-- Jiangshan Atlas (https://www.chinamap.app) adapts usaciv by An
             "MIT License: Copyright (c) 2026 Andrej Karpathy; portions copyright (c) 2026 China-gmap contributors. "
             "Full text: https://github.com/WinterDDo/China-gmap/blob/main/LICENSE -->\n")
 SITE = city_pages.SITE
-STATIC = ["favicon.svg", "favicon-48.png", "apple-touch-icon.png", "og.png"]      # tools/site/, made by make_assets.js
+STATIC = ["favicon.svg", "favicon-48.png", "apple-touch-icon.png", "og.png",      # tools/site/, made by make_assets.js
+          "icon-192.png", "icon-512.png", "icon-maskable-512.png"]
 # Google Search Console ownership file, from the owner's account (2026-12-02). Google re-checks it: never remove it.
 VERIFY = ["googled055182380f8d78e.html"]
 PRIVATE = ["stats.html"]   # the owner's visit dashboard: not linked, not in the sitemap, not counted (docs/plans/2026-12-05-own-analytics.md)
@@ -104,6 +106,10 @@ HEAD_EXTRA = MIT_NOTE + city_pages.VISIT_COUNT + f"""<link rel="canonical" href=
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="江山图鉴">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "江山图鉴",
                                                 "alternateName": "Jiangshan Atlas", "url": SITE + "/", "inLanguage": ["zh-CN", "en"]},
                                                ensure_ascii=False)}</script>
@@ -384,6 +390,35 @@ def brush_css(out, chars):
     return len(keep)
 
 
+def manifest():
+    """manifest.webmanifest: what a phone needs to put the site on its home screen as an app (2026-12-05): name, icons,
+    opens full screen at the map, in the paper colour of the loading screen."""
+    return json.dumps({
+        "name": "江山图鉴 · Jiangshan Atlas", "short_name": "江山图鉴", "lang": "zh-CN",
+        "description": DESCRIPTION, "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": "#efe4ca", "theme_color": "#e8dcc0",
+        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+    }, ensure_ascii=False, indent=1) + "\n"
+
+
+def service_worker(out):
+    """sw.js: tools/site/sw.js with this build's fingerprint and the files the page fetches as it starts (its shell).
+    The fingerprint changes whenever the page or one of those files does, and a phone then fetches the new build."""
+    shell = ["index.html"] + [f"data/{f[:-4]}.webp" if f in WEBP and HAVE_PIL else f"data/{f}" for f in DATA
+                              if f not in SHELL_LATER]
+    shell = [f for f in shell if os.path.exists(os.path.join(out, f))]
+    h = hashlib.sha256()
+    for f in shell:
+        h.update(f.encode() + open(os.path.join(out, f), "rb").read())
+    src = open(os.path.join(ROOT, "tools", "site", "sw.js"), encoding="utf-8").read()
+    assert src.count('"__BUILD__"') == 1 and src.count("__SHELL__") == 1
+    js = src.replace('"__BUILD__"', json.dumps(h.hexdigest()[:12])).replace("__SHELL__", json.dumps(shell))
+    open(os.path.join(out, "sw.js"), "w", encoding="utf-8").write(js)
+    return len(shell)
+
+
 def robots():
     return f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n"
 
@@ -457,6 +492,7 @@ def build(out, with_fonts=True):
     for f in STATIC + VERIFY + PRIVATE:
         shutil.copy2(os.path.join(ROOT, "tools", "site", f), os.path.join(out, f))
     open(os.path.join(out, "robots.txt"), "w", encoding="utf-8").write(robots())
+    open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8").write(manifest())
     open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8").write(sitemap(pages))
     for f in DATA:
         p = os.path.join(SRC, "data", f)
@@ -476,6 +512,7 @@ def build(out, with_fonts=True):
     else:                 # the plain pages still find their stylesheet; they fall back to the system's brush-like fonts
         os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
         open(os.path.join(out, "fonts", "brush.css"), "w", encoding="utf-8").write("/* built without fonts */\n")
+    print("service worker shell files:", service_worker(out))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
     print(f"web site in {out}: {size / 1e6:.1f} MB, {time.time() - t0:.0f} s")
 

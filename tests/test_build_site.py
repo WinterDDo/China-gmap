@@ -101,6 +101,26 @@ def test_the_owners_dashboard_is_private(site):
     assert "/api/auth/login" in page and "/api/stats" in page and "localStorage" not in page and "sessionStorage" not in page
 
 
+def test_the_site_can_be_added_to_a_home_screen_and_opens_without_a_network(site):
+    """Batch one of "the web beats the app" (2026-12-05): a manifest with icons, and a service worker that keeps the page,
+    its data and fonts, but never the visit counter or the owner's dashboard."""
+    html = text_of(site / "index.html")
+    assert '<link rel="manifest" href="manifest.webmanifest">' in html and 'navigator.serviceWorker.register("sw.js")' in html
+    man = json.loads(text_of(site / "manifest.webmanifest"))
+    assert man["display"] == "standalone" and man["start_url"] == "./" and man["short_name"] == "江山图鉴"
+    for icon in man["icons"]:
+        assert (site / icon["src"]).stat().st_size > 0, icon["src"]
+    assert any(i.get("purpose") == "maskable" for i in man["icons"])
+    sw = text_of(site / "sw.js")
+    assert "__BUILD__" not in sw and "__SHELL__" not in sw
+    shell = json.loads(re.search(r"const SHELL = (\[.*?\]);", sw).group(1))
+    assert shell[0] == "index.html" and all((site / f).stat().st_size > 0 for f in shell)
+    assert not [f for f in shell if "api/" in f or "stats" in f]
+    assert 'u.pathname.includes("/api/")' in sw and 'endsWith("/stats.html")' in sw
+    # a new build gets a new fingerprint, so phones drop the old page
+    assert re.search(r'const BUILD = "[0-9a-f]{12}"', sw)
+
+
 # what each counted action is called on the about page; a new action needs a line here and on the page
 COUNTED = {"city": ("点开城市", "opens a city"), "archive": ("看档案", "the archive"), "pk": ("PK", "PK"),
            "guess": ("猜城", "the quiz"), "cards": ("抽卡", "the cards"), "stamp": ("打卡", "collects a stamp"),
