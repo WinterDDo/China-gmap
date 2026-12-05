@@ -1251,6 +1251,11 @@ html[data-site] .m-sheet.peek .m-sc { -webkit-mask-image: linear-gradient(#000 c
 .m-wxguide .btn { color: #f6efe0; border-color: rgba(246,239,224,.6); height: 40px; }
 .m-loading { position: absolute; inset: 0; z-index: 12; display: grid; place-content: center; justify-items: center; gap: 10px; background: var(--ground); }
 .m-loading b { font: 400 22px/1 var(--brush); }
+/* the website: the loader's words wait for the brush font rather than show a stand-in first, and the loader fades away
+   once the first screen's fonts are in (fontsGate) */
+:root[data-site] .m-loading > b, :root[data-site] .m-loading > .note { opacity: 0; transition: opacity .25s var(--ease); }
+:root[data-site] .m-loading.inked > b, :root[data-site] .m-loading.inked > .note { opacity: 1; }
+.m-loading.leaving { opacity: 0; transition: opacity .28s var(--ease); pointer-events: none; }
 .m-srch { display: grid; gap: 12px; }
 .m-srch-bar { display: flex; gap: 4px; align-items: center; margin-left: -10px; }
 .m-srch-bar .field { flex: 1; height: 44px; border-radius: 22px; }
@@ -2647,7 +2652,7 @@ function drawInkDemo(p) { const cv = $("[data-mo-ink]"); const b = cv.getBoundin
 
 /* ================= interactions ================= */
 function setLang(l) { S.lang = l; try { localStorage.setItem(LANGKEY, l); } catch (e) { } const n = document.querySelector(".lang-note"); if (n) n.remove(); refresh(); }
-function refresh() { const dl = $("[data-dloading]"); if (dl) dl.remove(); renderI18n(); renderYields(); renderWent(); renderBoard(); renderColophon(); renderLensDock(); renderPanels(false); renderAlmanac(); renderSpec(); renderV4(); renderV5(); renderV6(); if (!M.loaded) { M.loaded = true; if (location.hash.startsWith("#m/")) mRestore(location.hash); else if (location.hash.startsWith("#d/")) setTimeout(() => { dRestore(location.hash); const sd = document.getElementById("s-desk"); if (sd) sd.scrollIntoView(); }, 0); } renderMob(); renderScore(); renderDScore(); renderLangSec(); for (const a of APPS) { layout(a, true); full(a); } updateZoomLabel(); }
+function refresh() { const dl = $("[data-dloading]"); if (dl && !HOLD.on) dl.remove(); renderI18n(); renderYields(); renderWent(); renderBoard(); renderColophon(); renderLensDock(); renderPanels(false); renderAlmanac(); renderSpec(); renderV4(); renderV5(); renderV6(); if (!M.loaded) { M.loaded = true; if (location.hash.startsWith("#m/")) mRestore(location.hash); else if (location.hash.startsWith("#d/")) setTimeout(() => { dRestore(location.hash); const sd = document.getElementById("s-desk"); if (sd) sd.scrollIntoView(); }, 0); } renderMob(); renderScore(); renderDScore(); renderLangSec(); for (const a of APPS) { layout(a, true); full(a); } updateZoomLabel(); }
 function selectCity(id, fly = true, home = false) { if (window.jsItem && !home && id !== dHome()) jsItem("c", id);   /* the hometown stays in the browser (about page) */ const had = !!S.city; S.city = id; D16.prov = (BYID.get(id) || {}).prov || D16.prov; D16.person = null; D16.flows = false; D16.q = null; S.county = S.countyNext || (id === dHome() ? S.homeCounty || null : null); S.countyNext = null; S.board = null; S.dexp = null; S.dfix = false; if (BYID.has(id)) { mVisit(id); dPush(); } renderBoard(); renderYields(); renderPanels(true); snd("stamp"); setTimeout(() => { const p = $("[data-panel]:not([hidden])"); if (p) { countUp(p); spatter(p.querySelector(".jn-head .seal, .cp-head .seal"), 16); } }, RM() ? 90 : 520);
   for (const a of APPS.filter(x => x.cfg === DESK || x.cfg === PHONE)) { const keep = { ...a.view }; layout(a, true); a.view = keep; const c = BYID.get(id);
     if (a.cfg === DESK && fly) flyTo(a, prefFit(a, c) || viewOn(a, c, 2.4), 950); else if (a.cfg === PHONE) { a.view = { ...a.home }; full(a); } else full(a); } renderD16(); }
@@ -2736,6 +2741,7 @@ function bind() {
   document.addEventListener("click", e => { if (!e.target.closest("[data-search], [data-search-pop]") || e.target.closest("[data-search-pop] button")) pop.hidden = true; });
   document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement.tagName !== "INPUT") { const r = a.root.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { e.preventDefault(); inp.focus(); } } if (e.key === "Escape") { ALM = null; renderAlmanac(); S.board = null; renderBoard(); } });
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { scaleScreens(); if (!SHADE) return;   // the terrain is not in yet: the first full draw comes after it
+    if (HOLD.on) { HOLD.dirty = true; return; }                  // the first screen is still being made: fontsGate draws once
     for (const x of APPS) { layout(x, true); full(x); } drawLettering(); drawInkDemo(0); drawBannerSpec(); }, 250); });
 }
 
@@ -3661,7 +3667,7 @@ function renderMob(anim) { const r = mRoot(); if (!r || !CITIES) return; { const
   const v = $("[data-mview]", r), vw = M.view === "search" ? mSearchHTML() : M.view === "rank" ? mRankHTML() : M.view === "dex" ? mDexHTML() : null; v.hidden = onMap && !vw; v.innerHTML = vw ?? (M.tab === "guess" ? mGuessHTML() : M.tab === "pk" ? mPkHTML() : M.tab === "me" ? mMeHTML() : "");
   r.classList.toggle("wx", M.wx); r.classList.toggle("m-big", M.big); $("[data-mwxtop]", r).innerHTML = mWxTop(); $("[data-mwxg]", r).innerHTML = mWxGuide();
   $("[data-mlayers]", r).innerHTML = M.layers && M.tab === "map" && !vw ? mLensHTML() : ""; $("[data-mpop]", r).innerHTML = M.confirmClear ? `<div class="m-pop"><div class="m-handle"></div><b class="t">${ZH("清除本机数据？", "Clear data on this phone?")}</b><p>${ZH("家乡、打卡、收藏和搜索记录都会删掉，不能撤销。服务器上没有你的任何个人信息。", "Hometown, stamps, saves and searches will be deleted. Nothing personal is stored on a server.")}</p><div class="row-gap"><button class="btn" data-m="clear-no">${ZH("取消", "Cancel")}</button><button class="btn primary" data-m="clear-yes">${ZH("清除", "Clear")}</button></div></div>` : M.fix ? mFixHTML() : M.exp ? mExpHTML() : "";
-  const ld = $("[data-mloading]", r); if (ld) ld.remove();
+  const ld = $("[data-mloading]", r); if (ld && !HOLD.on) ld.remove();
   const md = $("[data-mmodal]", r); const ob = M.ob < 3 && M.ob !== 1; if (M.modal === "share") { md.hidden = false; md.innerHTML = mShareHTML(); } else { md.hidden = !ob; md.innerHTML = ob ? mOnboardHTML() : ""; }
   { const cb = $("[data-mcoach]", r); cb.innerHTML = M.ob >= 3 ? mCoachHTML() : ""; if (cb.innerHTML) placeCoach(cb); }
   paintArts(r); if (M.modal === "share") { renderMxhs(); scaleScreens(); }
@@ -4303,13 +4309,39 @@ function quizShareText() { const d = new Date(), ds = `${d.getMonth() + 1}/${d.g
 /* page-level toast for sections outside the app frames */
 function pageToast(html, ms = 2400) { let t = document.querySelector(".pg-toast"); if (t) t.remove(); t = document.createElement("div"); t.className = "pg-toast"; t.setAttribute("role", "status"); t.innerHTML = html; document.body.appendChild(t); clearTimeout(pageToast.t); pageToast.t = setTimeout(() => t.remove(), ms); }
 
+/* fonts without a flash (2026-12-05: the owner saw words change typeface right after the map opened). The website asks for
+   the first screen's fonts as the page starts, beside the data, not after it; keeps the loader up until the fonts the
+   rendered first screen and the map's labels use are in, for at most a moment; then lets the loader fade. Fonts are
+   cached for a year (vercel.json), so on a second visit this wait is a few milliseconds. */
+const HOLD = { on: false, dirty: false };    // while on, the maps are not redrawn per font (the page is not ready); fontsGate does it once
+const FIRST_FACES = ['400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '700 16px "Noto Sans SC"', '600 16px "Noto Serif SC"', '900 16px "Noto Serif SC"', '16px "Ma Shan Zheng"'];
+function fontsEarly() { if (!SITE || !document.fonts) return; HOLD.on = true;
+  for (const ld of document.querySelectorAll("[data-mloading], [data-dloading]")) { const t = ld.textContent; document.fonts.load('22px "Ma Shan Zheng"', t).then(() => ld.classList.add("inked"), () => ld.classList.add("inked")); setTimeout(() => ld.classList.add("inked"), 2500); }
+  // the first screen is written by these functions: their own text holds every character it can show, in both languages
+  const txt = [mOnboardHTML, obPhoneEN, mTabsHTML, mPeekHTML, renderOb16].map(String).join("").replace(/[\x00-\x7f]+/g, "") + "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz%+-.,·→";
+  FIRST_FACES.forEach(f => document.fonts.load(f, txt).catch(() => null)); }
+const fontWait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+/* the map's labels are drawn on a canvas, which does not wait for a font: ask for them before the first drawing. A
+   returning visitor has them cached and they are in at once; on a first visit the map is drawn without waiting and
+   drawn again once they arrive, while the welcome card covers it. Says whether they were in. */
+async function fontsLabels(labels) { if (!HOLD.on || !labels) return true;
+  const all = Promise.all(labels.map(f => document.fonts.load(f[0], f[1]).catch(() => null)));
+  await fontWait(all, 300); return labels.every(f => document.fonts.check(f[0], f[1])); }
+async function fontsGate(labels, labelsIn, cap = 2500) { if (!HOLD.on) return;
+  const t0 = performance.now(); document.body.offsetHeight;            // lay the hidden first screen out, so its fonts are asked for
+  await new Promise(r => requestAnimationFrame(() => r()));
+  await fontWait(document.fonts.ready, cap);          // the words on the first screen
+  if (!labelsIn) await fontWait(Promise.all((labels || []).map(f => document.fonts.load(f[0], f[1]).catch(() => null))), 600);
+  HOLD.on = false; window.__fontsGateMs = Math.round(performance.now() - t0);
+  for (const ld of document.querySelectorAll("[data-mloading], [data-dloading]")) { ld.classList.add("leaving"); setTimeout(() => ld.remove(), 300); }
+  if (!labelsIn || HOLD.dirty) for (const a of APPS) { layout(a, true); full(a); } }   // fonts that came in while held: draw the maps again
 async function fontsReady() { const txt = CITIES.map(c => c.n + (c.en || "")).join("") + PROVS.map(p => p.zh + p.en).join("") + WONDERS.map(w => w.zh + w.en).join("") + "钱产绿势已游未游对错比古都江南东坡省会万亿青绿初出茅庐略知一二行万里路见多识广江山在胸千里江山中华人民共和国二〇二三年数据图鉴渤黄东南海诸岛公里清淡重浓焦癸卯万亿人金粮工商全国郡州府城郭村都吾乡示意东坡苏轼冠秦汉三国晋南北朝隋唐五代宋元明清今年报0123456789%ILUSTRAVE";
   const fams = ['16px "Ma Shan Zheng"', '400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '600 16px "Noto Sans SC"', '700 16px "Noto Sans SC"', '400 16px "Noto Serif SC"', '600 16px "Noto Serif SC"', '700 16px "Noto Serif SC"', '900 16px "Noto Serif SC"'];
   // the website waits only for what the map's labels are drawn in, and not long: the rest arrive while you look, and the
   // maps are drawn again when they do (a phone on 4G spent seconds here on seven weights it did not need yet)
   const want = SITE ? ['600 16px "Noto Serif SC"', '16px "Ma Shan Zheng"'] : fams;
-  if (SITE && !fontsReady.hooked) { fontsReady.hooked = true; let ft; document.fonts.addEventListener("loadingdone", () => { clearTimeout(ft); ft = setTimeout(() => window.dispatchEvent(new Event("resize")), 400); }); }
-  if (SITE) { want.forEach(f => document.fonts.load(f, txt).catch(() => null)); return; }
+  if (SITE && !fontsReady.hooked) { fontsReady.hooked = true; let ft; document.fonts.addEventListener("loadingdone", () => { if (HOLD.on) { HOLD.dirty = true; return; } clearTimeout(ft); ft = setTimeout(() => window.dispatchEvent(new Event("resize")), 400); }); }
+  if (SITE) return want.map(f => [f, txt]);
   try { await Promise.race([Promise.all(want.map(f => document.fonts.load(f, txt))), new Promise(r => setTimeout(r, 6000))]); } catch (e) { } }
 /* ================= 5.16：点哪都有反应、一层层往下拆；城市小笺；历史人物与一生行迹（方案三「游记」为底，2026-12-01） ================= */
 const D16 = { prov: null, person: null, flows: false, people: null, peopleP: null, t0: 0, q: null, ob: 0, page: null, pageDir: "next", tp: 0 };
@@ -4515,9 +4547,10 @@ function obPhoneEN() { return `<div class="box"><span class="seal" style="--s:54
 
 async function main() {
   makeApp($("[data-app=desk]"), DESK); makeApp($("[data-app=phone]"), PHONE); initV4(); bindV4(); initV5(); bindV5(); initV6(); initMob();
-  langInit(); scaleScreens(); bind(); bindD16(); renderI18n();
+  langInit(); scaleScreens(); bind(); bindD16(); renderI18n(); fontsEarly();
   try { await load(); } catch (e) { $(".lede").textContent = "数据加载失败：" + e.message; const ml = $("[data-mloading]"); const dl = $("[data-dloading]"); if (dl) dl.innerHTML = `<span class="seal" style="--s:54px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">${e.message}</span><button class="btn primary" onclick="location.reload()">重试</button>`; if (ml) ml.innerHTML = `<span class="seal" style="--s:46px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">检查一下网络，再试一次</span><button class="btn primary" onclick="location.reload()" style="height:44px">重试</button>`; return; }
-  await fontsReady(); fxInit(APPS[0]); refresh(); renderOb16(); renderD16(); renderWent(); v5Observe(); openFromLink(); langNotice(LANGAUTO);
+  const labels = await fontsReady(), labelsIn = await fontsLabels(labels); HOLD.dirty = false; fxInit(APPS[0]); refresh(); renderOb16(); renderD16(); renderWent(); v5Observe(); openFromLink(); langNotice(LANGAUTO);
+  await fontsGate(labels, labelsIn);
 }
 main();
 })();
