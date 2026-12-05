@@ -15,6 +15,12 @@ Output  data/people.json
                                      "u": 1 when the year is not known at all (shown apart, after the life)}
         cities   {city id: {"n": people tied to the city, "by": {kind: count}, "top": [[CBDB id, kinds], ...]}}
                  the TOP best-known people first (most Wikipedia language editions)
+        data/underfoot/<city id>.json, one per city (就在你脚下, loaded when a visitor opens the city's full list): every
+                 kept person tied to the city, not only the best-known, in the order of history, never by fame
+                 eras     [[中文, English], ...] the ages of history (ERAS_OF below), oldest first
+                 rows     [[CBDB id, era index, kinds, year], ...] by era, then year (the person's birth, else their first
+                          year in this city, else their CBDB index year), then CBDB id; kinds as in people.json's top
+                 people   {CBDB id: as in people.json}, for the rows' names and each life line
 
 Steps   Each CBDB place has a point (longitude, latitude). It is projected with the prototype's Albers and filed under
         the prefecture of today whose shape holds it; points outside China's prefectures are left out, and so are
@@ -45,6 +51,9 @@ Stories  stories/<name>.json tells one person's life a page per CBDB record (a p
         when (a native place may open the life and a grave close it without one); and every record that lands on
         today's map must have exactly one page. The owner chose sourced stories on
         2026-12-03 and then allowed the unsourced ones, marked, the same day (docs/DECISIONS.md).
+
+Eras     A person's age of history comes from CBDB's dynasty for them (DYNASTY_ERA); where CBDB gives none (未详) or
+        a name that could be several states (吴, 周), from their year by ERA_YEARS. Neither known: 年代不详, last.
 
 Usage   python3 build_people.py ../../data/interim/cbdb.json data
 Data    China Biographical Database (CBDB), release 2025-10-10, CC BY-NC-SA 4.0. The derived file is offered under the
@@ -92,6 +101,61 @@ WRONG_POINT = {
 }
 SUFFIX = re.compile(r"(直隸州|直隸廳|都督府|布政司|府|州|縣|县|軍|军|路|廳|厅|衛|卫|監|监|鎮|镇|城|市|区|區|旗|盟)$")
 OLD_RANK = re.compile(r"(府|州|軍|军|監|监|衛|卫|廳|厅)$")   # what may come off under a modern rank (not 城, 镇, 路)
+
+
+# ages of history for the underfoot lists: broad enough that a city's list reads in a few steps, each one a span of
+# years (start year, inclusive) for a person CBDB gives no clear dynasty
+ERAS_OF = [["先秦", "Before Qin"], ["秦汉", "Qin and Han"], ["魏晋南北朝", "Wei, Jin, Northern and Southern"],
+           ["隋唐五代", "Sui, Tang, Five Dynasties"], ["宋辽金", "Song, Liao, Jin"], ["元", "Yuan"], ["明", "Ming"],
+           ["清", "Qing"], ["民国", "Republic"], ["年代不详", "Era unknown"]]
+ERA_YEARS = [-3000, -221, 220, 581, 960, 1271, 1368, 1644, 1912]
+# CBDB's dynasty (simplified) -> index into ERAS_OF; names that could be more than one state (吴, 周) are left to the year
+DYNASTY_ERA = {
+    **dict.fromkeys(["汉前", "春秋", "战国", "先秦"], 0),
+    **dict.fromkeys(["赢秦", "秦", "秦汉", "西汉", "东汉", "新", "汉"], 1),
+    **dict.fromkeys(["三国魏", "三国吴", "三国蜀", "西晋", "东晋", "晋", "南北朝", "宋(刘)", "南齐", "南梁", "陈", "北魏", "东魏",
+                     "西魏", "北齐", "北周", "后赵", "前秦", "后秦", "前凉", "后凉", "西凉", "北凉", "南凉", "前燕", "后燕",
+                     "南燕", "北燕", "西秦", "夏", "成汉", "前赵", "十六国", "东梁"], 2),
+    **dict.fromkeys(["隋", "唐", "武周", "五代", "后梁", "后唐", "后晋", "后汉", "后周", "吴(杨)", "南唐", "吴越", "闽国",
+                     "南汉", "南平", "前蜀", "后蜀", "楚(马)", "北汉", "十国"], 3),
+    **dict.fromkeys(["宋", "北宋", "南宋", "辽", "金", "西夏", "伪齐"], 4),
+    "元": 5, "北元": 5, "明": 6, "南明": 6, "清": 7, "中华民国": 8,
+}
+
+
+def era_of(dynasty, years):
+    """The age of history: from CBDB's dynasty when it names one clearly, else from the first known year."""
+    if dynasty in DYNASTY_ERA:
+        return DYNASTY_ERA[dynasty]
+    y = next((y for y in years if y is not None), None)
+    if y is None:
+        return len(ERAS_OF) - 1
+    return max(i for i, start in enumerate(ERA_YEARS) if y >= start)
+
+
+def underfoot(people, ties, index_year, data_dir):
+    """data/underfoot/<city id>.json: everyone tied to the city, by era and year, never by fame (see the docstring)."""
+    folder = os.path.join(data_dir, "underfoot")
+    os.makedirs(folder, exist_ok=True)
+    for f in os.listdir(folder):                    # a city that has lost all its people loses its file
+        if f.endswith(".json"):
+            os.remove(os.path.join(folder, f))
+    sizes = []
+    for cid, tied in ties.items():
+        rows = []
+        for pid, kinds in tied.items():
+            p = people[pid]
+            here = [e[2] if e[2] is not None else e[3] for e in p[7] if e[0] == cid]
+            year = p[2] if p[2] is not None else min((y for y in here if y is not None), default=index_year.get(pid))
+            rows.append([pid, era_of(p[4], [p[2], p[3], year]), "".join(sorted(kinds, key=ORDER.get)), year])
+        rows.sort(key=lambda r: (r[1], r[3] is None, r[3] or 0, r[0]))
+        # a life story's pages stay in people.json (the page reads them from there); here only the line itself
+        out = {"eras": ERAS_OF, "rows": rows, "people": {r[0]: people[r[0]][:7] + [[e[:6] for e in people[r[0]][7]]]
+                                                         for r in rows}}
+        path = os.path.join(folder, f"{cid}.json")
+        json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        sizes.append(os.path.getsize(path))
+    return sizes
 
 
 STORIES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stories")
@@ -384,6 +448,8 @@ def build(interim_path, data_dir):
         by = Counter(k for ks in tied.values() for k in ks)
         cities[cid] = {"n": len(tied), "by": dict(by), "top": [[pid, "".join(sorted(tied[pid], key=ORDER.get))] for pid in ranked[:TOP]]}
     shown = {pid for c in cities.values() for pid, _ in c["top"]}
+    sizes = underfoot(people, ties, {p["id"]: p.get("index_year") for p in cb["people"]}, data_dir)
+    print(f"underfoot: {len(sizes)} cities, largest {max(sizes) / 1e6:.2f} MB, all {sum(sizes) / 1e6:.1f} MB")
     out = {
         "source": {"name": "中国历代人物传记资料库（CBDB）", "release": cb["release"]["date"], "licence": cb["release"]["licence"],
                    "credit": f"中国历代人物传记资料库（CBDB），{cb['release']['date']} 版，CC BY-NC-SA 4.0；本站据其整理，非商业使用",
