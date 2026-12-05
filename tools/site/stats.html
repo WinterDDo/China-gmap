@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>江山图鉴 · 访问看板</title>
 <!-- The owner's dashboard for our own visit counts (docs/plans/2026-12-05-own-analytics.md). Not linked, not in the
-     sitemap, not counted. Opens with the STATS_KEY set in Vercel; the key is kept in this browser only. -->
+     sitemap, not counted. Opens with the STATS_KEY set in Vercel; the key is kept in this tab only (sessionStorage). -->
 <style>
   :root { --paper: #f6efe1; --ink: #2b2118; --soft: #68594b; --line: #d9ccb4; --bar: #3f6f6a; --red: #a8352a; }
   * { box-sizing: border-box; } [hidden] { display: none !important; }
@@ -50,7 +50,7 @@
     m: "手机", d: "电脑", zh: "中文", en: "英文", "": "（不明）",
     city_s: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home_s: "认家乡", share: "分享",
     person: "看古人", story: "翻故事书", map: "从城市页进地图" };
-  var $ = function (s) { return document.querySelector(s); }, days = 7, store = window.localStorage;
+  var $ = function (s) { return document.querySelector(s); }, days = 7, store = window.sessionStorage;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function label(k, kind) { if (kind === "ref" && k === "other") return NAME.other_ref; if (kind === "step" && (k === "city" || k === "home")) return NAME[k + "_s"]; return NAME[k] != null ? NAME[k] : k; }
   function table(title, rows, kind, wide) {

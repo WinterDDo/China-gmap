@@ -30,7 +30,7 @@ def clean(body, headers=None):
 
 def test_a_good_record_keeps_only_what_the_about_page_lists():
     row = clean(GOOD)
-    assert row == {"id": GOOD["id"], "page": "city", "lang": "en", "ref": "search", "host": "google.com", "utm": "",
+    assert row == {"id": GOOD["id"], "page": "city", "lang": "en", "ref": "search", "host": "google.com",
                    "dev": "m", "country": "DE", "steps": ["city", "map"]}
     assert clean(json.dumps(GOOD))["id"] == GOOD["id"]                    # sendBeacon sends it as text
 
@@ -54,7 +54,8 @@ def test_bots_and_other_sites_are_not_counted(headers):
 def test_the_site_itself_and_direct_visits_carry_no_host_and_odd_values_are_blank():
     assert clean({**GOOD, "ref": "internal", "host": "chinamap.app"})["host"] == ""
     row = clean({**GOOD, "lang": "fr", "dev": "tv", "utm": "news<letter>"}, {"x-vercel-ip-country": "?"})
-    assert (row["lang"], row["dev"], row["utm"], row["country"]) == ("", "", "newsletter", "")
+    assert (row["lang"], row["dev"], row["country"]) == ("", "", "") and "utm" not in row      # utm_source is not kept
+    assert clean({**GOOD, "page": "about"})["lang"] == ""                                     # about holds both languages
     assert clean("x" * 3000) is None
 
 
@@ -71,5 +72,6 @@ def test_the_server_knows_every_action_and_page_the_pages_send():
 
 def test_the_dashboard_answers_sums_only_and_needs_a_key():
     src = (API / "stats.js").read_text(encoding="utf-8")
+    assert "'city' = ANY(steps)" in src and "ARRAY['city','map']" not in src    # opened a city means a city
     assert "timingSafeEqual" in src and "STATS_KEY" in src and "key.length < 8" in src
     assert "SELECT *" not in src and " id" not in src.split("const DEEP")[1]     # no row, no id leaves

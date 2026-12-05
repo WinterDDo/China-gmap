@@ -88,6 +88,8 @@ def test_every_page_counts_visits_once_and_only_on_chinamap_app(site):
     assert "/_vercel/insights/script.js" in v and "http" not in v                         # loaded from the site itself
     assert v.count('sendBeacon("/api/v"') == 1                                           # our own count goes to the site itself
     assert "Math.random()" in v and "crypto" not in v                                     # the record's id lives in the page only
+    assert 'V.page === "city" && a.host' in v and 'nav.type !== "navigate"' in v           # map only from city pages; reloads are not arrivals
+    assert "utm" not in v
     assert "location.href" not in v and "d.referrer ? new URL(d.referrer).hostname" in v   # never a full address
 
 
