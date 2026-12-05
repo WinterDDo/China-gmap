@@ -598,3 +598,11 @@
 - 谁定的：用户（2026-12-05，选择题 D）
 - 出处：会话 session_01DGeZrZ4D1qiU5ASMEWQ9C3
 - 相关文件：docs/plans/2026-12-05-ceo-review.md
+
+### 2026-12-05 · 自己做访问统计和看板
+- 决定：在 Vercel 同一个网站里加一个接收计数的接口和 Neon Postgres 数据库，一行记一次打开页面（入口类型、来源类别和域名、国家、设备、做过的事），存 13 个月；看板 `/stats.html` 凭口令看。不用 cookie、不在访客浏览器里存东西、不存 IP。Vercel 自带统计照留作对照。
+- 为什么：Vercel 免费版不收自定义事件，12-02 起的互动计数被丢；要回答「人从哪进来、进来做了什么」。用户在选择题里选 D。
+- 放弃了：Umami 免费版（Claude 推荐的 A，多一家外部服务）；Vercel 升 Pro（花钱、没有漏斗）；只用 Vercel 免费版。存储放 Vercel + Neon 而不是 Cloudflare 是 Claude 的技术判断（同域名、不多一家公司）。
+- 谁定的：用户（2026-12-05，选择题 D）；做法 Claude
+- 出处：会话 session_01DGeZrZ4D1qiU5ASMEWQ9C3；`docs/plans/2026-12-05-own-analytics.md`
+- 相关文件：docs/plans/2026-12-05-own-analytics.md
