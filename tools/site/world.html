@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where they lived · Jiangshan Atlas world preview</title>
+<meta name="description" content="A preview: the places in a few famous lives, and how old they were there, on a map of land and sea. Every stop links to its Wikidata statement.">
+<link rel="stylesheet" href="fonts/brush.css">
+<link rel="stylesheet" href="pages.css">
+<!-- World preview (path 丙, docs/plans/2026-12-05-endgame-brainstorm.md). Data: data/world.json (Wikidata, CC0, built by
+     explorations/design-freeze/build_world.py) and data/world_land.json (Natural Earth, public domain). Land and sea only:
+     no borders, no country names. Colours and type come from pages.css, the app's own tokens. -->
+<style>
+main { gap: 12px; padding-bottom: 20px; }
+.lede h1 { margin: 0; font: 700 22px/1.3 var(--serif); }
+.lede p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+.who { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; }
+.who::-webkit-scrollbar { display: none; }
+.who button { flex: none; display: grid; gap: 0; text-align: left; min-height: 48px; padding: 7px 14px; border: 0; border-radius: 16px; background: var(--paper);
+  color: var(--ink); cursor: pointer; box-shadow: inset 0 0 0 1.2px var(--edge), 0 3px 0 var(--press); font: inherit; }
+.who button b { font: 700 15px/1.3 var(--serif); } .who button small { font-size: 12px; color: var(--ink-3); line-height: 1.3; }
+.who button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 var(--press-red); }
+.who button[aria-pressed="true"] small { color: var(--accent-ink); opacity: .85; }
+.who button:focus-visible, .stops button:focus-visible, .vote button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.stage { display: grid; gap: 12px; }
+.map { position: relative; height: min(58vh, 460px); min-height: 280px; border-radius: 18px; overflow: hidden; background: #d3dfd2;
+  box-shadow: inset 0 0 0 1px var(--edge), 0 10px 24px -16px rgba(60,40,20,.45); }
+.map svg { display: block; width: 100%; height: 100%; }
+.map .land { fill: var(--paper); stroke: rgba(48,92,108,.45); stroke-width: .8; stroke-linejoin: round; }
+.map .route { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 5; }
+.map .route.on { stroke-dasharray: none; stroke-width: 2.6; }
+.map .dot circle { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+.map .dot.undated circle { fill: var(--paper); stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 2 2; }
+.map .dot text { font: 700 11px/1 var(--sans); fill: var(--accent-ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.map .dot .name { font: 600 12px/1 var(--sans); fill: var(--ink); text-anchor: start; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.map .dot.sel circle { fill: var(--ink); }
+.map .dot { cursor: pointer; }
+.map .note { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: var(--ink-3); background: rgba(251,246,234,.8); padding: 2px 8px; border-radius: 8px; }
+.stops { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.stops li { margin: 0; }
+.stops button { width: 100%; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; align-items: start; text-align: left; padding: 8px 10px;
+  border: 0; border-radius: 12px; background: var(--leaf-raise); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font: inherit; cursor: pointer; }
+.stops button[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--accent); background: var(--paper); }
+.stops i { grid-row: 1 / span 3; width: 26px; height: 26px; margin-top: 2px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink);
+  font: 700 12px/1 var(--sans); font-style: normal; }
+.stops .u i { background: var(--paper); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.stops b { font: 700 16px/1.35 var(--serif); }
+.stops span { font-size: 14px; color: var(--ink-2); }
+.stops .age { font-weight: 700; color: var(--accent); }
+.src { margin: 2px 0 0; }
+.src a { color: var(--river); }
+h3.sub { margin: 14px 0 6px; font: 700 14px/1.4 var(--sans); color: var(--ink-2); }
+.vote { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+.vote button { min-height: 44px; border: 0; border-radius: 22px; background: var(--leaf-raise); color: var(--ink); font: 600 14px/1.2 var(--sans); cursor: pointer;
+  box-shadow: inset 0 0 0 1.2px var(--edge), 0 3px 0 var(--press); padding: 4px 10px; }
+.vote button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 var(--press-red); }
+.vote button:disabled:not([aria-pressed="true"]) { opacity: .55; cursor: default; }
+.thanks { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+.credit a { color: var(--ink-2); }
+@media (min-width: 900px) {
+  main { max-width: 1180px; }
+  .top { max-width: 1180px; }
+  .stage { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+  .map { height: calc(100vh - 220px); min-height: 460px; max-height: 760px; position: sticky; top: 64px; }
+  .vote { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./" id="home"><span class="seal" aria-hidden="true"><span>图鉴</span></span>
+  <span class="word"><b>江山图鉴</b><i>JIANGSHAN ATLAS</i></span></a>
+  <nav><a class="pill ghost" id="china" href="./">China map</a><a class="pill ghost" id="lang" href="?lang=zh" hreflang="zh-Hans" lang="zh-CN">中文</a></nav></header>
+<main>
+  <section class="lede"><h1 id="h1">Where they lived, and how old they were</h1>
+    <p id="lede">A preview beyond China. Pick a life; every stop links to the record it comes from.</p></section>
+  <div class="who" id="who" role="group" aria-label="People"></div>
+  <div class="stage">
+    <div class="map" id="map"><svg id="svg" role="img" aria-labelledby="h1"></svg><span class="note" id="note">Land and sea only · no borders</span></div>
+    <section class="card" id="panel" aria-live="polite"></section>
+  </div>
+  <section class="card"><h2 id="vh">Which country should come next?</h2>
+    <p class="how" id="vp">This map started with China. Tell us where to go next: one tap, no sign-in.</p>
+    <div class="vote" id="vote"></div><p class="thanks" id="thanks" hidden></p></section>
+</main>
+<footer class="foot"><p class="credit" id="credit"></p></footer>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var ZH = q.get("lang") ? q.get("lang") === "zh" : /^zh/i.test(navigator.language || "");
+  var T = function (zh, en) { return ZH ? zh : en; };
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+  var KEY = "jsWorldVote";
+  // the choices are a first guess at where interest lies; the owner may change them (docs/DECISIONS.md, 2026-12-05)
+  var VOTE = [["JP", "日本", "Japan"], ["US", "美国", "United States"], ["GB", "英国", "United Kingdom"], ["FR", "法国", "France"],
+              ["IT", "意大利", "Italy"], ["IN", "印度", "India"], ["KR", "韩国", "South Korea"], ["DE", "德国", "Germany"]];
+  var VERB = { born: ["生于", "Born in"], lived: ["住在", "Lived in"], worked: ["在这里工作", "Worked in"], died: ["逝于", "Died in"], buried: ["葬于", "Buried in"] };
+  var DATA = null, LAND = null, cur = 0, sel = -1;
+
+  document.documentElement.lang = ZH ? "zh-CN" : "en";
+  document.title = T("他们住过哪里 · 江山图鉴世界小样", "Where they lived · Jiangshan Atlas world preview");
+  $("h1").textContent = T("他们住过哪里，那年几岁", "Where they lived, and how old they were");
+  $("lede").textContent = T("走出中国的一个小样。选一个人，每一站都能点回出处。", "A preview beyond China. Pick a life; every stop links to the record it comes from.");
+  $("note").textContent = T("只画陆地和海，不画国界", "Land and sea only · no borders");
+  $("vh").textContent = T("下一个国家去哪？", "Which country should come next?");
+  $("vp").textContent = T("这张地图从中国开始。下一个去哪，你来投：点一下就行，不用登录。", "This map started with China. Tell us where to go next: one tap, no sign-in.");
+  $("china").textContent = T("中国地图", "China map");
+  $("china").href = ZH ? "./" : "./?lang=en"; $("home").href = $("china").href;
+  $("lang").textContent = ZH ? "English" : "中文";
+  $("lang").href = ZH ? "?lang=en" : "?lang=zh";
+  $("lang").setAttribute("hreflang", ZH ? "en" : "zh-Hans"); $("lang").setAttribute("lang", ZH ? "en" : "zh-CN");
+  $("who").setAttribute("aria-label", T("人物", "People"));
+  $("credit").innerHTML = T("人物和地点来自<a href=\"https://www.wikidata.org/\">维基数据</a>（CC0），没写年份的地方就不写；海岸线来自 <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a>（公有领域）。这是小样，不以营利为目的。",
+    "People and places from <a href=\"https://www.wikidata.org/\">Wikidata</a> (CC0); where it gives no year, none is shown. Coastlines from <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a> (public domain). A non-commercial preview.");
+
+  function name(o) { return (ZH && o.zh) || o.en || o.zh || ""; }
+  function el(tag, attrs, text) { var e = document.createElement(tag); for (var k in attrs || {}) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  function sv(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs || {}) e.setAttribute(k, attrs[k]); return e; }
+  function yr(y) { return y == null ? "" : y < 0 ? T("前" + -y, -y + " BC") : String(y); }
+  function span(s) { return s.to && s.to !== s.from ? yr(s.from) + "–" + yr(s.to) : yr(s.from); }
+
+  // the dated stops, with the same place twice in a row folded into one point; the undated ones apart
+  function points(p) {
+    var out = [], byPlace = {};
+    p.stops.forEach(function (s) {
+      var last = out[out.length - 1];
+      if (last && last.place === s.place) { last.rows.push(s); return; }
+      var pt = { place: s.place, at: s.at, rows: [s], n: out.length + 1 };
+      out.push(pt); byPlace[s.place] = byPlace[s.place] || pt;
+    });
+    var und = [];
+    p.undated.concat(p.burial).forEach(function (s) {
+      if (s.kind === "buried") { var d = out[out.length - 1]; if (d && d.place === s.place) { d.rows.push(s); return; } }
+      und.push({ place: s.place, at: s.at, rows: [s], u: true });
+    });
+    return { line: out, und: und };
+  }
+
+  function view(pts, w, h) {
+    var xs = pts.map(function (p) { return p.at[0]; }), ys = pts.map(function (p) { return p.at[1]; });
+    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
+    var cy = (y0 + y1) / 2, k = Math.cos(cy * Math.PI / 180);
+    var spanX = Math.max((x1 - x0) * k, 4), spanY = Math.max(y1 - y0, 3);
+    var pad = 0.22, s = Math.min(w / (spanX * (1 + 2 * pad)), h / (spanY * (1 + 2 * pad)));
+    var cx = (x0 + x1) / 2;
+    return function (lon, lat) { return [w / 2 + (lon - cx) * k * s, h / 2 - (lat - cy) * s]; };
+  }
+
+  function draw() {
+    var p = DATA.people[cur], box = $("map").getBoundingClientRect(), w = box.width, h = box.height, svg = $("svg");
+    var P = points(p), all = P.line.concat(P.und);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("aria-label", T(name(p) + "一生住过的地方", "Places in the life of " + name(p)));
+    if (!all.length) return;
+    var pr = view(all, w, h), d = "";
+    if (LAND) LAND.rings.forEach(function (r) {
+      var s = "", inView = false;
+      for (var i = 0; i < r.length; i += 2) {
+        var xy = pr(r[i], r[i + 1]);
+        if (xy[0] > -200 && xy[0] < w + 200 && xy[1] > -200 && xy[1] < h + 200) inView = true;
+        s += (i ? "L" : "M") + xy[0].toFixed(1) + " " + xy[1].toFixed(1);
+      }
+      if (inView) d += s + "Z";
+    });
+    svg.appendChild(sv("path", { d: d, class: "land" }));
+    if (P.line.length > 1) {
+      var r = P.line.map(function (pt, i) { var xy = pr(pt.at[0], pt.at[1]); return (i ? "L" : "M") + xy[0].toFixed(1) + " " + xy[1].toFixed(1); }).join("");
+      svg.appendChild(sv("path", { d: r, class: "route" + (sel < 0 ? " on" : "") }));
+    }
+    var used = [];
+    function dot(pt, i, label) {
+      var xy = pr(pt.at[0], pt.at[1]), g = sv("g", { class: "dot" + (pt.u ? " undated" : "") + (i === sel ? " sel" : ""), transform: "translate(" + xy[0].toFixed(1) + " " + xy[1].toFixed(1) + ")" });
+      g.appendChild(sv("circle", { r: pt.u ? 7 : 11 }));
+      if (label) { var t = sv("text"); t.textContent = label; g.appendChild(t); }
+      // a name beside the dot, unless another name is already close by
+      var free = used.every(function (u) { return Math.abs(u[0] - xy[0]) > 70 || Math.abs(u[1] - xy[1]) > 16; });
+      if (free || i === sel) { var nm = sv("text", { class: "name", x: pt.u ? 11 : 15, y: 1 }); nm.textContent = name(pt.rows[0]); g.appendChild(nm); used.push(xy); }
+      g.addEventListener("click", function () { pick(i); });
+      svg.appendChild(g);
+    }
+    P.und.forEach(function (pt, j) { dot(pt, P.line.length + j, ""); });
+    P.line.forEach(function (pt, i) { dot(pt, i, String(pt.n)); });
+  }
+
+  function row(pt, i) {
+    var li = el("li"), b = el("button", { type: "button", class: pt.u ? "u" : "" }), p = DATA.people[cur];
+    if (i === sel) b.setAttribute("aria-current", "true");
+    b.appendChild(el("i", { "aria-hidden": "true" }, pt.u ? "·" : String(pt.n)));
+    b.appendChild(el("b", {}, name(pt.rows[0])));
+    pt.rows.forEach(function (s) {
+      var line = el("span");
+      line.appendChild(document.createTextNode(VERB[s.kind][ZH ? 0 : 1] + (s.from != null ? " · " + span(s) : "")));
+      if (s.age != null && s.age >= 0) {
+        line.appendChild(document.createTextNode(" · "));
+        line.appendChild(el("span", { class: "age" }, T(s.age + " 岁", "age " + s.age)));
+      }
+      b.appendChild(line);
+    });
+    b.addEventListener("click", function () { pick(i); if (sel === i && innerWidth < 900) $("map").scrollIntoView({ behavior: "smooth", block: "center" }); });
+    li.appendChild(b);
+    var src = el("p", { class: "src" }), links = pt.rows.map(function (s) { return s.src; });
+    links.forEach(function (u, k) {
+      if (k) src.appendChild(document.createTextNode(" · "));
+      src.appendChild(el("a", { href: u, rel: "noopener", target: "_blank" }, T("出处：维基数据", "Source: Wikidata") + (links.length > 1 ? " " + (k + 1) : "") + " ↗"));
+    });
+    li.appendChild(src);
+    return li;
+  }
+
+  function panel() {
+    var p = DATA.people[cur], P = points(p), box = $("panel");
+    box.innerHTML = "";
+    var h = el("h2"); h.appendChild(document.createTextNode(name(p)));
+    h.appendChild(el("small", {}, yr(p.born) + (p.died != null ? "–" + yr(p.died) : "")));
+    box.appendChild(h);
+    var desc = ZH ? p.descZh : p.descEn;
+    if (desc) box.appendChild(el("p", { class: "how" }, desc));
+    var ol = el("ol", { class: "stops" });
+    P.line.forEach(function (pt, i) { ol.appendChild(row(pt, i)); });
+    if (!P.line.length) box.appendChild(el("p", { class: "none" }, T("维基数据里没有写年份的地方。", "Wikidata gives no dated places for this life.")));
+    else box.appendChild(ol);
+    if (P.und.length) {
+      box.appendChild(el("h3", { class: "sub" }, T("也住过，没写哪年", "Also recorded, year not given")));
+      var ul = el("ul", { class: "stops" });
+      P.und.forEach(function (pt, j) { ul.appendChild(row(pt, P.line.length + j)); });
+      box.appendChild(ul);
+    }
+    var more = el("p", { class: "src" });
+    more.appendChild(el("a", { href: p.src, rel: "noopener", target: "_blank" }, T("维基数据上的全部记录 ↗", "All of it on Wikidata ↗")));
+    var wiki = ZH ? (p.zhwiki || p.enwiki) : p.enwiki;
+    if (wiki) { more.appendChild(document.createTextNode(" · ")); more.appendChild(el("a", { href: wiki, rel: "noopener", target: "_blank" }, T("维基百科 ↗", "Wikipedia ↗"))); }
+    box.appendChild(more);
+  }
+
+  function pick(i) { sel = sel === i ? -1 : i; draw(); panel(); }
+
+  function who() {
+    var box = $("who"); box.innerHTML = "";
+    DATA.people.forEach(function (p, i) {
+      var b = el("button", { type: "button", "aria-pressed": String(i === cur) });
+      b.appendChild(el("b", {}, name(p)));
+      b.appendChild(el("small", {}, yr(p.born) + (p.died != null ? "–" + yr(p.died) : "")));
+      b.addEventListener("click", function () { cur = i; sel = -1; who(); draw(); panel(); if (window.jsCount) window.jsCount("person"); });
+      box.appendChild(b);
+    });
+  }
+
+  function vote() {
+    var box = $("vote"), mine = null;
+    try { mine = localStorage.getItem(KEY); } catch (e) { }
+    box.innerHTML = "";
+    VOTE.forEach(function (c) {
+      var b = el("button", { type: "button", "aria-pressed": String(mine === c[0]) }, ZH ? c[1] : c[2]);
+      if (mine) b.disabled = true;
+      b.addEventListener("click", function () {
+        try { localStorage.setItem(KEY, c[0]); } catch (e) { }
+        if (window.jsItem) window.jsItem("n", c[0]);     // counted with the visit, never tied to anyone
+        if (window.jsCount) window.jsCount("vote");
+        vote();
+      });
+      box.appendChild(b);
+    });
+    var hit = VOTE.filter(function (c) { return c[0] === mine; })[0];
+    $("thanks").hidden = !hit;
+    if (hit) $("thanks").textContent = T("记下了：" + hit[1] + "。每个浏览器只算一票。", "Counted: " + hit[2] + ". One vote per browser.");
+  }
+
+  vote();
+  Promise.all([fetch("data/world.json").then(function (r) { return r.json(); }),
+               fetch("data/world_land.json").then(function (r) { return r.json(); }).catch(function () { return null; })])
+    .then(function (a) {
+      DATA = a[0]; LAND = a[1];
+      var want = q.get("p"), at = DATA.people.map(function (p) { return p.id; }).indexOf(want);
+      cur = at >= 0 ? at : 0;
+      who(); draw(); panel();
+      var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(draw, 120); });
+    })
+    .catch(function () { $("panel").innerHTML = ""; $("panel").appendChild(el("p", { class: "none" }, T("数据没有载入，刷新试试。", "The data did not load. Try reloading."))); });
+})();
+</script>
+</body>
+</html>

@@ -64,17 +64,18 @@ def test_the_server_knows_every_action_and_page_the_pages_send():
     src = (API / "_visit.js").read_text(encoding="utf-8")
     steps = set(re.search(r"const STEPS = \[(.*?)\]", src).group(1).replace('"', "").replace(" ", "").split(","))
     app = (ROOT / "explorations/design-freeze/index.html").read_text(encoding="utf-8")
+    app += (ROOT / "tools/site/world.html").read_text(encoding="utf-8")          # the world preview's vote
     sent = set(re.findall(r'jsCount\("(\w+)"\)', app + city_pages.VISIT_COUNT)) | {"city", "pk"}
     sent |= set(re.search(r"\((archive\|[\w|]+)\)", city_pages.VISIT_COUNT).group(1).split("|")) - {"duel"}
     assert sent == steps, sent ^ steps
     pages = set(re.search(r"const PAGES = \[(.*?)\]", src).group(1).replace('"', "").replace(" ", "").split(","))
-    assert {"home", "city", "province", "cities", "about", "other"} == pages
+    assert {"home", "city", "province", "cities", "about", "world", "other"} == pages
 
 
-def test_what_was_opened_is_kept_only_as_city_province_and_person_codes():
-    items = ["c:330100", "v:33", "p:3767"]
+def test_what_was_opened_is_kept_only_as_city_province_and_person_codes_and_a_country_vote():
+    items = ["c:330100", "v:33", "p:3767", "n:JP"]
     assert clean({**GOOD, "items": items})["items"] == items
-    for bad in (["c:3301"], ["x:330100"], ["p:abc"], ["c:330100 "], [330100], "c:330100", ["c:330100"] * 31):
+    for bad in (["c:3301"], ["x:330100"], ["p:abc"], ["c:330100 "], [330100], "c:330100", ["c:330100"] * 31, ["n:jp"], ["n:JPN"]):
         assert clean({**GOOD, "items": bad}) is None, bad
 
 

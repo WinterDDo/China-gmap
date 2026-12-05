@@ -40,6 +40,12 @@ const EN_VIEWS = ['se-safari', 'desk'];      // English is longer: checked on th
 const coach = n => async p => { await p.click('[data-m="skip-ob"]'); await p.waitForTimeout(500); for (let i = 1; i < n; i++) { await p.click('[data-m="coach-next"]'); await p.waitForTimeout(400); } };
 const toSites = async p => { const s = p.locator('.m-app .cv-sites').first(); if (!(await s.count())) throw new Error('城市页上没有「城里有什么」'); await s.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); };
 const toEnd = async p => { await p.evaluate(() => { const sc = document.querySelector('.m-app .m-sheet .m-sc'); if (sc) sc.scrollTop = sc.scrollHeight; }); await p.waitForTimeout(300); };
+// the world preview (path 丙) is its own page: open it, then go to the vote at the bottom
+const toBottom = async p => { await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300); };
+const WORLD_STATES = [
+  { key: 'world', label: '世界小样', path: 'world.html', hash: '' },
+  { key: 'world-vote', label: '世界小样 · 投票', path: 'world.html', hash: '', act: toBottom },
+];
 const PHONE_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
   { key: 'coach-1', label: '引导 1/3', hash: '', act: coach(1) },
@@ -57,10 +63,12 @@ const PHONE_STATES = [
   { key: 'pk', label: 'PK', hash: '#m/pk' },
   { key: 'album', label: '打卡', hash: '#m/album' },
   { key: 'me', label: '我的', hash: '#m/me' },
+  ...WORLD_STATES,
 ];
 const DESK_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
   { key: 'city', label: '选中一座城', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '653200')); await p.waitForTimeout(1200); } },
+  ...WORLD_STATES,
 ];
 
 function parseArgs(argv) {
@@ -175,7 +183,7 @@ async function sheet(browser, rows, file) {
     page.on('response', r => { if (r.status() >= 400 && !/\/api\/|\/data\/transport\.json$/.test(r.url())) errs.push(`${r.status()} ${r.url().replace(base, '/')}`); });
     let problems = [];
     try {
-      await page.goto(base + `?lang=${lang}` + s.hash, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.goto(base + (s.path || '') + `?lang=${lang}` + s.hash, { waitUntil: 'networkidle', timeout: 30000 });
       await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(o.wait);
       if (s.act) await s.act(page);
       await page.waitForTimeout(400);

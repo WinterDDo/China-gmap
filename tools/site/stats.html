@@ -67,10 +67,10 @@
   var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var days = 7, data = null, F = { ref: "", page: "", country: "", dev: "", lang: "" };
   var N = {
-    page: { home: "首页（地图）", city: "城市页", province: "省页", cities: "城市目录", about: "关于", other: "其他" },
+    page: { home: "首页（地图）", city: "城市页", province: "省页", cities: "城市目录", about: "关于", world: "世界小样", other: "其他" },
     ref: { direct: "直接打开 / 不明", search: "搜索引擎", social: "社交和社区", other: "其他网站", internal: "站内跳转" },
     dev: { m: "手机", d: "电脑", "": "不明" }, lang: { zh: "中文", en: "英文", "": "不明" },
-    step: { city: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home: "认家乡", share: "分享", person: "看古人", story: "翻故事书", map: "从城市页进地图" },
+    step: { city: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home: "认家乡", share: "分享", person: "看古人", story: "翻故事书", map: "从城市页进地图", vote: "投下一个国家" },
     tb: ["不到 10 秒", "10–30 秒", "30–60 秒", "1–3 分钟", "3–10 分钟", "10 分钟以上"]
   };
   var FNAME = { ref: "全部来源", page: "全部入口", country: "全部国家", dev: "手机和电脑", lang: "中英文" };
@@ -140,7 +140,7 @@
   var NAMES = null;
   function names() {
     if (NAMES) return NAMES;
-    NAMES = { c: {}, v: {}, p: {}, ready: false };
+    NAMES = { c: {}, v: {}, p: {}, n: { JP: "日本", US: "美国", GB: "英国", FR: "法国", IT: "意大利", IN: "印度", KR: "韩国", DE: "德国" }, ready: false };
     var j = function (u) { return fetch(u, { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
     Promise.all([j("/data/cities.json"), j("/data/provinces.json"), j("/data/people.json")]).then(function (a) {
       (a[0] || []).forEach(function (c) { NAMES.c[c.id] = c.n; });
@@ -272,6 +272,7 @@
     var ihint = "数的是「打开过它的页面打开次数」：同一次里点开两回只算一次。只是计数，不和任何人挂钩。后一列和上一段比。";
     h += card("s4", "最受关注的城市（前十五）", ihint, topItems(ic, ip, "c", 15));
     h += card("s4", "最受关注的古人（前十五）", "在地图上点开这位古人的行迹。" + ihint.slice(ihint.indexOf("同一次")), topItems(ic, ip, "p", 15));
+    h += card("s4", "下一个国家投票", "世界小样（/world.html）上的投票，每个浏览器一票。只是计数，不和任何人挂钩。后一列和上一段比。", topItems(ic, ip, "n", 8));
     h += card("s4", "省页和城市页，从站外直接落在哪", "搜索和外链最常把人带到哪一页；看哪些页值得先写好。", "<p class=hint>城市页</p>" + topItems(ic, ip, "c", 10, "city") + "<p class=hint style='margin-top:10px'>省页</p>" + topItems(ic, ip, "v", 10, "province"));
     h += card("s4", "手机还是电脑", "", bars(group(ent, "dev"), "dev", c.entries));
     h += card("s4", "语言", "", bars(group(ent, "lang"), "lang", c.entries));

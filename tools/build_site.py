@@ -38,7 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import city_pages  # noqa: E402
 SRC = os.path.join(ROOT, "explorations", "design-freeze")
 DATA = ["cities.json", "cityview.json", "dem.json", "dem.png", "flows.json", "geo.json", "lc.png", "lc2.png", "nation.json",
-        "people.json", "pool.json", "provinces.json", "search.json", "transport.json"]
+        "people.json", "pool.json", "provinces.json", "search.json", "transport.json", "world.json", "world_land.json"]
 # the terrain and land-cover pictures are numbers stored as pixels (height = red * 256 + green): the site serves them as
 # lossless WebP, the very same pixels in about two thirds of the bytes (checked pixel for pixel on every build)
 WEBP = ["dem.png", "lc.png", "lc2.png"]
@@ -328,6 +328,9 @@ def build(out, with_fonts=True):
         shutil.copy2(os.path.join(SRC, "data", "counties", f), os.path.join(out, "data", "counties", f))
     about = open(os.path.join(ROOT, "tools", "site", "about.html"), encoding="utf-8").read()       # sources, licences, privacy
     open(os.path.join(out, "about.html"), "w", encoding="utf-8").write(about.replace("</head>", city_pages.VISIT_COUNT + "</head>", 1))
+    # the world preview (path 丙): its own page, counted like the others; not in the sitemap or linked from the map yet
+    world = open(os.path.join(ROOT, "tools", "site", "world.html"), encoding="utf-8").read()
+    open(os.path.join(out, "world.html"), "w", encoding="utf-8").write(world.replace("</head>", city_pages.VISIT_COUNT + "</head>", 1))
     if with_fonts:
         print("font files:", fonts(out))
         print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D)))

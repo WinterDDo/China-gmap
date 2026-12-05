@@ -4,12 +4,12 @@
 //   browser (chinamap.app only) --sendBeacon--> /api/v --clean()--> visits (Neon Postgres) <--/api/stats (owner's GitHub sign-in, _auth.js)-- stats.html
 //
 // clean() is the only gate: anything that is not exactly the shape below is dropped whole.
-const PAGES = ["home", "city", "province", "cities", "about", "other"];
+const PAGES = ["home", "city", "province", "cities", "about", "world", "other"];
 const REFS = ["direct", "internal", "search", "social", "other"];
-const STEPS = ["city", "archive", "pk", "guess", "cards", "stamp", "home", "share", "person", "story", "map"];
+const STEPS = ["city", "archive", "pk", "guess", "cards", "stamp", "home", "share", "person", "story", "map", "vote"];
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|python|curl|wget|phantom|puppeteer|playwright/i;
 const MAX_BODY = 2048;
-const ITEM = /^(c:\d{6}|v:\d{2}|p:\d{1,8})$/;   // a city's code, a province's code, a person's CBDB id
+const ITEM = /^(c:\d{6}|v:\d{2}|p:\d{1,8}|n:[A-Z]{2})$/;   // a city's code, a province's code, a person's CBDB id, a vote for the next country (world preview)
 const KEEP_DAYS = 395;
 const DAILY_CAP = 20000;   // more new rows than this in one day is an attack, not visitors: stop writing (counts stay true up to it)
 
