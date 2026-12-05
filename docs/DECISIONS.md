@@ -590,3 +590,11 @@
 - 谁定的：用户（负责人），2026-12-03
 - 出处：会话 session_01DGeZrdANx45XY7zhNDtypj
 - 相关文件：explorations/design-freeze/index.html, explorations/design-freeze/stories/sushi.json
+
+### 2026-12-05 · 先发帖、看两周数据，再定产品主角
+- 决定：暂不选产品的「一句话主角」（古人行迹、家乡认同、城市数据）；先发海外首发帖，发后一周只修不加，到 2026-12-14 看两周真实数据（人从哪进来、进来做了什么）再定。
+- 为什么：CEO 评审（`docs/plans/2026-12-05-ceo-review.md`）指出至今没有任何用户数据；用户选了选择题的 D「先发帖，看数据再定」，并说思考应从用户怎么来、怎么用出发。同时核实了 Vercel 免费版不收自定义事件，12-02 做的互动计数可能一直没被记下（评审第十节）。
+- 放弃了：现在就定主角（评审推荐 A 古人行迹为主、家乡当钩子）。
+- 谁定的：用户（2026-12-05，选择题 D）
+- 出处：会话 session_01DGeZrZ4D1qiU5ASMEWQ9C3
+- 相关文件：docs/plans/2026-12-05-ceo-review.md
