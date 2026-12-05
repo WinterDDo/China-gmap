@@ -40,6 +40,8 @@ const EN_VIEWS = ['se-safari', 'desk'];      // English is longer: checked on th
 const coach = n => async p => { await p.click('[data-m="skip-ob"]'); await p.waitForTimeout(500); for (let i = 1; i < n; i++) { await p.click('[data-m="coach-next"]'); await p.waitForTimeout(400); } };
 const toSites = async p => { const s = p.locator('.m-app .cv-sites').first(); if (!(await s.count())) throw new Error('城市页上没有「城里有什么」'); await s.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); };
 const toEnd = async p => { await p.evaluate(() => { const sc = document.querySelector('.m-app .m-sheet .m-sc'); if (sc) sc.scrollTop = sc.scrollHeight; }); await p.waitForTimeout(300); };
+const figure = n => async p => { await p.click('[data-mgfseg="f"]'); await p.waitForSelector('.m-app .gf-opt', { timeout: 10000 }); for (let i = 0; i < n; i++) { const o = p.locator('.m-app .gf-opt:not([disabled])').first(); if (!(await o.count())) break; await o.click(); await p.waitForTimeout(300); } };
+const toEndView = async p => { await p.evaluate(() => { const v = document.querySelector('.m-app [data-mview]'); if (v) v.scrollTop = v.scrollHeight; }); await p.waitForTimeout(300); };
 const PHONE_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
   { key: 'coach-1', label: '引导 1/3', hash: '', act: coach(1) },
@@ -54,12 +56,16 @@ const PHONE_STATES = [
   { key: 'search', label: '搜索', hash: '#m/map/v-search' },
   { key: 'rank', label: '榜单', hash: '#m/map/v-rank' },
   { key: 'guess', label: '猜城', hash: '#m/guess' },
+  { key: 'figure', label: '今日古人', hash: '#m/guess', act: figure(0) },
+  { key: 'figure-done', label: '今日古人（猜完）', hash: '#m/guess', act: async p => { await figure(3)(p); await toEndView(p); } },
   { key: 'pk', label: 'PK', hash: '#m/pk' },
   { key: 'album', label: '打卡', hash: '#m/album' },
   { key: 'me', label: '我的', hash: '#m/me' },
 ];
 const DESK_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
+  { key: 'guess', label: '猜城', hash: '#s-guess' },
+  { key: 'figure-done', label: '今日古人（猜完）', hash: '#s-guess', act: async p => { await p.click('[data-gfseg="f"]'); await p.waitForSelector('[data-gs] .gf-opt', { timeout: 10000 }); for (let i = 0; i < 3; i++) { const o = p.locator('[data-gs] .gf-opt:not([disabled])').first(); if (!(await o.count())) break; await o.click(); await p.waitForTimeout(300); } } },
   { key: 'city', label: '选中一座城', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '653200')); await p.waitForTimeout(1200); } },
 ];
 
