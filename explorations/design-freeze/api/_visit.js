@@ -9,6 +9,7 @@ const REFS = ["direct", "internal", "search", "social", "other"];
 const STEPS = ["city", "archive", "pk", "guess", "cards", "stamp", "home", "share", "person", "story", "map"];
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|python|curl|wget|phantom|puppeteer|playwright/i;
 const MAX_BODY = 2048;
+const ITEM = /^(c:\d{6}|v:\d{2}|p:\d{1,8})$/;   // a city's code, a province's code, a person's CBDB id
 const KEEP_DAYS = 395;
 const DAILY_CAP = 20000;   // more new rows than this in one day is an attack, not visitors: stop writing (counts stay true up to it)
 
@@ -31,6 +32,8 @@ function clean(body, headers) {
   const host = body.ref === "internal" || body.ref === "direct" ? "" : str(body.host, 80).toLowerCase();
   if (host && !/^[a-z0-9.-]+$/.test(host)) return null;
   const country = String(headers["x-vercel-ip-country"] || "").toUpperCase();
+  const items = body.items === undefined ? [] : body.items;
+  if (!Array.isArray(items) || items.length > 30 || !items.every((t) => typeof t === "string" && ITEM.test(t))) return null;
   return {
     id: body.id,
     page: body.page,
@@ -41,6 +44,7 @@ function clean(body, headers) {
     country: /^[A-Z]{2}$/.test(country) ? country : "",
     steps: [...new Set(steps)].sort(),
     seq: [...new Set(steps)],                       // the order things were first done in this page load
+    items,                                          // which city / province / person was opened (owner, 2026-12-05)
     // seconds the page was actually on screen; null when the page did not say (pages cached from before 2026-12-05)
     secs: Number.isInteger(body.secs) && body.secs >= 0 ? Math.min(body.secs, 3600) : null,
   };
@@ -56,14 +60,16 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS visits (
 const MIGRATE = [
   ["seq", "ALTER TABLE visits ADD COLUMN IF NOT EXISTS seq text[] NOT NULL DEFAULT '{}'"],
   ["secs", "ALTER TABLE visits ADD COLUMN IF NOT EXISTS secs int"],
+  ["items", "ALTER TABLE visits ADD COLUMN IF NOT EXISTS items text[] NOT NULL DEFAULT '{}'"],
 ];
 
 // steps only ever grow: a later beacon from the same page load adds what was done since
 // the page sends its whole sequence and its whole on-screen time each time, so the longer and the larger win
-const UPSERT = `INSERT INTO visits (id, page, lang, ref, host, dev, country, steps, seq, secs) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+const UPSERT = `INSERT INTO visits (id, page, lang, ref, host, dev, country, steps, seq, secs, items) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
   ON CONFLICT (id) DO UPDATE SET steps = ARRAY(SELECT DISTINCT unnest(visits.steps || EXCLUDED.steps) ORDER BY 1),
   seq = CASE WHEN cardinality(EXCLUDED.seq) > cardinality(visits.seq) THEN EXCLUDED.seq ELSE visits.seq END,
   secs = GREATEST(visits.secs, EXCLUDED.secs),
+  items = (SELECT coalesce(array_agg(x), '{}') FROM (SELECT DISTINCT unnest(visits.items || EXCLUDED.items) AS x LIMIT 30) t),
   lang = CASE WHEN EXCLUDED.lang <> '' THEN EXCLUDED.lang ELSE visits.lang END, last_seen = date_trunc('hour', now())
   WHERE visits.last_seen > now() - interval '2 days'`;
 const TODAY = "(now() AT TIME ZONE 'Asia/Shanghai')::date";

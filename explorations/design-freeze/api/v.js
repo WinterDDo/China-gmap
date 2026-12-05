@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
         if (Math.random() < 0.05) await sql.query(`DELETE FROM visits WHERE day < ${TODAY} - ${KEEP_DAYS}`);
       }
       if (today.n < DAILY_CAP) {
-        await sql.query(UPSERT, [row.id, row.page, row.lang, row.ref, row.host, row.dev, row.country, row.steps, row.seq, row.secs]);
+        await sql.query(UPSERT, [row.id, row.page, row.lang, row.ref, row.host, row.dev, row.country, row.steps, row.seq, row.secs, row.items]);
         today.n += 1;
       } else console.error("visit not saved: daily cap reached", today.day);
     } catch (e) {

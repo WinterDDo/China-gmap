@@ -136,6 +136,41 @@
     }).join("") + "</table>";
   }
   function mapOf(list) { var m = {}; list.forEach(function (r) { m[r.k] = r.n; }); return m; }
+  // what was opened. Names come from the site's own data files (one source for names); fetched once, after sign-in
+  var NAMES = null;
+  function names() {
+    if (NAMES) return NAMES;
+    NAMES = { c: {}, v: {}, p: {}, ready: false };
+    var j = function (u) { return fetch(u, { cache: "force-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    Promise.all([j("/data/cities.json"), j("/data/provinces.json"), j("/data/people.json")]).then(function (a) {
+      (a[0] || []).forEach(function (c) { NAMES.c[c.id] = c.n; });
+      (a[1] || []).forEach(function (p) { NAMES.v[p.id] = p.zh; });
+      var pp = (a[2] && a[2].people) || {}; Object.keys(pp).forEach(function (k) { NAMES.p[k] = pp[k][0]; });
+      NAMES.ready = true; if (data) render();
+    });
+    return NAMES;
+  }
+  function itemRows(cur) {
+    if (!data.items) return [];
+    var c = data.icols, out = [];
+    data.items.forEach(function (r) {
+      var o = {}; c.forEach(function (k, i) { o[k] = r[i]; });
+      if (o.cur !== cur) return;
+      for (var f in F) if (f in o && F[f] !== "" && (F[f] === UNK ? o[f] !== "" : String(o[f]) !== F[f])) return;
+      out.push(o);
+    });
+    return out;
+  }
+  function itemName(t) { var k = t.slice(0, 1), id = t.slice(2), n = names()[k][id]; return n || (names().ready ? "（未知 " + id + "）" : id); }
+  function topItems(cur, prev, kind, top, landed) {
+    var pick = function (rs) { return group(rs.filter(function (r) { return r.item.slice(0, 1) === kind && (!landed || (r.ref !== "internal" && r.page === landed)); }), "item"); };
+    var a = pick(cur).slice(0, top), pm = mapOf(pick(prev));
+    if (!a.length) return "<p class=muted>这段时间还没有</p>";
+    var max = a[0].n;
+    return "<table>" + a.map(function (r) {
+      return "<tr><td class=l title='" + esc(itemName(r.k)) + "'>" + esc(itemName(r.k)) + "</td><td class=b><i style='width:" + (100 * r.n / max) + "%'></i></td><td class=n>" + r.n + "</td><td class=n>" + delta(r.n, pm[r.k] || 0) + "</td></tr>";
+    }).join("") + "</table>";
+  }
   function card(cls, title, hint, body) { return "<section class='card " + cls + "'><h2>" + title + "</h2>" + (hint ? "<p class=hint>" + hint + "</p>" : "") + body + "</section>"; }
 
   function trend(cur, prev) {
@@ -187,6 +222,8 @@
     var used = group(cur.reduce(function (a, r) { r.steps.forEach(function (s) { a.push({ k: s, n: r.n }); }); return a; }, []), "k");
     var never = Object.keys(N.step).filter(function (s) { return !used.some(function (u) { return u.k === s; }); });
     if (c.loads >= 50 && never.length) out.push("这段时间没人用过：" + never.map(function (s) { return N.step[s]; }).join("、") + "。要么入口藏得太深，要么不需要。");
+    var top = group(itemRows(true).filter(function (r) { return r.item.slice(0, 1) === "c"; }), "item");
+    if (top.length && top[0].n >= 5) out.push("被打开最多的城市是「" + itemName(top[0].k) + "」（" + top[0].n + " 次打开页面里看过它）。");
     if (p.entries && c.entries) { var r = (c.entries - p.entries) / p.entries; if (Math.abs(r) >= 0.3) out.push("进来的人比上一段" + (r > 0 ? "多了 " : "少了 ") + Math.abs(Math.round(r * 100)) + "%，看看来源一栏是哪一路变了。"); }
     return out;
   }
@@ -231,9 +268,14 @@
       return "<tr><td class=path>" + esc(nm("page", a[0])) + " <em>→</em> " + st + "</td><td class=n>" + g.n + " · " + fp(g.n / c.entries) + "</td></tr>";
     }).join("") + "</table>" : "<p class=muted>这段时间还没有</p>");
     h += card("s6", "漏斗（自选步骤）", "同一次打开页面里，按顺序做到第几步（每件事按第一次做的时候算；重复选的步骤只算一次）。改下面的选项就重算。", "<div id=fun>" + funnelHTML(cur) + "</div>");
+    var ic = itemRows(true), ip = itemRows(false);
+    var ihint = "数的是「打开过它的页面打开次数」：同一次里点开两回只算一次。只是计数，不和任何人挂钩。后一列和上一段比。";
+    h += card("s4", "最受关注的城市（前十五）", ihint, topItems(ic, ip, "c", 15));
+    h += card("s4", "最受关注的古人（前十五）", "在地图上点开这位古人的行迹。" + ihint.slice(ihint.indexOf("同一次")), topItems(ic, ip, "p", 15));
+    h += card("s4", "省页和城市页，从站外直接落在哪", "搜索和外链最常把人带到哪一页；看哪些页值得先写好。", "<p class=hint>城市页</p>" + topItems(ic, ip, "c", 10, "city") + "<p class=hint style='margin-top:10px'>省页</p>" + topItems(ic, ip, "v", 10, "province"));
     h += card("s4", "手机还是电脑", "", bars(group(ent, "dev"), "dev", c.entries));
     h += card("s4", "语言", "", bars(group(ent, "lang"), "lang", c.entries));
-    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人，所以没有「回头客」和留存。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。爬虫和预览不算。</p>");
+    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人，所以没有「回头客」和留存。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。爬虫和预览不算。看了哪座城、哪位古人只计数，不记成绩，也不和任何人挂钩；2026-12 加上这一项之前的打开没有这份数。</p>");
     $("#out").innerHTML = h;
     $$("[data-fun]").forEach(function (s) { s.addEventListener("change", function () { $("#fun").innerHTML = funnelHTML(cur); bindFun(cur); }); });
   }
@@ -261,7 +303,7 @@
       data = j; $("#who").innerHTML = "已登录 " + esc(j.login) + " · <a href='/api/auth/logout'>退出</a>";
       $("#msg").textContent = "最近 " + j.days + " 天，和再往前 " + j.days + " 天比 · 更新于 " + new Date().toLocaleString("zh-CN");
       if (j.truncated) $("#msg").innerHTML += " · <span class=err>数据太多，只取了一部分：换短一点的时间段。</span>";
-      fillFilters(); render();
+      names(); fillFilters(); render();
     }).catch(function () { $("#msg").innerHTML = "<span class=err>网络出错，读不到数据。这不是 0。</span>"; });
   }
   var e = new URLSearchParams(location.search).get("e");

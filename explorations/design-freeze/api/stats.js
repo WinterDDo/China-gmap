@@ -7,6 +7,7 @@ const { db } = require("./_db");
 
 const COLS = ["cur", "day", "page", "ref", "host", "country", "dev", "lang", "seq", "tb", "n", "secs"];
 const MAX = 50000;   // groups; past this the answer says "truncated" and the page says so
+const ICOLS = ["cur", "page", "ref", "country", "dev", "lang", "item", "n"];   // what was opened, grouped the same way
 // on-screen time buckets (seconds): -1 = unknown (older pages), 0 = under 10, 1 = 10–30, 2 = 30–60, 3 = 1–3 min, 4 = 3–10 min, 5 = over 10 min
 const TB = "CASE WHEN secs IS NULL THEN -1 WHEN secs < 10 THEN 0 WHEN secs < 30 THEN 1 WHEN secs < 60 THEN 2 WHEN secs < 180 THEN 3 WHEN secs < 600 THEN 4 ELSE 5 END";
 
@@ -28,8 +29,14 @@ module.exports = async (req, res) => {
               ${TB} AS tb, count(*)::int AS n, coalesce(sum(secs), 0)::int AS secs
          FROM visits WHERE day > ${TODAY} - ${2 * days}
         GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ORDER BY 1 DESC, 11 DESC LIMIT ${MAX + 1}`);
+    // what was opened, by the same slices the page filters on (no host, no day: kept small)
+    const items = await sql.query(
+      `SELECT (day > ${TODAY} - ${days}) AS cur, page, ref, country, dev, lang, unnest(items) AS item, count(*)::int AS n
+         FROM visits WHERE day > ${TODAY} - ${2 * days} AND cardinality(items) > 0
+        GROUP BY 1, 2, 3, 4, 5, 6, 7 ORDER BY 8 DESC LIMIT ${MAX}`);
     res.statusCode = 200;
-    res.end(JSON.stringify({ days, login: me.login, cols: COLS, truncated: rows.length > MAX, rows: rows.slice(0, MAX).map((r) => COLS.map((c) => r[c])) }));
+    res.end(JSON.stringify({ days, login: me.login, cols: COLS, truncated: rows.length > MAX, rows: rows.slice(0, MAX).map((r) => COLS.map((c) => r[c])),
+      icols: ICOLS, items: items.map((r) => ICOLS.map((c) => r[c])) }));
   } catch (e) {
     console.error("stats failed:", e && e.message);
     res.statusCode = 500;

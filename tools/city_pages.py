@@ -38,7 +38,8 @@ SITE = "https://www.chinamap.app"
 #    Its free plan drops the actions (jsCount), which is why there is a second counter.
 # 2. Our own (owner, 2026-12-05; docs/plans/2026-12-05-own-analytics.md): one record per page load, built in memory and
 #    sent to /api/v on the site itself: page type, language, where the visit came from (a kind and the referring site's
-#    host name only), phone or computer, which actions were done and in what order (never which city or score), and how many seconds
+#    host name only), phone or computer, which actions were done and in what order, which cities, provinces and people were opened (owner, 2026-12-05:
+#    counted, never tied to anyone; never scores), and how many seconds
 #    the page was on screen. Its id is
 #    random per page load and dies with the page. Sent once the page has been seen, after the first action, and when
 #    the page is hidden or left; the server merges them into one row (explorations/design-freeze/api/).
@@ -47,7 +48,7 @@ VISIT_COUNT = """<script>
 (function () {
   if (!/(^|\\.)chinamap\\.app$/.test(location.hostname)) return;
   var w = window, d = document, once = {}, seen = 0, h = "", p = location.pathname, m = /^\\/(?:zh|en)\\/(city|province|cities)\\b/.exec(p);
-  var V = { v: 1, id: (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 16), ref: "direct", host: "",
+  var V = { v: 1, items: [], id: (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 16), ref: "direct", host: "",
     page: p === "/" || p === "/index.html" ? "home" : m ? m[1] : /^\\/about/.test(p) ? "about" : "other", dev: w.innerWidth < 768 ? "m" : "d", steps: [] };
   try { h = d.referrer ? new URL(d.referrer).hostname.replace(/^www\\./, "") : ""; } catch (x) { }
   if (h) V.ref = /(^|\\.)chinamap\\.app$/.test(h) ? "internal" : /(^|\\.)(google|bing|baidu|duckduckgo|yandex|sogou|so|sm|yahoo|ecosia|naver|startpage|qwant|search\\.brave)\\./.test(h + ".") ? "search"
@@ -70,6 +71,9 @@ VISIT_COUNT = """<script>
   w.addEventListener("pagehide", send);
   w.va = w.va || function () { (w.vaq = w.vaq || []).push(arguments); };
   w.va("beforeSend", function (e) { e.url = String(e.url).split(/[?#]/)[0]; return e; });
+  // what was opened: "c:330100" a city, "v:33" a province, "p:3767" a person (CBDB id); at most 30 per page load
+  w.jsItem = function (k, id) { var t = k + ":" + id; if (/^(c:\\d{6}|v:\\d{2}|p:\\d{1,8})$/.test(t) && V.items.length < 30 && V.items.indexOf(t) < 0) V.items.push(t); };   // same shape as the server's, so one odd id never drops the whole record
+  m = /^\\/(?:zh|en)\\/(city|province)\\/(\\d+)/.exec(p); if (m) w.jsItem(m[1] === "city" ? "c" : "v", m[2]);
   w.jsCount = function (n) { if (once[n]) return; once[n] = 1; w.va("event", { name: n }); V.steps.push(n); send(); };
   d.addEventListener("click", function (e) {
     var a = e.target && e.target.closest && e.target.closest("a[href]");
