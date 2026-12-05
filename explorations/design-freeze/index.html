@@ -1116,7 +1116,7 @@ html[data-site] .m-sheet.peek .m-sc { -webkit-mask-image: linear-gradient(#000 c
 .m-tabs button[aria-current="true"] { color: var(--accent); font-weight: 700; }
 .m-tabs button[aria-current="true"]::before { content: ""; position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 2px; background: var(--accent); }
 .m-tabs .dot { position: absolute; top: 2px; right: 22%; min-width: 16px; height: 16px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: 700 10px/16px var(--sans); text-align: center; padding: 0 4px; }
-.m-view { position: absolute; left: 0; right: 0; top: 44px; bottom: 84px; z-index: 5; background: radial-gradient(ellipse at 50% 30%, #f4ecd9, #e8dcc0); overflow-y: auto; overflow-x: hidden; grid-template-columns: minmax(0, 1fr); overscroll-behavior: contain; padding: 8px 16px 20px; display: grid; gap: 14px; align-content: start; }
+.m-view { position: absolute; left: 0; right: 0; top: 44px; bottom: 84px; z-index: 5; background: radial-gradient(ellipse at 50% 30%, #f4ecd9, #e8dcc0); overflow-y: auto; overflow-x: hidden; grid-template-columns: minmax(0, 1fr); overscroll-behavior: contain; padding: 8px 16px 20px; display: grid; gap: 14px; align-content: start; grid-auto-rows: max-content; }   /* 5.26: rows keep their full height; a box that hides its overflow (the rankings, the settings list) used to be squeezed to fit a short phone and lost its rows (found by tools/ui_audit.js) */
 .m-view[hidden] { display: none !important; }
 .m-title { display: flex; align-items: baseline; gap: 8px; }
 .m-title b { font: 400 28px/1.1 var(--brush); }
@@ -1400,7 +1400,21 @@ html[data-site] .site-on > .device.desk { position: absolute; left: 50%; top: 50
 .cz-t { font-size: 13px; color: var(--ink-2); line-height: 1.45; } .cz-t b { color: var(--accent); font-size: 15px; } .cz-c { font-size: 11px; color: var(--ink-3); }
 .cz-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: 0; }
 .cz-row.pend .cz-t { color: var(--ink-3); }
-.cv-sites { display: grid; gap: 8px; } .cv-g { display: grid; grid-template-columns: 22px auto; gap: 2px 8px; align-items: center; } .cv-g > b { font: 600 13px/1.2 var(--serif); } .cv-g > div { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; }
+.cv-sites { display: grid; gap: 8px; }
+/* 5.26: what's in the city, as a ruled ledger under small seals (was rounded pills) */
+.cv-g { display: grid; }
+.cv-g > h5 { margin: 0; display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule-strong); font: 600 13px/1.2 var(--serif); letter-spacing: .06em; color: var(--ink-2); }
+:root[data-lang="en"] .cv-g > h5 { letter-spacing: 0; }
+.cv-g > h5 small { margin-left: auto; font: 400 11px/1 var(--sans); letter-spacing: 0; color: var(--ink-3); }
+.cv-g .cv-b { grid-row: auto; width: 20px; height: 20px; border-radius: 3px; font-size: 13px; box-shadow: inset 0 0 0 1.5px rgba(251,241,228,.35); }
+.cv-row { display: grid; grid-template-columns: minmax(0, 1fr) 16px; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 0; padding: 7px 2px 7px 28px; border: 0; border-bottom: 1px dashed var(--rule); background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.cv-row:last-child { border-bottom: 0; }
+.cv-row > span { display: grid; gap: 2px; min-width: 0; }
+.cv-row b { font: 600 15px/1.35 var(--serif); overflow-wrap: anywhere; }
+.cv-row small { font: 400 12px/1.35 var(--sans); color: var(--ink-3); }
+.cv-row .ic { width: 14px; height: 14px; color: var(--ink-3); }
+.cv-row:hover, .cv-row:focus-visible { background: var(--accent-soft); } .cv-row:hover .ic { color: var(--accent); }
+.cv-row:active { background: rgba(178,58,43,.16); }
 .hello { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font: 400 26px/1.2 var(--brush); color: var(--ink); } .hello b { font-weight: 400; color: var(--accent); } .hello small { font: 400 12px/1.2 var(--sans); color: var(--ink-3); }
 .where { display: grid; gap: 6px; } .where > span { font: 600 13px/1.2 var(--serif); color: var(--ink-2); } .cty { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; } .cty::-webkit-scrollbar { display: none; }
 .cty .chip { flex: none; height: 32px; padding: 0 10px; } .cty .chip.on { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -3609,12 +3623,26 @@ function mOnboardHTML() { const q = M.q.trim().toLowerCase(), sub = new Map(), h
     <span class="note">${ZH("不注册、不定位，随时可改", "No sign-up, no location; change any time")}</span><button class="btn ghost" data-m="skip-ob" style="height:44px">${ZH("先随便逛逛", "Just look around")}</button></div>`;
   if (M.ob === 2) { const c = BYID.get(M.home); return `<div class="box">${helloHTML(c, M.homeCounty)}<span class="eyebrow">${ZH("你的家乡卡", "Your hometown card")}</span><div data-mobcard>${cardHTML(c, { cls: "deal flipped" })}</div>${drawable(c) ? `<button class="btn" data-m="gx-draw" style="height:44px;justify-content:center;border-radius:22px">${icon("i-dice", "")}${ZH("抽一张，换三个亮点", "Draw: three other things about it")}</button>` : ""}<button class="btn primary" data-m="ob-done">${ZH("收下，开始逛 →", "Keep it and explore →")}</button><button class="btn ghost" data-m="share" style="height:44px">${icon("i-share")}${ZH("先晒一下", "Share it first")}</button></div>`; }
   return ""; }
-function mCoachHTML() { if (!M.coach) return ""; const steps = [
-    { ring: [120, 300, 150, 150], tip: [60, 470, "up", 110], t: ZH("拖动地图，双指或 +/− 缩放", "Drag; pinch or +/− to zoom"), s: ZH("点任意城池，底部会弹出它的宝藏点", "Tap any town to see its hidden gems") },
-    { ring: [262, 50, 120, 44], tip: [118, 108, "up", 200], t: ZH("每天 3 个小任务", "Three small tasks a day"), s: ZH(SITE ? "猜城、打卡、PK 都做完，盖一枚日印" : "猜城、打卡、PK 都做完，盖一枚日印；连着盖有惊喜", "Finish quiz, stamp and PK for a day seal") },
-    { ring: [4, 760, 382, 80], tip: [70, 600, "down", 150], t: ZH("玩法都在底部", "Everything is down here"), s: ZH("猜城有红点就是今天还没玩；打卡看你的足迹", "A red dot means today's quiz is waiting") }];
-  const st = steps[M.coach - 1]; if (!st) return ""; const [x, y, w, h] = st.ring, [tx, ty, dir, ax] = st.tip;
-  return `<span class="ring" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></span><div class="tip ${dir}" style="left:${tx}px;top:${ty}px;--ax:${ax}px"><b>${st.t}</b><span>${st.s}</span><div class="row-gap"><span class="note" style="color:#cdbf9a">${M.coach} / 3</span><button class="btn primary" data-m="coach-next">${M.coach === 3 ? ZH("开始玩", "Let's go") : ZH("下一步", "Next")}</button></div></div>`; }
+/* 5.26: the coach marks find what they point at on the page (the tabs, the task button) instead of fixed spots on a
+   844-tall phone, and the note is kept inside the screen: on a short phone with the browser's bars showing, step 3 used
+   to sit under the tabs and its button could not be tapped (user's iPhone, 2026-12-05) */
+const COACH = [
+  { at: null, t: () => ZH("拖动地图，双指或 +/− 缩放", "Drag; pinch or +/− to zoom"), s: () => ZH("点任意城池，底部会弹出它的宝藏点", "Tap any town to see its hidden gems") },
+  { at: '[data-m="tasks"]', t: () => ZH("每天 3 个小任务", "Three small tasks a day"), s: () => ZH(SITE ? "猜城、打卡、PK 都做完，盖一枚日印" : "猜城、打卡、PK 都做完，盖一枚日印；连着盖有惊喜", "Finish quiz, stamp and PK for a day seal") },
+  { at: "[data-mtabs]", t: () => ZH("玩法都在底部", "Everything is down here"), s: () => ZH("猜城有红点就是今天还没玩；打卡看你的足迹", "A red dot means today's quiz is waiting") }];
+function mCoachHTML() { if (!M.coach) return ""; const st = COACH[M.coach - 1]; if (!st) return "";
+  return `<span class="ring"></span><div class="tip up" role="dialog" aria-live="polite"><b>${st.t()}</b><span>${st.s()}</span><div class="row-gap"><span class="note" style="color:#cdbf9a">${M.coach} / 3</span><button class="btn primary" data-m="coach-next">${M.coach === 3 ? ZH("开始玩", "Let's go") : ZH("下一步", "Next")}</button></div></div>`; }
+function placeCoach(box) { const st = COACH[M.coach - 1], ring = $(".ring", box), tip = $(".tip", box); if (!st || !ring || !tip || !box.offsetWidth) return;
+  const b = box.getBoundingClientRect(), k = (b.width / box.offsetWidth) || 1, W = box.offsetWidth, H = box.offsetHeight, pad = 8;   // k: the design page shows the phone scaled down
+  const el = st.at && $(st.at, mRoot()), e = el && el.getBoundingClientRect();
+  const R = e && e.width ? { x: (e.left - b.left) / k - 4, y: (e.top - b.top) / k - 4, w: e.width / k + 8, h: e.height / k + 8 } : { x: W / 2 - 75, y: Math.max(110, H * .3 - 75), w: 150, h: 150 };
+  if (R.w > W - 2 * pad) { R.x = pad / 2; R.w = W - pad; }
+  Object.assign(ring.style, { left: R.x + "px", top: R.y + "px", width: R.w + "px", height: R.h + "px" });
+  const tw = Math.min(250, W - 2 * pad); tip.style.width = tw + "px"; const th = tip.offsetHeight, cx = R.x + R.w / 2;
+  const below = H - (R.y + R.h), above = R.y, down = below < th + 16 + pad && above > below;   // "down": the note sits above, its arrow points down
+  const x = clamp(cx - tw / 2, pad, W - tw - pad), y = clamp(down ? R.y - 12 - th : R.y + R.h + 12, pad, H - th - pad);
+  tip.className = "tip " + (down ? "down" : "up"); Object.assign(tip.style, { left: x + "px", top: y + "px" }); tip.style.setProperty("--ax", clamp(cx - x - 7, 14, tw - 28) + "px"); }
+addEventListener("resize", () => { const cb = M.coach && $("[data-mcoach]", mRoot() || document); if (cb && cb.innerHTML) placeCoach(cb); });   // the browser's bars slide in and out
 function mShareHTML(kind) { const c = BYID.get(M.city || M.home || "540400");
   if (M.shareKind === "share-quiz") return `<div class="box"><span class="eyebrow">${ZH("晒成绩", "Share your score")}</span><pre class="m-quizshare">${quizShareText()}</pre><button class="btn primary" data-mshare="quiz-copy" style="height:48px;justify-content:center">${icon("i-link")}${ZH("复制成绩，发到群里比一比", "Copy your score")}</button><span class="note">${ZH("不剧透答案，只显示对错格子", "No spoilers: only right/wrong squares")}</span><button class="btn ghost" data-m="close-modal" style="height:44px">${ZH("关闭", "Close")}</button></div>`;
   return `<div class="box"><span class="eyebrow">${ZH("晒一晒", "Share")}</span><div class="m-share"><div data-mshareprev><div class="frame" style="aspect-ratio:3/4"><div class="screen" style="width:450px;height:600px"><div class="xhs" data-mxhs></div></div></div></div>
@@ -3623,7 +3651,7 @@ function mShareHTML(kind) { const c = BYID.get(M.city || M.home || "540400");
 function renderMob(anim) { const r = mRoot(); if (!r || !CITIES) return; { const gh = $("[data-mgx]", r); if (gh) { gh.innerHTML = gxHTML(); if (M.gx) paintArts(gh); } }
   $("[data-mtabs]", r).innerHTML = mTabsHTML();
   const onMap = M.tab === "map" || M.tab === "album";
-  $("[data-mtop]", r).innerHTML = M.tab === "map" ? mTopHTML() : ""; $("[data-mzoom]", r).hidden = !onMap;
+  $("[data-mtop]", r).innerHTML = M.tab === "map" ? mTopHTML() : ""; $("[data-mzoom]", r).hidden = !onMap || (M.tab === "album" && (r.offsetHeight || MH()) - 84 - 430 < 316);   // 5.26: on a short phone the stamp list's sheet would cut the map buttons in half; pinch still zooms
   const sh = $("[data-msheet]", r); sh.className = "m-sheet " + (M.tab === "album" ? "peek" : M.tab === "map" ? M.sheet : "none");
   if (M.sheet === "book" && (M.page == null || !M.person)) M.sheet = "full";
   sh.innerHTML = M.tab === "album" ? mAlbumSheetHTML() : M.tab === "map" ? (M.sheet === "full" || M.sheet === "book" ? mFullHTML() : mPeekHTML()) : "";
@@ -3635,7 +3663,7 @@ function renderMob(anim) { const r = mRoot(); if (!r || !CITIES) return; { const
   $("[data-mlayers]", r).innerHTML = M.layers && M.tab === "map" && !vw ? mLensHTML() : ""; $("[data-mpop]", r).innerHTML = M.confirmClear ? `<div class="m-pop"><div class="m-handle"></div><b class="t">${ZH("清除本机数据？", "Clear data on this phone?")}</b><p>${ZH("家乡、打卡、收藏和搜索记录都会删掉，不能撤销。服务器上没有你的任何个人信息。", "Hometown, stamps, saves and searches will be deleted. Nothing personal is stored on a server.")}</p><div class="row-gap"><button class="btn" data-m="clear-no">${ZH("取消", "Cancel")}</button><button class="btn primary" data-m="clear-yes">${ZH("清除", "Clear")}</button></div></div>` : M.fix ? mFixHTML() : M.exp ? mExpHTML() : "";
   const ld = $("[data-mloading]", r); if (ld) ld.remove();
   const md = $("[data-mmodal]", r); const ob = M.ob < 3 && M.ob !== 1; if (M.modal === "share") { md.hidden = false; md.innerHTML = mShareHTML(); } else { md.hidden = !ob; md.innerHTML = ob ? mOnboardHTML() : ""; }
-  $("[data-mcoach]", r).innerHTML = M.ob >= 3 ? mCoachHTML() : "";
+  { const cb = $("[data-mcoach]", r); cb.innerHTML = M.ob >= 3 ? mCoachHTML() : ""; if (cb.innerHTML) placeCoach(cb); }
   paintArts(r); if (M.modal === "share") { renderMxhs(); scaleScreens(); }
   if (M.ob === 2 && anim === "card") setTimeout(() => { const k = $("[data-mobcard] .card5", r); if (k) { k.classList.remove("flipped"); snd("flip"); if (rarity(BYID.get(M.home)) >= 2) setTimeout(() => { spatter(k, 20, "#d9b25a", 90); snd("win"); }, 420); } }, RM() ? 0 : 650);
   if (anim === "count") countUp(r); }
@@ -3828,6 +3856,7 @@ function mHash() { const p = ["m", M.tab]; if (M.view) p.push("v-" + M.view); if
 function mPush() { if (M.restoring) return; const h = mHash(); if (location.hash !== h) try { history.pushState({ m: 1 }, "", h); } catch (e) { } }
 function mRestore(h) { const p = (h || "").replace(/^#/, "").split("/"); if (p[0] !== "m") return false; M.restoring = true; M.ob = 3; M.coach = 0; M.tab = p[1] || "map"; M.view = null; M.city = null; M.sheet = "peek";
   for (const x of p.slice(2)) { if (x.startsWith("v-")) M.view = x.slice(2); else if (BYID.has(x)) M.city = x; else if (x === "full") M.sheet = "full"; else if (RANKS.some(r => r[0] === x)) M.rankK = x; }
+  if (!M.city && M.sheet === "full") M.sheet = "peek";   // 5.26: a link to a city we do not have opened a blank page
   renderMob(); if (M.city && MAPP && MAPP.home && BYID.get(M.city)) flyTo(MAPP, mTarget(BYID.get(M.city), 2.6), 0); M.restoring = false; return true; }   // on a reload the map is not laid out yet
 function mBack() { if (M.exp || M.fix) { M.exp = null; M.fix = null; } else if (M.modal) M.modal = null; else if (M.view) M.view = null; else if (M.sheet === "book") { M.page = null; M.sheet = "full"; } else if (M.sheet === "full") M.sheet = "peek"; else if (M.city) M.city = null; else if (M.tab !== "map") M.tab = "map"; renderMob(); mPush(); }
 let DLS = null; (async () => { try { if (window.claude && window.claude.use) DLS = await window.claude.use("downloads"); } catch (e) { DLS = null; } })();
@@ -4050,7 +4079,10 @@ function citizensHTML(c) { const rows = [], nm = cname(c), INK = "#2b231d", GRN 
 function sitesHTML(c) { const st = (CV && CV.sites && CV.sites[c.id]) || []; if (!st.length) return `<p class="note">${ZH("这座城暂未收录世界遗产、5A 景区、双一流大学、民航机场、大型港口或大型电站矿山。", "No World Heritage site, 5A area, top university, airport, major port, plant or mine listed yet.")}</p>`;
   const order = ["whs", "park", "a5", "uni", "air", "port", "power", "oil", "mine"], groups = {}; for (const r of st) (groups[cvKind(r[0])] = groups[cvKind(r[0])] || []).push(r);
   const extra = (k, r) => k === "whs" ? ZH(`${r[4]} 年列入`, `inscribed ${r[4]}`) : k === "air" && r[4] ? ZH(`2025 年旅客 ${Math.round(r[4] / 1e4).toLocaleString("en-US")} 万人次`, `${(r[4] / 1e6).toFixed(1)}M passengers in 2025`) : k === "port" && r[4] ? ZH(`2025 年货物 ${(r[4] / 1e8).toFixed(1)} 亿吨`, `${(r[4] / 1e6).toFixed(0)}M t cargo in 2025`) : (k === "power" || k === "mine" || k === "oil") ? (EN() ? r[7] || "" : r[5] || "") : "";
-  return `<div class="cv-sites">${order.filter(k => groups[k]).map(k => `<div class="cv-g"><span class="cv-b" style="background:${CVK[k][1]}">${CVK[k][0]}</span><b>${ZH(...CVK[k][2])}</b><div>${groups[k].map(r => `<button class="chip" data-cvgo="${r[2]},${r[3]}">${EN() && r[6] ? r[6] : r[1]}${extra(k, r) ? `<small>${extra(k, r)}</small>` : ""}</button>`).join("")}</div></div>`).join("")}</div>
+  const row = (k, r) => { const nm = EN() && r[6] ? r[6] : r[1], ex = extra(k, r), sub = ex && !nm.endsWith(ex) ? ex : "";   // 塔中1油气田 · 气田 says nothing new
+    return `<button class="cv-row" data-cvgo="${r[2]},${r[3]}"><span><b>${nm}</b>${sub ? `<small>${sub}</small>` : ""}</span>${icon("i-chev", "")}</button>`; };
+  /* 5.26: a ledger, not pills: one ruled row per place, grouped under a small seal (user, 2026-12-05: the pills looked unprofessional) */
+  return `<div class="cv-sites">${order.filter(k => groups[k]).map(k => `<div class="cv-g"><h5><span class="cv-b" style="background:${CVK[k][1]}">${CVK[k][0]}</span>${ZH(...CVK[k][2])}${groups[k].length > 1 ? `<small>${groups[k].length}</small>` : ""}</h5>${groups[k].map(r => row(k, r)).join("")}</div>`).join("")}</div>
     <p class="note" style="margin:6px 0 0">${ZH("来源：世界遗产名录、国家公园、5A 景区、双一流名单、民航机场生产统计公报（2025）、主要港口、全球能源监测（GEM）；chinaciv 汇编", "Sources: UNESCO list, national parks, 5A list, Double First-Class list, CAAC 2025 airport statistics, major ports, Global Energy Monitor; compiled by chinaciv")}</p>`; }
 function countiesHTML(c) { const cs = (CV && CV.counties && CV.counties[c.id]) || []; if (!cs.length) return `<p class="note">${ZH("不设区县，直接管到乡镇（直筒子市）", "No counties: the city governs towns directly")}</p>`;
   const kinds = { 区: 0, 县: 0, 市: 0, 旗: 0 }; for (const [, nm] of cs) { const k = nm.endsWith("区") ? "区" : nm.endsWith("旗") ? "旗" : nm.endsWith("市") ? "市" : "县"; kinds[k]++; }

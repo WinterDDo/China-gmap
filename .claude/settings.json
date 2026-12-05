@@ -8,6 +8,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/test-before-commit.py\"",
             "timeout": 120
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/ui-audit-before-release.py\"",
+            "timeout": 600
           }
         ]
       }
