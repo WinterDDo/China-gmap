@@ -74,15 +74,16 @@
     tb: ["不到 10 秒", "10–30 秒", "30–60 秒", "1–3 分钟", "3–10 分钟", "10 分钟以上"]
   };
   var FNAME = { ref: "全部来源", page: "全部入口", country: "全部国家", dev: "手机和电脑", lang: "中英文" };
+  var UNK = "∅";   // the filter value for "不明" (an empty value means "all")
   var DEEP = ["archive", "pk", "guess", "cards", "person", "story", "stamp", "home"];
   var ERR = { setup: "GitHub 登录还没设好：Vercel 里要有 GITHUB_CLIENT_ID 和 GITHUB_CLIENT_SECRET。", notowner: "这个 GitHub 账号不是负责人，进不来。", state: "登录过期或被打断了，再点一次。", github: "GitHub 那边没答应，过一会儿再试。", out: "已退出。" };
 
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function nm(kind, k) { return (N[kind] && N[kind][k] != null) ? N[kind][k] : (k || "不明"); }
   function pct(a, b) { return b ? a / b : null; }
   function fp(x) { return x == null ? "–" : (x * 100 < 10 && x > 0 ? (x * 100).toFixed(1) : Math.round(x * 100)) + "%"; }
-  function fs(s) { return s == null ? "–" : s < 60 ? Math.round(s) + " 秒" : (s / 60).toFixed(1) + " 分"; }
   function delta(cur, prev, isRate) {
+    if (days === 1) return "<span class='d flat'>今天还没过完，不比</span>";
     if (cur == null || prev == null) return "<span class='d flat'>上期无数</span>";
     if (isRate) { var pp = Math.round((cur - prev) * 100); return "<span class='d " + (pp > 0 ? "up" : pp < 0 ? "down" : "flat") + "'>" + (pp > 0 ? "▲ " : pp < 0 ? "▼ " : "") + Math.abs(pp) + " 个百分点</span>"; }
     if (!prev) return cur ? "<span class='d up'>上期为 0</span>" : "<span class='d flat'>持平</span>";
@@ -95,20 +96,21 @@
     data.rows.forEach(function (r) {
       var o = {}; c.forEach(function (k, i) { o[k] = r[i]; });
       if (o.cur !== cur) return;
-      for (var f in F) if (F[f] !== "" && String(o[f]) !== F[f]) return;
+      for (var f in F) if (F[f] !== "" && (F[f] === UNK ? o[f] !== "" : String(o[f]) !== F[f])) return;
       o.steps = o.seq ? o.seq.split(">") : [];
       out.push(o);
     });
     return out;
   }
   function sum(rs, fn) { return rs.reduce(function (s, r) { return s + (fn ? (fn(r) ? r.n : 0) : r.n); }, 0); }
-  function median(rs) {          // from the time buckets: the bucket holding the middle page load, shown by its middle
-    var tot = sum(rs); if (!tot) return null;
+  function timed(rs) { return rs.filter(function (r) { return r.tb >= 0; }); }   // pages from before 2026-12-05 did not send their time
+  function median(rs) {          // the time bucket that holds the middle page load (buckets, so a range, not a point)
+    rs = timed(rs); var tot = sum(rs); if (!tot) return null;
     var c = [0, 0, 0, 0, 0, 0]; rs.forEach(function (r) { c[r.tb] += r.n; });
-    var mids = [5, 20, 45, 120, 390, 900], acc = 0;
-    for (var i = 0; i < 6; i++) { acc += c[i]; if (acc >= tot / 2) return mids[i]; }
+    for (var i = 0, acc = 0; i < 6; i++) { acc += c[i]; if (acc >= tot / 2) return i; }
     return null;
   }
+  function fm(i) { return i == null ? "–" : N.tb[i]; }
   function stats(rs) {
     var loads = sum(rs), ent = rs.filter(function (r) { return r.ref !== "internal"; });
     var acts = rs.reduce(function (s, r) { return s + r.steps.length * r.n; }, 0);
@@ -117,7 +119,7 @@
       open: pct(sum(rs, function (r) { return r.steps.indexOf("city") >= 0 || r.steps.indexOf("map") >= 0; }), loads),
       deep: pct(sum(rs, function (r) { return r.steps.some(function (s) { return DEEP.indexOf(s) >= 0; }); }), loads),
       share: pct(sum(rs, function (r) { return r.steps.indexOf("share") >= 0; }), loads),
-      bounce: pct(sum(ent, function (r) { return !r.steps.length && r.tb === 0; }), sum(ent)),
+      bounce: pct(sum(timed(ent), function (r) { return !r.steps.length && r.tb === 0; }), sum(timed(ent))),
       acts: loads ? acts / loads : null, med: median(rs)
     };
   }
@@ -160,7 +162,7 @@
     var sel = $$("[data-fun]").map(function (s) { return s.value; }).filter(Boolean);
     var opts = function (v) { return "<option value=''>—</option>" + Object.keys(N.step).map(function (k) { return "<option value='" + k + "'" + (k === v ? " selected" : "") + ">" + N.step[k] + "</option>"; }).join(""); };
     if (!$$("[data-fun]").length) sel = ["city", "person", "story", "share"];
-    var steps = sel.length ? sel : ["city"], total = sum(rs), rows = [["打开页面", total]];
+    var steps = (sel.length ? sel : ["city"]).filter(function (x, i, a) { return a.indexOf(x) === i; }), total = sum(rs), rows = [["打开页面", total]];
     steps.forEach(function (s, i) {
       rows.push([N.step[s], sum(rs, function (r) {     // did step 1, then step 2 after it, …, in the same page load
         var at = -1; for (var j = 0; j <= i; j++) { var p = r.steps.indexOf(steps[j]); if (p <= at) return false; at = p; } return true;
@@ -197,7 +199,7 @@
       ["次从站外进来", c.entries, delta(c.entries, p.entries)], ["次打开页面", c.loads, delta(c.loads, p.loads)],
       ["打开了城市", fp(c.open), delta(c.open, p.open, 1)], ["往深处看（档案、古人、PK…）", fp(c.deep), delta(c.deep, p.deep, 1)],
       ["分享了", fp(c.share, 1), delta(c.share, p.share, 1)], ["进来就走（不到 10 秒、什么都没做）", fp(c.bounce), delta(c.bounce == null ? null : -c.bounce, p.bounce == null ? null : -p.bounce, 1).replace("▲", "↓好").replace("▼", "↑差")],
-      ["每次打开平均做几件事", c.acts == null ? "–" : c.acts.toFixed(2), delta(c.acts, p.acts)], ["停留时间中位数", fs(c.med), ""]
+      ["每次打开平均做几件事", c.acts == null ? "–" : c.acts.toFixed(2), delta(c.acts, p.acts)], ["停留时间中位数（所在区间）", fm(c.med), ""]
     ].map(function (k) { return "<div class=kpi><b>" + k[1] + "</b><span>" + k[0] + "</span><br>" + k[2] + "</div>"; }).join("") + "</div>");
     var ins = insights(c, p, cur);
     if (ins.length) h += card("", "这段时间值得注意的", "按固定规则从数里挑出来的；每周一的周报会讲得更细。", "<ul class=ins>" + ins.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>");
@@ -217,20 +219,21 @@
     h += card("s6", "功能使用率", "做过这件事的页面打开次数 ÷ 全部页面打开次数；后一列和上一段比。", "<table>" + use.map(function (u) {
       return "<tr><td class=l>" + N.step[u.k] + "</td><td class=b><i style='width:" + (100 * u.n / umax) + "%'></i></td><td class=n>" + u.n + " · " + fp(u.r) + "</td><td class=n>" + delta(u.r, u.pr, 1) + "</td></tr>";
     }).join("") + "</table>");
-    var tb = [0, 1, 2, 3, 4, 5].map(function (i) { return { k: i, n: sum(cur, function (r) { return r.tb === i; }) }; });
+    var tb = [0, 1, 2, 3, 4, 5].map(function (i) { return { k: i, n: sum(cur, function (r) { return r.tb === i; }) }; }), tl = sum(timed(cur));
     var tmax = Math.max.apply(null, tb.map(function (t) { return t.n; }).concat([1]));
-    var byEntry = group(ent, "page").map(function (g) { return "<tr><td class=l>" + esc(nm("page", g.k)) + "</td><td class=n>" + fs(median(ent.filter(function (r) { return r.page === g.k; }))) + "</td></tr>"; }).join("");
-    h += card("s6", "停留多久", "页面真正在屏幕上的时间（切到后台不算）。", "<table>" + tb.map(function (t) { return "<tr><td class=l>" + N.tb[t.k] + "</td><td class=b><i style='width:" + (100 * t.n / tmax) + "%'></i></td><td class=n>" + t.n + " · " + fp(pct(t.n, c.loads)) + "</td></tr>"; }).join("") + "</table>" +
+    var byEntry = group(ent, "page").map(function (g) { return "<tr><td class=l>" + esc(nm("page", g.k)) + "</td><td class=n>" + fm(median(ent.filter(function (r) { return r.page === g.k; }))) + "</td></tr>"; }).join("");
+    h += card("s6", "停留多久", "页面真正在屏幕上的时间（切到后台不算）。", "<table>" + tb.map(function (t) { return "<tr><td class=l>" + N.tb[t.k] + "</td><td class=b><i style='width:" + (100 * t.n / tmax) + "%'></i></td><td class=n>" + t.n + " · " + fp(pct(t.n, tl)) + "</td></tr>"; }).join("") + "</table>" +
+      (tl < c.loads ? "<p class=hint>另有 " + (c.loads - tl) + " 次打开来自更新前缓存的页面，没有时长，不算在这里。</p>" : "") +
       (byEntry ? "<p class=hint style='margin-top:10px'>按入口的中位数</p><table>" + byEntry + "</table>" : ""));
-    var paths = group(ent, function (r) { return r.page + "|" + (r.steps.length ? r.steps.join(">") : (r.tb === 0 ? "-" : "~")); }).slice(0, 12);
+    var paths = group(ent, function (r) { return r.page + "|" + (r.steps.length ? r.steps.join(">") : (r.tb < 0 ? "?" : r.tb === 0 ? "-" : "~")); }).slice(0, 12);
     h += card("s6", "最常走的路线（前十二）", "从站外进来后，在这一页里依次做了什么。", paths.length ? "<table>" + paths.map(function (g) {
-      var a = g.k.split("|"), st = a[1] === "-" ? "<em>不到 10 秒就走了</em>" : a[1] === "~" ? "<em>看了一会儿，什么都没点</em>" : a[1].split(">").map(function (s) { return esc(nm("step", s)); }).join(" → ");
+      var a = g.k.split("|"), st = a[1] === "?" ? "<em>（更新前的页面，时长不明）</em>" : a[1] === "-" ? "<em>不到 10 秒就走了</em>" : a[1] === "~" ? "<em>看了一会儿，什么都没点</em>" : a[1].split(">").map(function (s) { return esc(nm("step", s)); }).join(" → ");
       return "<tr><td class=path>" + esc(nm("page", a[0])) + " <em>→</em> " + st + "</td><td class=n>" + g.n + " · " + fp(g.n / c.entries) + "</td></tr>";
     }).join("") + "</table>" : "<p class=muted>这段时间还没有</p>");
-    h += card("s6", "漏斗（自选步骤）", "同一次打开页面里，按顺序做到第几步。改下面的选项就重算。", "<div id=fun>" + funnelHTML(cur) + "</div>");
+    h += card("s6", "漏斗（自选步骤）", "同一次打开页面里，按顺序做到第几步（每件事按第一次做的时候算；重复选的步骤只算一次）。改下面的选项就重算。", "<div id=fun>" + funnelHTML(cur) + "</div>");
     h += card("s4", "手机还是电脑", "", bars(group(ent, "dev"), "dev", c.entries));
     h += card("s4", "语言", "", bars(group(ent, "lang"), "lang", c.entries));
-    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人，所以没有「回头客」和留存。站内从城市页点进地图会算两次打开。日期按北京时间。爬虫和预览不算。</p>");
+    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人，所以没有「回头客」和留存。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。爬虫和预览不算。</p>");
     $("#out").innerHTML = h;
     $$("[data-fun]").forEach(function (s) { s.addEventListener("change", function () { $("#fun").innerHTML = funnelHTML(cur); bindFun(cur); }); });
   }
@@ -240,20 +243,24 @@
     var all = data.rows.map(function (r) { var o = {}; data.cols.forEach(function (k, i) { o[k] = r[i]; }); return o; });
     $$("[data-f]").forEach(function (s) {
       var f = s.dataset.f, vals = group(all.filter(function (o) { return f !== "ref" || o.ref !== "internal"; }), f).map(function (g) { return g.k; });
-      if (F[f] && vals.indexOf(F[f]) < 0) vals.unshift(F[f]);
-      s.innerHTML = "<option value=''>" + FNAME[f] + "</option>" + vals.map(function (v) { return "<option value='" + esc(v) + "'" + (v === F[f] ? " selected" : "") + ">" + esc(f === "country" ? (v || "不明") : nm(f, v)) + "</option>"; }).join("");
+      if (F[f] && F[f] !== UNK && vals.indexOf(F[f]) < 0) vals.unshift(F[f]);
+      s.innerHTML = "<option value=''>" + FNAME[f] + "</option>" + vals.map(function (v) { var val = v === "" ? UNK : v; return "<option value='" + esc(val) + "'" + (val === F[f] ? " selected" : "") + ">" + esc(f === "country" ? (v || "不明") : nm(f, v)) + "</option>"; }).join("");
     });
   }
+  var asked = 0;
   function load() {
+    var mine = ++asked;
     $("#msg").textContent = "读取中…";
     fetch("/api/stats?days=" + days, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
       return r.json().catch(function () { return { error: "bad" }; }).then(function (j) { j.status = r.status; return j; });
     }).then(function (j) {
+      if (mine !== asked) return;           // a newer range was asked for meanwhile
       if (j.status === 401) { $("#app").hidden = true; $("#login").hidden = false; return; }
       $("#login").hidden = true; $("#app").hidden = false;
       if (j.error) { $("#msg").innerHTML = "<span class=err>读不到数据（数据库没连上或出错）。这不是 0：等一会儿再试，或告诉 Claude。</span>"; $("#out").innerHTML = ""; return; }
       data = j; $("#who").innerHTML = "已登录 " + esc(j.login) + " · <a href='/api/auth/logout'>退出</a>";
       $("#msg").textContent = "最近 " + j.days + " 天，和再往前 " + j.days + " 天比 · 更新于 " + new Date().toLocaleString("zh-CN");
+      if (j.truncated) $("#msg").innerHTML += " · <span class=err>数据太多，只取了一部分：换短一点的时间段。</span>";
       fillFilters(); render();
     }).catch(function () { $("#msg").innerHTML = "<span class=err>网络出错，读不到数据。这不是 0。</span>"; });
   }

@@ -41,7 +41,8 @@ function clean(body, headers) {
     country: /^[A-Z]{2}$/.test(country) ? country : "",
     steps: [...new Set(steps)].sort(),
     seq: [...new Set(steps)],                       // the order things were first done in this page load
-    secs: Number.isInteger(body.secs) && body.secs >= 0 ? Math.min(body.secs, 3600) : 0,   // seconds the page was actually on screen
+    // seconds the page was actually on screen; null when the page did not say (pages cached from before 2026-12-05)
+    secs: Number.isInteger(body.secs) && body.secs >= 0 ? Math.min(body.secs, 3600) : null,
   };
 }
 
@@ -50,10 +51,11 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS visits (
   page text NOT NULL, lang text NOT NULL, ref text NOT NULL, host text NOT NULL,
   dev text NOT NULL, country text NOT NULL, steps text[] NOT NULL, first_seen timestamptz NOT NULL DEFAULT date_trunc('hour', now()),
   last_seen timestamptz NOT NULL DEFAULT date_trunc('hour', now()))`;   // times to the hour only
-// added 2026-12-05 for paths and engaged time (dashboard v2); old rows get the defaults
+// added 2026-12-05 for paths and engaged time (dashboard v2). Rows from before have an empty seq (the dashboard falls
+// back to steps, order unknown) and secs NULL (time unknown, left out of every time figure).
 const MIGRATE = [
-  "ALTER TABLE visits ADD COLUMN IF NOT EXISTS seq text[] NOT NULL DEFAULT '{}'",
-  "ALTER TABLE visits ADD COLUMN IF NOT EXISTS secs int NOT NULL DEFAULT 0",
+  ["seq", "ALTER TABLE visits ADD COLUMN IF NOT EXISTS seq text[] NOT NULL DEFAULT '{}'"],
+  ["secs", "ALTER TABLE visits ADD COLUMN IF NOT EXISTS secs int"],
 ];
 
 // steps only ever grow: a later beacon from the same page load adds what was done since

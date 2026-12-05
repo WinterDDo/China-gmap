@@ -23,7 +23,10 @@ const same = (x, y) => { const a = Buffer.from(String(x)), b = Buffer.from(Strin
 
 function cookies(req) {
   const out = {};
-  String(req.headers.cookie || "").split(";").forEach((p) => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
+  String(req.headers.cookie || "").split(";").forEach((p) => {
+    const i = p.indexOf("="); if (i <= 0) return;
+    try { out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); } catch (e) { /* a malformed cookie is no cookie */ }
+  });
   return out;
 }
 function setCookie(res, name, value, maxAge) {

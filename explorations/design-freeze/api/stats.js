@@ -6,26 +6,30 @@ const { who } = require("./_auth");
 const { db } = require("./_db");
 
 const COLS = ["cur", "day", "page", "ref", "host", "country", "dev", "lang", "seq", "tb", "n", "secs"];
-// on-screen time buckets (seconds): 0 = under 10, 1 = 10–30, 2 = 30–60, 3 = 1–3 min, 4 = 3–10 min, 5 = over 10 min
-const TB = "CASE WHEN secs < 10 THEN 0 WHEN secs < 30 THEN 1 WHEN secs < 60 THEN 2 WHEN secs < 180 THEN 3 WHEN secs < 600 THEN 4 ELSE 5 END";
+const MAX = 50000;   // groups; past this the answer says "truncated" and the page says so
+// on-screen time buckets (seconds): -1 = unknown (older pages), 0 = under 10, 1 = 10–30, 2 = 30–60, 3 = 1–3 min, 4 = 3–10 min, 5 = over 10 min
+const TB = "CASE WHEN secs IS NULL THEN -1 WHEN secs < 10 THEN 0 WHEN secs < 30 THEN 1 WHEN secs < 60 THEN 2 WHEN secs < 180 THEN 3 WHEN secs < 600 THEN 4 ELSE 5 END";
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  const me = who(req);
+  let me = null;
+  try { me = who(req); } catch (e) { me = null; }
   if (!me) { res.statusCode = 401; return res.end(JSON.stringify({ error: "signin" })); }
   const days = Math.max(1, Math.min(180, parseInt((req.query && req.query.days) || "7", 10) || 7));
   try {
     const sql = await db();
     await sql.query(`DELETE FROM visits WHERE day < ${TODAY} - ${KEEP_DAYS}`);
     const rows = await sql.query(
-      `SELECT (day > ${TODAY} - ${days}) AS cur, day::text AS day, page, ref, host, country, dev, lang,
-              array_to_string(seq, '>') AS seq, ${TB} AS tb, count(*)::int AS n, sum(secs)::int AS secs
+      `SELECT (day > ${TODAY} - ${days}) AS cur, day::text AS day, page, ref,
+              CASE WHEN day > ${TODAY} - ${days} THEN host ELSE '' END AS host, country, dev, lang,
+              array_to_string(CASE WHEN cardinality(seq) = 0 THEN steps ELSE seq END, '>') AS seq,
+              ${TB} AS tb, count(*)::int AS n, coalesce(sum(secs), 0)::int AS secs
          FROM visits WHERE day > ${TODAY} - ${2 * days}
-        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 LIMIT 50000`);
+        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ORDER BY 1 DESC, 11 DESC LIMIT ${MAX + 1}`);
     res.statusCode = 200;
-    res.end(JSON.stringify({ days, login: me.login, cols: COLS, rows: rows.map((r) => COLS.map((c) => r[c])) }));
+    res.end(JSON.stringify({ days, login: me.login, cols: COLS, truncated: rows.length > MAX, rows: rows.slice(0, MAX).map((r) => COLS.map((c) => r[c])) }));
   } catch (e) {
     console.error("stats failed:", e && e.message);
     res.statusCode = 500;

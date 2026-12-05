@@ -72,8 +72,8 @@ def test_the_server_knows_every_action_and_page_the_pages_send():
 
 def test_on_screen_time_is_a_whole_number_of_seconds_capped_at_an_hour():
     assert clean({**GOOD, "secs": 99999})["secs"] == 3600
-    assert clean({**GOOD, "secs": -3})["secs"] == 0 and clean({**GOOD, "secs": "9"})["secs"] == 0
-    assert clean({k: v for k, v in GOOD.items() if k != "secs"})["secs"] == 0          # pages cached from before
+    assert clean({**GOOD, "secs": -3})["secs"] is None and clean({**GOOD, "secs": "9"})["secs"] is None
+    assert clean({k: v for k, v in GOOD.items() if k != "secs"})["secs"] is None       # pages cached from before: unknown
 
 
 def test_the_dashboard_answers_groups_only_and_only_to_the_owner():
