@@ -1,7 +1,7 @@
 // Our own visit counts (docs/plans/2026-12-05-own-analytics.md). One row per page load; the id lives only in the
 // page's memory, so nobody can be recognised across visits. No IP and no full referrer address is stored.
 //
-//   browser (chinamap.app only) --sendBeacon--> /api/v --clean()--> visits (Neon Postgres) <--/api/stats (STATS_KEY)-- stats.html
+//   browser (chinamap.app only) --sendBeacon--> /api/v --clean()--> visits (Neon Postgres) <--/api/stats (owner's GitHub sign-in, _auth.js)-- stats.html
 //
 // clean() is the only gate: anything that is not exactly the shape below is dropped whole.
 const PAGES = ["home", "city", "province", "cities", "about", "other"];
@@ -40,6 +40,8 @@ function clean(body, headers) {
     dev: body.dev === "m" ? "m" : body.dev === "d" ? "d" : "",
     country: /^[A-Z]{2}$/.test(country) ? country : "",
     steps: [...new Set(steps)].sort(),
+    seq: [...new Set(steps)],                       // the order things were first done in this page load
+    secs: Number.isInteger(body.secs) && body.secs >= 0 ? Math.min(body.secs, 3600) : 0,   // seconds the page was actually on screen
   };
 }
 
@@ -48,12 +50,20 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS visits (
   page text NOT NULL, lang text NOT NULL, ref text NOT NULL, host text NOT NULL,
   dev text NOT NULL, country text NOT NULL, steps text[] NOT NULL, first_seen timestamptz NOT NULL DEFAULT date_trunc('hour', now()),
   last_seen timestamptz NOT NULL DEFAULT date_trunc('hour', now()))`;   // times to the hour only
+// added 2026-12-05 for paths and engaged time (dashboard v2); old rows get the defaults
+const MIGRATE = [
+  "ALTER TABLE visits ADD COLUMN IF NOT EXISTS seq text[] NOT NULL DEFAULT '{}'",
+  "ALTER TABLE visits ADD COLUMN IF NOT EXISTS secs int NOT NULL DEFAULT 0",
+];
 
 // steps only ever grow: a later beacon from the same page load adds what was done since
-const UPSERT = `INSERT INTO visits (id, page, lang, ref, host, dev, country, steps) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+// the page sends its whole sequence and its whole on-screen time each time, so the longer and the larger win
+const UPSERT = `INSERT INTO visits (id, page, lang, ref, host, dev, country, steps, seq, secs) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
   ON CONFLICT (id) DO UPDATE SET steps = ARRAY(SELECT DISTINCT unnest(visits.steps || EXCLUDED.steps) ORDER BY 1),
+  seq = CASE WHEN cardinality(EXCLUDED.seq) > cardinality(visits.seq) THEN EXCLUDED.seq ELSE visits.seq END,
+  secs = GREATEST(visits.secs, EXCLUDED.secs),
   lang = CASE WHEN EXCLUDED.lang <> '' THEN EXCLUDED.lang ELSE visits.lang END, last_seen = date_trunc('hour', now())
   WHERE visits.last_seen > now() - interval '2 days'`;
 const TODAY = "(now() AT TIME ZONE 'Asia/Shanghai')::date";
 
-module.exports = { clean, PAGES, REFS, STEPS, SCHEMA, UPSERT, KEEP_DAYS, MAX_BODY, DAILY_CAP, TODAY };
+module.exports = { clean, PAGES, REFS, STEPS, SCHEMA, MIGRATE, UPSERT, KEEP_DAYS, MAX_BODY, DAILY_CAP, TODAY };

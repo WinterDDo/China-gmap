@@ -38,7 +38,8 @@ SITE = "https://www.chinamap.app"
 #    Its free plan drops the actions (jsCount), which is why there is a second counter.
 # 2. Our own (owner, 2026-12-05; docs/plans/2026-12-05-own-analytics.md): one record per page load, built in memory and
 #    sent to /api/v on the site itself: page type, language, where the visit came from (a kind and the referring site's
-#    host name only), phone or computer, and which actions were done (never which city or score). Its id is
+#    host name only), phone or computer, which actions were done and in what order (never which city or score), and how many seconds
+#    the page was on screen. Its id is
 #    random per page load and dies with the page. Sent once the page has been seen, after the first action, and when
 #    the page is hidden or left; the server merges them into one row (explorations/design-freeze/api/).
 # The about page says exactly this; change both together (tests/test_build_site.py holds the list).
@@ -53,12 +54,17 @@ VISIT_COUNT = """<script>
     : /(^|\\.)(t\\.co|x\\.com|twitter\\.com|facebook\\.com|reddit\\.com|news\\.ycombinator\\.com|weibo\\.(com|cn)|zhihu\\.com|xiaohongshu\\.com|douban\\.com|v2ex\\.com|weixin\\.qq\\.com|linkedin\\.com|bilibili\\.com|threads\\.net|bsky\\.app|lobste\\.rs)$/.test(h) ? "social" : "other";
   try { var nav = performance.getEntriesByType("navigation")[0]; if (nav && nav.type !== "navigate") V.ref = "internal"; } catch (x) { }   // a reload or back/forward is not a new arrival
   if (V.ref !== "internal") V.host = h;
+  var on = 0, t0 = 0;                    // milliseconds the page has been on screen
   function send() {
     if (!seen || !navigator.sendBeacon) return;
     V.lang = /^en/.test(d.documentElement.lang) ? "en" : "zh";
+    V.secs = Math.round((on + (t0 ? Date.now() - t0 : 0)) / 1000);
     try { navigator.sendBeacon("/api/v", JSON.stringify(V)); } catch (x) { }
   }
-  function look() { if (!seen && d.visibilityState === "visible") { seen = 1; setTimeout(send, 3000); } }
+  function look() {
+    if (d.visibilityState === "visible") { if (!t0) t0 = Date.now(); if (!seen) { seen = 1; setTimeout(send, 3000); } }
+    else if (t0) { on += Date.now() - t0; t0 = 0; }
+  }
   look();
   d.addEventListener("visibilitychange", function () { look(); if (d.visibilityState === "hidden") send(); });
   w.addEventListener("pagehide", send);

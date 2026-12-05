@@ -6,90 +6,264 @@
 <meta name="robots" content="noindex, nofollow">
 <title>江山图鉴 · 访问看板</title>
 <!-- The owner's dashboard for our own visit counts (docs/plans/2026-12-05-own-analytics.md). Not linked, not in the
-     sitemap, not counted. Opens with the STATS_KEY set in Vercel; the key is kept in this tab only (sessionStorage). -->
+     sitemap, not counted. Sign-in is the owner's GitHub account (api/_auth.js); this page holds no data until then.
+     /api/stats hands over grouped counts for this period and the one before; everything below is worked out here. -->
 <style>
-  :root { --paper: #f6efe1; --ink: #2b2118; --soft: #68594b; --line: #d9ccb4; --bar: #3f6f6a; --red: #a8352a; }
+  :root { --paper: #f6efe1; --card: #fffaf0; --ink: #2b2118; --soft: #68594b; --line: #e3d7c1; --bar: #3f6f6a; --bar2: #c9b48f; --up: #2f6b3a; --down: #a8352a; }
   * { box-sizing: border-box; } [hidden] { display: none !important; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 0 0 8px; }
-  .sub { color: var(--soft); font-size: 13px; margin: 0 0 16px; }
-  .bar-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
-  button, input { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fffaf0; color: var(--ink); }
-  button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-  .card { background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-  .big { display: flex; gap: 24px; flex-wrap: wrap; } .big b { display: block; font-size: 28px; } .big span { color: var(--soft); font-size: 13px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; } td { padding: 3px 0; vertical-align: middle; }
-  td.n { text-align: right; width: 4em; white-space: nowrap; font-variant-numeric: tabular-nums; } td.f { width: 7.5em; }
-  td:first-child { max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; } td.b { width: 45%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 56px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; } h2 { font-size: 15px; margin: 0 0 2px; } .hint { color: var(--soft); font-size: 12px; margin: 0 0 10px; }
+  .who { margin-left: auto; color: var(--soft); font-size: 13px; } .who a { color: var(--ink); }
+  .bar-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+  button, select, .btn { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  select { padding: 6px 8px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; grid-column: span 12; min-width: 0; }
+  @media (min-width: 900px) { .s6 { grid-column: span 6; } .s4 { grid-column: span 4; } .s8 { grid-column: span 8; } }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .kpi b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; } .kpi span { color: var(--soft); font-size: 12px; }
+  .d { font-size: 12px; font-weight: 600; } .d.up { color: var(--up); } .d.down { color: var(--down); } .d.flat { color: var(--soft); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } th { text-align: left; color: var(--soft); font-weight: 400; padding: 2px 0; }
+  td { padding: 4px 0; vertical-align: middle; border-top: 1px solid #f0e6d3; } th.n, td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 8px; }
+  td.l { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; } td.b { width: 38%; }
   .b i { display: block; height: 8px; background: var(--bar); border-radius: 4px; min-width: 2px; }
-  .err { color: var(--red); } .muted { color: var(--soft); font-size: 13px; }
-  .wide { grid-column: 1 / -1; }
+  .path { font-size: 13px; } .path em { font-style: normal; color: var(--soft); }
+  .note { background: #fbf3df; border: 1px solid #ecd9a8; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 8px 0; }
+  .ins li { margin: 4px 0; } .err { color: var(--down); } .muted { color: var(--soft); }
+  .login { max-width: 420px; margin: 60px auto; text-align: center; } .login .btn { display: inline-block; padding: 10px 18px; background: var(--ink); color: var(--paper); border: 0; font-size: 15px; }
+  svg text { fill: var(--soft); font-size: 11px; }
+  .fun { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .scroll { overflow-x: auto; }
 </style>
 </head>
 <body>
 <main>
-<h1>访问看板</h1>
-<p class="sub">只数本站自己记的访问：一行一次打开页面，认不出人。「进来」指从站外进来的那一次（不含站内点来点去）。日期按北京时间。</p>
-<form class="bar-row" id="login" hidden>
-  <input id="key" type="password" placeholder="看板口令（Vercel 里的 STATS_KEY）" autocomplete="current-password" required>
-  <button>打开</button>
-</form>
-<div class="bar-row" id="ranges" hidden>
+<section class="login" id="login" hidden>
+  <h1>访问看板</h1>
+  <p class="muted">只给江山图鉴的负责人看。用你的 GitHub 账号登录，别的账号进不来。</p>
+  <p><a class="btn" href="/api/auth/login">用 GitHub 登录</a></p>
+  <p id="loginMsg" class="err"></p>
+</section>
+
+<div id="app" hidden>
+<header>
+  <h1>访问看板</h1>
+  <span class="who" id="who"></span>
+</header>
+<div class="bar-row" id="ranges">
   <button data-d="1">今天</button><button data-d="7" aria-pressed="true">7 天</button><button data-d="30">30 天</button><button data-d="90">90 天</button>
-  <button id="logout" type="button">退出</button>
+  <span class="muted" style="margin-left:4px">筛选</span>
+  <select data-f="ref"></select><select data-f="page"></select><select data-f="country"></select><select data-f="dev"></select><select data-f="lang"></select>
 </div>
 <p id="msg" class="muted"></p>
 <div class="grid" id="out"></div>
+</div>
 </main>
 <script>
 (function () {
-  var NAME = { home: "首页（地图）", city: "城市页", province: "省页", cities: "城市目录", about: "关于", other: "其他",
-    direct: "直接打开 / 不明", search: "搜索引擎", social: "社交和社区", other_ref: "其他网站",
-    m: "手机", d: "电脑", zh: "中文", en: "英文", "": "（不明）",
-    city_s: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home_s: "认家乡", share: "分享",
-    person: "看古人", story: "翻故事书", map: "从城市页进地图" };
-  var $ = function (s) { return document.querySelector(s); }, days = 7, store = window.sessionStorage;
+  var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var days = 7, data = null, F = { ref: "", page: "", country: "", dev: "", lang: "" };
+  var N = {
+    page: { home: "首页（地图）", city: "城市页", province: "省页", cities: "城市目录", about: "关于", other: "其他" },
+    ref: { direct: "直接打开 / 不明", search: "搜索引擎", social: "社交和社区", other: "其他网站", internal: "站内跳转" },
+    dev: { m: "手机", d: "电脑", "": "不明" }, lang: { zh: "中文", en: "英文", "": "不明" },
+    step: { city: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home: "认家乡", share: "分享", person: "看古人", story: "翻故事书", map: "从城市页进地图" },
+    tb: ["不到 10 秒", "10–30 秒", "30–60 秒", "1–3 分钟", "3–10 分钟", "10 分钟以上"]
+  };
+  var FNAME = { ref: "全部来源", page: "全部入口", country: "全部国家", dev: "手机和电脑", lang: "中英文" };
+  var DEEP = ["archive", "pk", "guess", "cards", "person", "story", "stamp", "home"];
+  var ERR = { setup: "GitHub 登录还没设好：Vercel 里要有 GITHUB_CLIENT_ID 和 GITHUB_CLIENT_SECRET。", notowner: "这个 GitHub 账号不是负责人，进不来。", state: "登录过期或被打断了，再点一次。", github: "GitHub 那边没答应，过一会儿再试。", out: "已退出。" };
+
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function label(k, kind) { if (kind === "ref" && k === "other") return NAME.other_ref; if (kind === "step" && (k === "city" || k === "home")) return NAME[k + "_s"]; return NAME[k] != null ? NAME[k] : k; }
-  function table(title, rows, kind, wide) {
-    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
-    var body = rows.length ? rows.map(function (r) { return "<tr><td>" + esc(label(r.k, kind)) + "</td><td class=b><i style='width:" + (100 * r.n / max) + "%'></i></td><td class=n>" + r.n + "</td></tr>"; }).join("") : "<tr><td class=muted>这段时间还没有</td></tr>";
-    return "<section class='card" + (wide ? " wide" : "") + "'><h2>" + title + "</h2><table>" + body + "</table></section>";
+  function nm(kind, k) { return (N[kind] && N[kind][k] != null) ? N[kind][k] : (k || "不明"); }
+  function pct(a, b) { return b ? a / b : null; }
+  function fp(x) { return x == null ? "–" : (x * 100 < 10 && x > 0 ? (x * 100).toFixed(1) : Math.round(x * 100)) + "%"; }
+  function fs(s) { return s == null ? "–" : s < 60 ? Math.round(s) + " 秒" : (s / 60).toFixed(1) + " 分"; }
+  function delta(cur, prev, isRate) {
+    if (cur == null || prev == null) return "<span class='d flat'>上期无数</span>";
+    if (isRate) { var pp = Math.round((cur - prev) * 100); return "<span class='d " + (pp > 0 ? "up" : pp < 0 ? "down" : "flat") + "'>" + (pp > 0 ? "▲ " : pp < 0 ? "▼ " : "") + Math.abs(pp) + " 个百分点</span>"; }
+    if (!prev) return cur ? "<span class='d up'>上期为 0</span>" : "<span class='d flat'>持平</span>";
+    var r = (cur - prev) / prev; return "<span class='d " + (r > 0.005 ? "up" : r < -0.005 ? "down" : "flat") + "'>" + (r > 0 ? "▲ " : r < 0 ? "▼ " : "") + Math.abs(Math.round(r * 100)) + "%</span>";
   }
-  function pct(a, b) { return b ? Math.round(100 * a / b) + "%" : "–"; }
-  function render(j) {
-    var entries = j.daily.reduce(function (s, r) { return s + r.entries; }, 0), loads = j.daily.reduce(function (s, r) { return s + r.n; }, 0);
-    var f = j.funnel.reduce(function (s, r) { s.l += r.landed; s.o += r.opened; s.d += r.deeper; s.s += r.shared; return s; }, { l: 0, o: 0, d: 0, s: 0 });
-    var html = "<section class='card wide'><div class=big><div><b>" + entries + "</b><span>次从站外进来</span></div><div><b>" + loads + "</b><span>次打开页面</span></div>" +
-      "<div><b>" + pct(f.o, f.l) + "</b><span>进来后打开了城市</span></div><div><b>" + pct(f.d, f.l) + "</b><span>再往深处看（档案、古人、PK…）</span></div><div><b>" + pct(f.s, f.l) + "</b><span>分享了</span></div></div></section>";
-    html += table("每天（从站外进来）", j.daily.map(function (r) { return { k: r.k.slice(5), n: r.entries }; }), "day", true);
-    html += table("从哪类页进来", j.pages, "page") + table("从哪来", j.refs, "ref") + table("来源网站（前十）", j.hosts, "host") + table("国家或地区（前十）", j.countries, "country");
-    html += table("手机还是电脑", j.devs, "dev") + table("语言", j.langs, "lang") + table("做过的事（次数）", j.steps, "step");
-    html += "<section class='card wide'><h2>按入口分的漏斗</h2><table><tr class=muted><td>入口</td><td class=n>进来</td><td class='n f'>开城市</td><td class='n f'>往深处</td><td class='n f'>分享</td></tr>" +
-      (j.funnel.length ? j.funnel.map(function (r) { return "<tr><td>" + esc(label(r.k, "page")) + "</td><td class=n>" + r.landed + "</td><td class='n f'>" + r.opened + " · " + pct(r.opened, r.landed) + "</td><td class='n f'>" + r.deeper + " · " + pct(r.deeper, r.landed) + "</td><td class='n f'>" + r.shared + " · " + pct(r.shared, r.landed) + "</td></tr>"; }).join("") : "<tr><td class=muted>这段时间还没有</td></tr>") + "</table></section>";
-    $("#out").innerHTML = html;
+
+  // rows → objects; the server sends groups: "n page loads looked like this"
+  function rows(cur) {
+    var c = data.cols, out = [];
+    data.rows.forEach(function (r) {
+      var o = {}; c.forEach(function (k, i) { o[k] = r[i]; });
+      if (o.cur !== cur) return;
+      for (var f in F) if (F[f] !== "" && String(o[f]) !== F[f]) return;
+      o.steps = o.seq ? o.seq.split(">") : [];
+      out.push(o);
+    });
+    return out;
+  }
+  function sum(rs, fn) { return rs.reduce(function (s, r) { return s + (fn ? (fn(r) ? r.n : 0) : r.n); }, 0); }
+  function median(rs) {          // from the time buckets: the bucket holding the middle page load, shown by its middle
+    var tot = sum(rs); if (!tot) return null;
+    var c = [0, 0, 0, 0, 0, 0]; rs.forEach(function (r) { c[r.tb] += r.n; });
+    var mids = [5, 20, 45, 120, 390, 900], acc = 0;
+    for (var i = 0; i < 6; i++) { acc += c[i]; if (acc >= tot / 2) return mids[i]; }
+    return null;
+  }
+  function stats(rs) {
+    var loads = sum(rs), ent = rs.filter(function (r) { return r.ref !== "internal"; });
+    var acts = rs.reduce(function (s, r) { return s + r.steps.length * r.n; }, 0);
+    return {
+      loads: loads, entries: sum(ent),
+      open: pct(sum(rs, function (r) { return r.steps.indexOf("city") >= 0 || r.steps.indexOf("map") >= 0; }), loads),
+      deep: pct(sum(rs, function (r) { return r.steps.some(function (s) { return DEEP.indexOf(s) >= 0; }); }), loads),
+      share: pct(sum(rs, function (r) { return r.steps.indexOf("share") >= 0; }), loads),
+      bounce: pct(sum(ent, function (r) { return !r.steps.length && r.tb === 0; }), sum(ent)),
+      acts: loads ? acts / loads : null, med: median(rs)
+    };
+  }
+  function group(rs, key) {
+    var m = {}; rs.forEach(function (r) { var k = typeof key === "function" ? key(r) : r[key]; m[k] = (m[k] || 0) + r.n; });
+    return Object.keys(m).map(function (k) { return { k: k, n: m[k] }; }).sort(function (a, b) { return b.n - a.n; });
+  }
+  function bars(list, kind, total, prevMap) {
+    if (!list.length) return "<p class=muted>这段时间还没有</p>";
+    var max = Math.max.apply(null, list.map(function (r) { return r.n; }));
+    return "<table>" + list.map(function (r) {
+      var p = prevMap ? delta(r.n, prevMap[r.k] || 0) : "";
+      return "<tr><td class=l title='" + esc(nm(kind, r.k)) + "'>" + esc(nm(kind, r.k)) + "</td><td class=b><i style='width:" + (100 * r.n / max) + "%'></i></td><td class=n>" + r.n + (total ? " · " + fp(r.n / total) : "") + "</td>" + (prevMap ? "<td class=n>" + p + "</td>" : "") + "</tr>";
+    }).join("") + "</table>";
+  }
+  function mapOf(list) { var m = {}; list.forEach(function (r) { m[r.k] = r.n; }); return m; }
+  function card(cls, title, hint, body) { return "<section class='card " + cls + "'><h2>" + title + "</h2>" + (hint ? "<p class=hint>" + hint + "</p>" : "") + body + "</section>"; }
+
+  function trend(cur, prev) {
+    var span = days, today = new Date(Date.now() + 8 * 3600e3), keys = [];
+    for (var i = span - 1; i >= 0; i--) keys.push(new Date(today - i * 864e5).toISOString().slice(0, 10));
+    var cm = mapOf(group(cur.filter(function (r) { return r.ref !== "internal"; }), "day"));
+    var pk = keys.map(function (k) { return new Date(Date.parse(k) - span * 864e5).toISOString().slice(0, 10); });
+    var pm = mapOf(group(prev.filter(function (r) { return r.ref !== "internal"; }), "day"));
+    var a = keys.map(function (k) { return cm[k] || 0; }), b = pk.map(function (k) { return pm[k] || 0; });
+    var W = Math.max(300, (($("#out") || {}).clientWidth || 1000) - 30), H = 180, P = 24, max = Math.max.apply(null, a.concat(b, [1]));
+    function line(v, dash, color) {
+      if (v.length === 1) return "<circle cx='" + W / 2 + "' cy='" + (H - P - (H - 2 * P) * v[0] / max) + "' r='5' fill='" + color + "'/>";
+      return "<polyline fill='none' stroke='" + color + "' stroke-width='3' " + (dash ? "stroke-dasharray='6 6' " : "") + "points='" + v.map(function (y, i) { return (P + (W - 2 * P) * i / (v.length - 1)) + "," + (H - P - (H - 2 * P) * y / max); }).join(" ") + "'/>";
+    }
+    var lab = [0, Math.floor((keys.length - 1) / 2), keys.length - 1].filter(function (x, i, s) { return s.indexOf(x) === i; });
+    return "<svg viewBox='0 0 " + W + " " + H + "' width='100%' role='img' aria-label='每天从站外进来的次数'>" +
+      "<line x1='" + P + "' x2='" + (W - P) + "' y1='" + (H - P) + "' y2='" + (H - P) + "' stroke='#e3d7c1'/>" +
+      "<text x='" + P + "' y='14'>" + max + "</text>" + line(b, true, "#c9b48f") + line(a, false, "#3f6f6a") +
+      lab.map(function (i) { return "<text x='" + (keys.length === 1 ? W / 2 : P + (W - 2 * P) * i / (keys.length - 1)) + "' y='" + (H - 6) + "' text-anchor='middle'>" + keys[i].slice(5) + "</text>"; }).join("") +
+      "</svg><p class=hint>实线：这段时间；虚线：上一段同样长的时间。</p>";
+  }
+
+  function funnelHTML(rs) {
+    var sel = $$("[data-fun]").map(function (s) { return s.value; }).filter(Boolean);
+    var opts = function (v) { return "<option value=''>—</option>" + Object.keys(N.step).map(function (k) { return "<option value='" + k + "'" + (k === v ? " selected" : "") + ">" + N.step[k] + "</option>"; }).join(""); };
+    if (!$$("[data-fun]").length) sel = ["city", "person", "story", "share"];
+    var steps = sel.length ? sel : ["city"], total = sum(rs), rows = [["打开页面", total]];
+    steps.forEach(function (s, i) {
+      rows.push([N.step[s], sum(rs, function (r) {     // did step 1, then step 2 after it, …, in the same page load
+        var at = -1; for (var j = 0; j <= i; j++) { var p = r.steps.indexOf(steps[j]); if (p <= at) return false; at = p; } return true;
+      })]);
+    });
+    var body = "<div class=fun>" + [0, 1, 2, 3].map(function (i) { return "<select data-fun aria-label='第 " + (i + 1) + " 步'>" + opts(steps[i] || "") + "</select>"; }).join("") + "</div><table>";
+    body += rows.map(function (r, i) {
+      var prev = i ? rows[i - 1][1] : null;
+      return "<tr><td class=l>" + (i ? i + ". " : "") + esc(r[0]) + "</td><td class=b><i style='width:" + (total ? 100 * r[1] / total : 0) + "%'></i></td><td class=n>" + r[1] + " · " + fp(pct(r[1], total)) + "</td><td class=n>" + (i ? "上一步留下 " + fp(pct(r[1], prev)) : "") + "</td></tr>";
+    }).join("") + "</table>";
+    return body;
+  }
+
+  function insights(c, p, cur) {
+    var out = [], ent = cur.filter(function (r) { return r.ref !== "internal"; });
+    if (c.entries < 30) out.push("这段时间只有 " + c.entries + " 次从站外进来：百分比会大起大落，先看方向，别看小数点。");
+    var src = group(ent, "ref"); if (src.length) out.push("最大的来源是「" + nm("ref", src[0].k) + "」，占进来的 " + fp(src[0].n / c.entries) + "。");
+    var byPage = group(ent, "page").filter(function (g) { return g.n >= 10; }).map(function (g) {
+      var rs = ent.filter(function (r) { return r.page === g.k; }); return { k: g.k, n: g.n, r: pct(sum(rs, function (r) { return r.steps.length > 0; }), g.n) };
+    }).sort(function (a, b) { return a.r - b.r; });
+    if (byPage.length > 1) out.push("从「" + nm("page", byPage[0].k) + "」进来的人最容易什么都不做就走（只有 " + fp(byPage[0].r) + " 做了任何一件事），最值得先改这一页。");
+    var used = group(cur.reduce(function (a, r) { r.steps.forEach(function (s) { a.push({ k: s, n: r.n }); }); return a; }, []), "k");
+    var never = Object.keys(N.step).filter(function (s) { return !used.some(function (u) { return u.k === s; }); });
+    if (c.loads >= 50 && never.length) out.push("这段时间没人用过：" + never.map(function (s) { return N.step[s]; }).join("、") + "。要么入口藏得太深，要么不需要。");
+    if (p.entries && c.entries) { var r = (c.entries - p.entries) / p.entries; if (Math.abs(r) >= 0.3) out.push("进来的人比上一段" + (r > 0 ? "多了 " : "少了 ") + Math.abs(Math.round(r * 100)) + "%，看看来源一栏是哪一路变了。"); }
+    return out;
+  }
+
+  function render() {
+    var cur = rows(true), prev = rows(false), c = stats(cur), p = stats(prev);
+    var ent = cur.filter(function (r) { return r.ref !== "internal"; }), pent = prev.filter(function (r) { return r.ref !== "internal"; });
+    var h = "";
+    h += card("", "概览", "和上一段同样长的时间比。「打开页面」含站内点来点去；比例都按「打开页面」算。", "<div class=kpis>" + [
+      ["次从站外进来", c.entries, delta(c.entries, p.entries)], ["次打开页面", c.loads, delta(c.loads, p.loads)],
+      ["打开了城市", fp(c.open), delta(c.open, p.open, 1)], ["往深处看（档案、古人、PK…）", fp(c.deep), delta(c.deep, p.deep, 1)],
+      ["分享了", fp(c.share, 1), delta(c.share, p.share, 1)], ["进来就走（不到 10 秒、什么都没做）", fp(c.bounce), delta(c.bounce == null ? null : -c.bounce, p.bounce == null ? null : -p.bounce, 1).replace("▲", "↓好").replace("▼", "↑差")],
+      ["每次打开平均做几件事", c.acts == null ? "–" : c.acts.toFixed(2), delta(c.acts, p.acts)], ["停留时间中位数", fs(c.med), ""]
+    ].map(function (k) { return "<div class=kpi><b>" + k[1] + "</b><span>" + k[0] + "</span><br>" + k[2] + "</div>"; }).join("") + "</div>");
+    var ins = insights(c, p, cur);
+    if (ins.length) h += card("", "这段时间值得注意的", "按固定规则从数里挑出来的；每周一的周报会讲得更细。", "<ul class=ins>" + ins.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>");
+    h += card("", "每天从站外进来", "", trend(cur, prev));
+    h += card("s4", "从哪来", "后一列是和上一段比。", bars(group(ent, "ref"), "ref", c.entries, mapOf(group(pent, "ref"))));
+    h += card("s4", "落在哪类页", "", bars(group(ent, "page"), "page", c.entries, mapOf(group(pent, "page"))));
+    h += card("s4", "来源网站（前十）", "只记网站名。", bars(group(ent.filter(function (r) { return r.host; }), "host").slice(0, 10), "host", c.entries));
+    var refs = group(ent, "ref").map(function (g) { return g.k; }), pages = group(ent, "page").map(function (g) { return g.k; });
+    h += card("s8", "来源 × 入口", "每格：进来几次 · 其中做了至少一件事的比例。", refs.length ? "<div class=scroll><table><tr><th></th>" + pages.map(function (pg) { return "<th class=n>" + esc(nm("page", pg)) + "</th>"; }).join("") + "</tr>" +
+      refs.map(function (rf) { return "<tr><td class=l>" + esc(nm("ref", rf)) + "</td>" + pages.map(function (pg) { var rs = ent.filter(function (r) { return r.ref === rf && r.page === pg; }), n = sum(rs); return "<td class=n>" + (n ? n + " · " + fp(pct(sum(rs, function (r) { return r.steps.length > 0; }), n)) : "–") + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>" : "<p class=muted>这段时间还没有</p>");
+    h += card("s4", "国家或地区（前十）", "", bars(group(ent, "country").slice(0, 10), "country", c.entries));
+    var use = Object.keys(N.step).map(function (s) {
+      var n = sum(cur, function (r) { return r.steps.indexOf(s) >= 0; }), pn = sum(prev, function (r) { return r.steps.indexOf(s) >= 0; });
+      return { k: s, n: n, r: pct(n, c.loads), pr: pct(pn, p.loads) };
+    }).sort(function (a, b) { return b.n - a.n; });
+    var umax = Math.max.apply(null, use.map(function (u) { return u.n; }).concat([1]));
+    h += card("s6", "功能使用率", "做过这件事的页面打开次数 ÷ 全部页面打开次数；后一列和上一段比。", "<table>" + use.map(function (u) {
+      return "<tr><td class=l>" + N.step[u.k] + "</td><td class=b><i style='width:" + (100 * u.n / umax) + "%'></i></td><td class=n>" + u.n + " · " + fp(u.r) + "</td><td class=n>" + delta(u.r, u.pr, 1) + "</td></tr>";
+    }).join("") + "</table>");
+    var tb = [0, 1, 2, 3, 4, 5].map(function (i) { return { k: i, n: sum(cur, function (r) { return r.tb === i; }) }; });
+    var tmax = Math.max.apply(null, tb.map(function (t) { return t.n; }).concat([1]));
+    var byEntry = group(ent, "page").map(function (g) { return "<tr><td class=l>" + esc(nm("page", g.k)) + "</td><td class=n>" + fs(median(ent.filter(function (r) { return r.page === g.k; }))) + "</td></tr>"; }).join("");
+    h += card("s6", "停留多久", "页面真正在屏幕上的时间（切到后台不算）。", "<table>" + tb.map(function (t) { return "<tr><td class=l>" + N.tb[t.k] + "</td><td class=b><i style='width:" + (100 * t.n / tmax) + "%'></i></td><td class=n>" + t.n + " · " + fp(pct(t.n, c.loads)) + "</td></tr>"; }).join("") + "</table>" +
+      (byEntry ? "<p class=hint style='margin-top:10px'>按入口的中位数</p><table>" + byEntry + "</table>" : ""));
+    var paths = group(ent, function (r) { return r.page + "|" + (r.steps.length ? r.steps.join(">") : (r.tb === 0 ? "-" : "~")); }).slice(0, 12);
+    h += card("s6", "最常走的路线（前十二）", "从站外进来后，在这一页里依次做了什么。", paths.length ? "<table>" + paths.map(function (g) {
+      var a = g.k.split("|"), st = a[1] === "-" ? "<em>不到 10 秒就走了</em>" : a[1] === "~" ? "<em>看了一会儿，什么都没点</em>" : a[1].split(">").map(function (s) { return esc(nm("step", s)); }).join(" → ");
+      return "<tr><td class=path>" + esc(nm("page", a[0])) + " <em>→</em> " + st + "</td><td class=n>" + g.n + " · " + fp(g.n / c.entries) + "</td></tr>";
+    }).join("") + "</table>" : "<p class=muted>这段时间还没有</p>");
+    h += card("s6", "漏斗（自选步骤）", "同一次打开页面里，按顺序做到第几步。改下面的选项就重算。", "<div id=fun>" + funnelHTML(cur) + "</div>");
+    h += card("s4", "手机还是电脑", "", bars(group(ent, "dev"), "dev", c.entries));
+    h += card("s4", "语言", "", bars(group(ent, "lang"), "lang", c.entries));
+    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人，所以没有「回头客」和留存。站内从城市页点进地图会算两次打开。日期按北京时间。爬虫和预览不算。</p>");
+    $("#out").innerHTML = h;
+    $$("[data-fun]").forEach(function (s) { s.addEventListener("change", function () { $("#fun").innerHTML = funnelHTML(cur); bindFun(cur); }); });
+  }
+  function bindFun(cur) { $$("[data-fun]").forEach(function (s) { s.addEventListener("change", function () { $("#fun").innerHTML = funnelHTML(cur); bindFun(cur); }); }); }
+
+  function fillFilters() {
+    var all = data.rows.map(function (r) { var o = {}; data.cols.forEach(function (k, i) { o[k] = r[i]; }); return o; });
+    $$("[data-f]").forEach(function (s) {
+      var f = s.dataset.f, vals = group(all.filter(function (o) { return f !== "ref" || o.ref !== "internal"; }), f).map(function (g) { return g.k; });
+      if (F[f] && vals.indexOf(F[f]) < 0) vals.unshift(F[f]);
+      s.innerHTML = "<option value=''>" + FNAME[f] + "</option>" + vals.map(function (v) { return "<option value='" + esc(v) + "'" + (v === F[f] ? " selected" : "") + ">" + esc(f === "country" ? (v || "不明") : nm(f, v)) + "</option>"; }).join("");
+    });
   }
   function load() {
-    var key = store.getItem("jsStatsKey");
-    if (!key) { $("#login").hidden = false; $("#ranges").hidden = true; $("#out").innerHTML = ""; $("#msg").textContent = ""; return; }
-    $("#login").hidden = true; $("#ranges").hidden = false; $("#msg").textContent = "读取中…";
-    fetch("/api/stats?days=" + days, { headers: { Authorization: "Bearer " + key }, cache: "no-store" }).then(function (r) {
+    $("#msg").textContent = "读取中…";
+    fetch("/api/stats?days=" + days, { credentials: "same-origin", cache: "no-store" }).then(function (r) {
       return r.json().catch(function () { return { error: "bad" }; }).then(function (j) { j.status = r.status; return j; });
     }).then(function (j) {
-      if (j.status === 401) { store.removeItem("jsStatsKey"); $("#msg").textContent = "口令不对，请重新输入。"; $("#login").hidden = false; $("#ranges").hidden = true; return; }
-      if (j.error === "no_key") { $("#msg").innerHTML = "<span class=err>网站还没设口令：在 Vercel 环境变量里加 STATS_KEY（至少 8 位），重新部署后再来。</span>"; return; }
+      if (j.status === 401) { $("#app").hidden = true; $("#login").hidden = false; return; }
+      $("#login").hidden = true; $("#app").hidden = false;
       if (j.error) { $("#msg").innerHTML = "<span class=err>读不到数据（数据库没连上或出错）。这不是 0：等一会儿再试，或告诉 Claude。</span>"; $("#out").innerHTML = ""; return; }
-      $("#msg").textContent = "最近 " + j.days + " 天 · " + new Date().toLocaleString("zh-CN");
-      render(j);
+      data = j; $("#who").innerHTML = "已登录 " + esc(j.login) + " · <a href='/api/auth/logout'>退出</a>";
+      $("#msg").textContent = "最近 " + j.days + " 天，和再往前 " + j.days + " 天比 · 更新于 " + new Date().toLocaleString("zh-CN");
+      fillFilters(); render();
     }).catch(function () { $("#msg").innerHTML = "<span class=err>网络出错，读不到数据。这不是 0。</span>"; });
   }
-  $("#login").addEventListener("submit", function (e) { e.preventDefault(); store.setItem("jsStatsKey", $("#key").value.trim()); $("#key").value = ""; load(); });
-  $("#logout").addEventListener("click", function () { store.removeItem("jsStatsKey"); load(); });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-d]"), function (b) {
-    b.addEventListener("click", function () { days = +b.dataset.d; Array.prototype.forEach.call(document.querySelectorAll("[data-d]"), function (x) { x.setAttribute("aria-pressed", x === b); }); load(); });
+  var e = new URLSearchParams(location.search).get("e");
+  if (e && ERR[e]) $("#loginMsg").textContent = ERR[e];
+  if (e) history.replaceState(null, "", location.pathname);
+  $$("[data-d]").forEach(function (b) {
+    b.addEventListener("click", function () { days = +b.dataset.d; $$("[data-d]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); load(); });
   });
+  $$("[data-f]").forEach(function (s) { s.addEventListener("change", function () { F[s.dataset.f] = s.value; render(); }); });
   load();
 })();
 </script>
