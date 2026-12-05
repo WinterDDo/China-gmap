@@ -275,7 +275,7 @@
     h += card("s4", "省页和城市页，从站外直接落在哪", "搜索和外链最常把人带到哪一页；看哪些页值得先写好。", "<p class=hint>城市页</p>" + topItems(ic, ip, "c", 10, "city") + "<p class=hint style='margin-top:10px'>省页</p>" + topItems(ic, ip, "v", 10, "province"));
     h += card("s4", "手机还是电脑", "", bars(group(ent, "dev"), "dev", c.entries));
     h += card("s4", "语言", "", bars(group(ent, "lang"), "lang", c.entries));
-    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人，所以没有「回头客」和留存。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。爬虫和预览不算。看了哪座城、哪位古人只计数，不记成绩，也不和任何人挂钩；2026-12 加上这一项之前的打开没有这份数。</p>");
+    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人，所以没有「回头客」和留存。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。爬虫和预览不算。看了哪座城、哪位古人只计数，不记成绩，也不和任何人挂钩；认的家乡不记（它只留在访客自己的浏览器里）；省只在省页上记，地图里点开的省不记；最后一次发送丢了，那次看过的城也会少记。2026-12 加上这一项之前的打开没有这份数。</p>");
     $("#out").innerHTML = h;
     $$("[data-fun]").forEach(function (s) { s.addEventListener("change", function () { $("#fun").innerHTML = funnelHTML(cur); bindFun(cur); }); });
   }
@@ -302,7 +302,7 @@
       if (j.error) { $("#msg").innerHTML = "<span class=err>读不到数据（数据库没连上或出错）。这不是 0：等一会儿再试，或告诉 Claude。</span>"; $("#out").innerHTML = ""; return; }
       data = j; $("#who").innerHTML = "已登录 " + esc(j.login) + " · <a href='/api/auth/logout'>退出</a>";
       $("#msg").textContent = "最近 " + j.days + " 天，和再往前 " + j.days + " 天比 · 更新于 " + new Date().toLocaleString("zh-CN");
-      if (j.truncated) $("#msg").innerHTML += " · <span class=err>数据太多，只取了一部分：换短一点的时间段。</span>";
+      if (j.truncated || j.itemsTruncated) $("#msg").innerHTML += " · <span class=err>数据太多，只取了一部分：换短一点的时间段。</span>";
       names(); fillFilters(); render();
     }).catch(function () { $("#msg").innerHTML = "<span class=err>网络出错，读不到数据。这不是 0。</span>"; });
   }

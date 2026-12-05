@@ -33,10 +33,10 @@ module.exports = async (req, res) => {
     const items = await sql.query(
       `SELECT (day > ${TODAY} - ${days}) AS cur, page, ref, country, dev, lang, unnest(items) AS item, count(*)::int AS n
          FROM visits WHERE day > ${TODAY} - ${2 * days} AND cardinality(items) > 0
-        GROUP BY 1, 2, 3, 4, 5, 6, 7 ORDER BY 8 DESC LIMIT ${MAX}`);
+        GROUP BY 1, 2, 3, 4, 5, 6, 7 ORDER BY 8 DESC LIMIT ${MAX + 1}`);
     res.statusCode = 200;
     res.end(JSON.stringify({ days, login: me.login, cols: COLS, truncated: rows.length > MAX, rows: rows.slice(0, MAX).map((r) => COLS.map((c) => r[c])),
-      icols: ICOLS, items: items.map((r) => ICOLS.map((c) => r[c])) }));
+      icols: ICOLS, itemsTruncated: items.length > MAX, items: items.slice(0, MAX).map((r) => ICOLS.map((c) => r[c])) }));
   } catch (e) {
     console.error("stats failed:", e && e.message);
     res.statusCode = 500;

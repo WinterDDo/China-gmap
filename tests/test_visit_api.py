@@ -84,6 +84,8 @@ def test_the_page_only_sends_items_the_server_will_accept():
     assert "/" + server + "/.test(t)" in city_pages.VISIT_COUNT    # one odd id must not drop a whole record
     app = (ROOT / "explorations/design-freeze/index.html").read_text(encoding="utf-8")
     assert {"c", "p"} <= set(re.findall(r'jsItem\("(\w)"', app))
+    # the about page promises the hometown never reaches our server: opening it is not recorded
+    assert '!home && id !== dHome()) jsItem("c", id)' in app and "selectCity(id, true, true)" in app and 'id !== M.home) jsItem("c", id)' in app
 
 
 def test_on_screen_time_is_a_whole_number_of_seconds_capped_at_an_hour():
