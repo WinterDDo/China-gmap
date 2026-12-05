@@ -163,3 +163,17 @@ def test_file_history_shows_reasons_once_per_session():
     assert "定位：以地方为中心的城市档案" in first  # a decision in docs/DECISIONS.md that names this file
     assert hook("docs/PRODUCT.md", session) == ""  # once per file per session
     assert hook("/etc/hostname", session) == ""  # outside the project: nothing
+
+
+def test_ui_audit_guards_only_pushes_to_main():
+    """The screen check (tools/ui_audit.js) runs before main, which is the live site; work branches stay fast."""
+    src = (ROOT / ".claude/hooks/ui-audit-before-release.py").read_text(encoding="utf-8")
+    assert "ui-audit-before-release.py" in SETTINGS.read_text(encoding="utf-8")
+    assert (ROOT / "tools/ui_audit.js").is_file()
+    push_main = re.compile(re.search(r'PUSH_MAIN = re\.compile\(r"(.+)"\)', src).group(1))
+    for live in ["git push origin main", "git push -u origin HEAD:main", "git fetch && git push origin claude/x:main",
+                 "git -c a=b push origin main && echo ok"]:
+        assert push_main.search(live), live
+    for work in ["git push -u origin claude/project-thread-x", "git push origin mainline", "git commit -m 'push main'",
+                 "git checkout main && git merge x"]:
+        assert not push_main.search(work), work
