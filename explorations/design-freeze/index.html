@@ -4362,7 +4362,7 @@ function lifeYears(p) { return p[2] || p[3] ? `${p[2] ?? "?"}–${p[3] ?? "?"}` 
 function cityPeople(c) { const d = D16.people; if (!d || !d.cities[c.id]) return null; return d.cities[c.id]; }
 function peopleHTML(c, n = 5) { if (D16.people === null) { peopleLoad().then(() => { renderPanels(false); if (M.city) renderMob(); }); return ""; } const cp = cityPeople(c); if (!cp) return "";   /* 5.21: after loading, the phone sheet is redrawn too */
   const P_ = D16.people.people, rows = cp.top.slice(0, n).map(([id, ks]) => { const p = P_[id]; if (!p) return ""; const kinds = [...ks].map(k => ZH(...KIND16[k])); return `<button class="jn-person" data-person="${id}" title="${escH([p[0], p[4], lifeYears(p), kinds.join(ZH("、", ", "))].filter(Boolean).join(" · "))}"><i aria-hidden="true">${escH([...p[0]][0] || "")}</i><b>${escH(EN() && p[1] ? p[1] : p[0])}</b><span>${escH(p[4] || lifeYears(p))}</span><em>${escH(kinds[0] || "")}</em></button>`; }).join("");
-  return `<div class="jn-sec"><h4>${ZH("和这座城有关的历史人物", "People of the past tied to this city")}<small>${ZH(`共 ${cp.n} 位`, `${cp.n} in all`)}</small></h4><div class="jn-people">${rows}</div><p class="jn-cite">${ZH("据中国历代人物传记资料库（CBDB）2025-10-10 版，CC BY-NC-SA 4.0；按维基百科语种数排先后，点名字看他一生走过的城", "From the China Biographical Database (CBDB), 2025-10-10 release, CC BY-NC-SA 4.0; ordered by Wikipedia languages. Click a name for the cities of a life")}</p></div>`; }
+  return `<div class="jn-sec"><h4>${ZH("和这座城有关的历史人物", "People of the past tied to this city")}<small>${ZH(`共 ${cp.n} 位`, `${cp.n} in all`)}</small></h4><div class="jn-people">${rows}</div><p class="jn-cite">${ZH("据中国历代人物传记资料库（CBDB）2025-10-10 版，CC BY-NC-SA 4.0；按维基百科语种数排先后，点名字看他一生走过的城", "From the China Biographical Database (CBDB), 2025-10-10 release, CC BY-NC-SA 4.0; ordered by Wikipedia languages. Click a name for the cities of a life")}${SITE ? ` <a href="${EN() ? "en" : "zh"}/people/">${ZH("古人与我：那一年谁在哪里，谁和你去过同样的城 ›", "People of the past and you: who was where, who walked your cities ›")}</a>` : ""}</p></div>`; }
 /* 5.21: while a life's route is on the map, only the cities on it keep their flags */
 function routeIds(pid, cur) { const p = D16.people && D16.people.people[pid]; return p ? new Set([cur, ...lifeStops(p).map(s => s.id)]) : null; }
 function lifeStops(p) { const out = []; for (const e of p[7]) { const u = !!(e[6] && e[6].u), last = out[out.length - 1]; if (last && last.id === e[0] && last.u === u) { last.es.push(e); continue; } out.push({ id: e[0], es: [e], u }); } return out.filter(s => BYID.has(s.id)); }
@@ -4460,8 +4460,13 @@ function obDeskHTML() { const q = (D16.obq || "").trim().toLowerCase(), hits = q
     <button class="btn ghost" data-ob16="skip">${ZH("先随便逛逛 →", "Just explore →")}</button><span class="note">${ZH("不注册、不定位，随时可改", "No sign-up, no location")}</span></div>`; }
 function renderOb16() { const a = APPS[0], el = a && $("[data-ob16box]", a.root); if (!el) return; const want = SITE && !dHome() && !D16.ob; el.hidden = !want; if (want) { el.innerHTML = obDeskHTML(); paintArts(el); } }
 /* 5.21: /?city=330100 opens Hangzhou on the desktop and on the phone; nothing is saved, the first screen is skipped for this visit only */
-function openFromLink() { const id = new URLSearchParams(location.search).get("city"); if (!SITE || !id || !BYID.has(id)) return;
+function openFromLink() { const qs = new URLSearchParams(location.search), pid = qs.get("person"); if (SITE && pid && /^\d{1,8}$/.test(pid)) { openPersonFromLink(pid); return; }
+  const id = qs.get("city"); if (!SITE || !id || !BYID.has(id)) return;
   D16.ob = 1; renderOb16(); if (SITE_WIDE()) playOpening.after = () => selectCity(id); else { M.ob = 3; M.coach = 0; setTimeout(() => mSelect(id), 120); } }
+/* ?person=3767 (from a person's own page, 古人与我): his first city, then his life on the map; an unknown id opens the map as usual */
+function openPersonFromLink(pid) { D16.ob = 1; renderOb16(); const first = () => peopleLoad().then(d => { const p = d && d.people[pid], st = p ? lifeStops(p) : []; return st.length ? st[0].id : null; });
+  if (SITE_WIDE()) playOpening.after = () => first().then(id => { if (!id) return; selectCity(id); setTimeout(() => personGo(pid), 600); });
+  else { M.ob = 3; M.coach = 0; first().then(id => { if (!id) return; setTimeout(() => { mSelect(id); setTimeout(() => mPersonGo(pid), 500); }, 120); }); } }
 function ob16Done(id) { D16.ob = 1; try { localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { }
   if (id && !EN()) { M.home = id; M.homeCounty = null; mSave(); window.jsCount && jsCount("home"); }
   const go = () => { if (id) selectCity(id, true, true); }, box = APPS[0] && $("[data-ob16box]", APPS[0].root), wait = playOpening.wait; playOpening.wait = 0;

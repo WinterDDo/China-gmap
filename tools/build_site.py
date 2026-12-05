@@ -36,6 +36,7 @@ from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import city_pages  # noqa: E402
+import person_pages  # noqa: E402
 SRC = os.path.join(ROOT, "explorations", "design-freeze")
 DATA = ["cities.json", "cityview.json", "dem.json", "dem.png", "flows.json", "geo.json", "lc.png", "lc2.png", "nation.json",
         "people.json", "pool.json", "provinces.json", "search.json", "transport.json"]
@@ -309,6 +310,8 @@ def build(out, with_fonts=True):
     t0 = time.time()
     os.makedirs(os.path.join(out, "data", "counties"), exist_ok=True)     # files are overwritten in place, nothing deleted
     pages, D = city_pages.build(out)                                       # one page per city and province, and a directory
+    ppages, PM = person_pages.build(out, D)                                # 古人与我: a page per well-known person, and the hub
+    pages += ppages
     n_city = sum(1 for p, _, ok in pages if "/city/" in p)
     print(f"pages: {len(pages)}, of them city pages {n_city}, indexable {sum(ok for p, _, ok in pages if '/city/' in p)}"
           f"{'' if D['satellite'] else ' (no Pillow: the satellite measures are left out, so no ribbons)'}")
@@ -330,7 +333,7 @@ def build(out, with_fonts=True):
     open(os.path.join(out, "about.html"), "w", encoding="utf-8").write(about.replace("</head>", city_pages.VISIT_COUNT + "</head>", 1))
     if with_fonts:
         print("font files:", fonts(out))
-        print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D)))
+        print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D) | person_pages.brush_chars(PM)))
     else:                 # the plain pages still find their stylesheet; they fall back to the system's brush-like fonts
         os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
         open(os.path.join(out, "fonts", "brush.css"), "w", encoding="utf-8").write("/* built without fonts */\n")
