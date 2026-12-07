@@ -3733,7 +3733,7 @@ function initMob() { const el = $("[data-mmap]"); if (!el) return;
     if (b.dataset.mstop) { const c = BYID.get(b.dataset.mstop); if (c && MAPP) { M.sheet = "peek"; renderMob(); flyTo(MAPP, mTarget(c, 3), RM() ? 0 : 800); } return; }
     if (b.dataset.m6pick) { if (G6.picked != null) return; const q = G6.qs[G6.i], w = gwin(q), ok = b.dataset.m6pick === w; G6.picked = b.dataset.m6pick; G6.res[G6.i] = ok; G6.streak = ok ? G6.streak + 1 : 0; G6.best = Math.max(G6.best, G6.streak); stGuess(G6); snd("stamp"); renderMob("count"); setTimeout(() => { spatter($("[data-mview] .stampmark"), 18, ok ? "#b23a2b" : "#2b231d"); snd(ok ? "ok" : "no"); }, 250); return; }
     if (b.dataset.m6pk) { const [x, y] = b.dataset.m6pk.split(","); P6.a = x; P6.b = y; P6.step = -1; clearInterval(P6.timer); renderMob(); snd("flip"); return; }
-    if (k === "expand") { M.sheet = "full"; renderMob("count"); mPush(); } else if (k === "collapse") { M.sheet = "peek"; renderMob(); mPush(); }
+    if (k === "expand") { M.sheet = "full"; renderMob("count"); mPush(); } else if (k === "collapse") { M.sheet = "peek"; M.uf = false; renderMob(); mPush(); }
     else if (k === "stamp") mStamp(); else if (k === "topk") { P6.a = M.city; P6.b = M.home && M.home !== M.city ? M.home : (M.city === "500000" ? "510100" : "500000"); P6.step = -1; M.tab = "pk"; renderMob(); }
     else if (k === "share" || k === "share-quiz") { M.shareEd = null; M.shareKind = k; M.modal = "share"; renderMob(); } else if (k === "close-modal") { M.modal = null; renderMob(); }
     else if (k === "flows") { M.flows = true; M.sheet = "peek"; renderMob(); if (MAPP) { MAPP.view = { ...MAPP.home }; full(MAPP); } }
@@ -4391,7 +4391,7 @@ function ufDoor(c, cp) { const d = D16.ufd && D16.ufd[c.id]; if (d === undefined
   return `<button class="uf-door" data-uf="open"><b>${ZH("就在你脚下", "Right where you stand")}</b><span>${ZH(`在这里出生、做官、住过的 ${d.rows.length} 位古人，按年代排`, `${d.rows.length} people born, posted or living here, in the order of history`)}</span><u aria-hidden="true">›</u></button>`; }
 function ufHere(p, cid) { const es = p[7].filter(e => e[0] === cid), out = [];
   for (const [k, zh, en] of UF_ROLE) { const ks = es.filter(e => e[1] === k); if (!ks.length) continue; const e = ks[0], y = e[2] ?? e[3], office = k === "官" && e[5];
-    out.push(ZH(office ? `${office}` : zh, office ? `Office: ${e[5]}` : en) + (y != null ? ` ${y}` : "") + (ks.length > 1 ? ZH(` 等 ${ks.length} 次`, ` +${ks.length - 1}`) : "")); }
+    out.push(ZH(office ? `${office}` : zh, en) + (y != null ? ` ${y}` : "") + (ks.length > 1 ? ZH(` 等 ${ks.length} 次`, ` +${ks.length - 1}`) : "")); }
   const today = (BYID.get(cid) || {}).n || "", stem = x => x.replace(/(市|县|区|州|府|郡|军)$/, ""), old = [...new Set(es.map(e => e[4]).filter(Boolean))].filter(n => stem(n) && stem(n) !== stem(today))[0];   // 当时叫杭州 says nothing
   return { what: out.slice(0, 2).join(ZH("；", "; ")), old }; }
 function ufHTML(c, st) { const d = ufData(c.id); if (!d) return ""; const P_ = D16.people.people, role = st.ufRole || "", open = st.ufOpen || [];
@@ -4407,7 +4407,7 @@ function ufHTML(c, st) { const d = ufData(c.id); if (!d) return ""; const P_ = D
   return `<div class="jn-sec uf"><button class="lnk jn-back" data-uf="close">‹ ${ZH(`回到${cname(c)}`, `Back to ${cname(c)}`)}</button>
     <div class="jn-who"><b class="brush">${ZH("就在你脚下", "Right where you stand")}</b><span>${ZH(`${d.rows.length} 位古人和${cname(c)}有关。按年代排，不按名气：大多数你可能没听说过。`, `${d.rows.length} people of the past tied to ${cname(c)}, in the order of history, not fame: most you will not have heard of.`)}</span></div>
     <div class="uf-chips" role="group" aria-label="${ZH("和这座城的关系", "Tie to the city")}">${chips}</div>${secs}
-    <p class="jn-cite">${ZH("据中国历代人物传记资料库（CBDB）2025-10-10 版，只收维基百科有词条的人；每人点开能看他一生走过的城和 CBDB 原记录。CC BY-NC-SA 4.0", "From the China Biographical Database (CBDB), 2025-10-10, people with a Wikipedia article; open anyone for the cities of their life and the CBDB record. CC BY-NC-SA 4.0")}</p></div>`; }
+    <p class="jn-cite">${ZH("据中国历代人物传记资料库（CBDB）2025-10-10 版，只收在维基上有条目的人；每人点开能看他一生走过的城和 CBDB 原记录。CC BY-NC-SA 4.0", "From the China Biographical Database (CBDB), 2025-10-10, people with a Wikimedia entry; open anyone for the cities of their life and the CBDB record. CC BY-NC-SA 4.0")}</p></div>`; }
 function ufAct(v, st, redraw) { if (v === "open") { st.uf = true; st.ufRole = ""; st.ufOpen = []; }
   else if (v === "close") st.uf = false;
   else if (v.startsWith("role:")) { st.ufRole = v.slice(5); st.ufOpen = []; }

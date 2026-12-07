@@ -48,3 +48,9 @@ def test_a_place_with_a_namesake_of_the_same_years_far_away_is_in_doubt():
     assert bp.namesakes(addresses) == {"1", "2", "4"}
     assert not bp.namesakes({"4808": ["山陰", 1368, 1643, "Xian", 112.9, 39.4, None],
                              "5397": ["山陰", 1368, 1643, "Xian", 120.6, 30.0, None]})   # the Shanxi one is left out already
+
+
+def test_only_the_less_used_namesake_is_in_doubt():
+    addresses = {"1": ["福州", 960, 1279, "Zhou", 119.3, 26.1, None], "2": ["福州", 908, 1121, "Zhou", 122.6, 42.7, None]}
+    assert bp.namesakes(addresses, {"1": 300, "2": 2}) == {"2"}       # the Song one is not in doubt for the Liao one
+    assert bp.plausible("明", 1) is None and bp.plausible("明", 1505) == 1505 and bp.plausible("未详", 1) == 1

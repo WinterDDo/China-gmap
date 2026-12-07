@@ -102,6 +102,8 @@ WRONG_POINT = {
            "史载孙逖任的是越州山阴尉（今绍兴）。2026-12-07 抽查发现",
     15511: "唐五代「鄧州」（619–959）CBDB 坐标在今四川阿坝（东经 104.2、北纬 33.3）；用到它的是唐代邓州刺史和籍贯邓州穰县的"
            "赵宗儒，唐邓州治穰县，在今河南邓州（南阳）。2026-12-07 抽查发现",
+    11262: "宋代「濟州」（960–1126）CBDB 坐标在今济南（唐济州的位置）；宋济州治巨野，在今菏泽。2026-12-07 独立复查发现",
+    17093: "元代「濟州」（1235–1367）坐标同上，在今济南；元济州治任城，在今济宁。2026-12-07 独立复查发现",
     6188: "明代萬州（1368–1643）属广东琼州府，在今海南万宁；CBDB 的坐标是重庆万州（唐、元的萬州）。2026-12-03 发现",
 }
 # CBDB places whose point may be right but to which CBDB ties the wrong people, left out for everyone: {addr id: reason}
@@ -147,9 +149,11 @@ def era_of(dynasty, years):
     return max(i for i, start in enumerate(ERA_YEARS) if y >= start)
 
 
-def namesakes(addresses):
+def namesakes(addresses, used=None):
     """Places that share their name with another place of overlapping years more than SAME_NAME_KM away (Ming 德化 in
-    Jiujiang and in Quanzhou; Song 福州 and Liao 福州). CBDB's tie to either may be the wrong one; the list says so."""
+    Jiujiang and in Quanzhou; Song 福州 and Liao 福州). The fear is a person of the well-known place tied to the obscure
+    one (Jingzhao 杜陵 people tied to a 杜陵 county in Guangdong), so with `used` ({addr: records tied to it}) only the
+    place with fewer records than its namesake is in doubt; with equal use, both."""
     named = defaultdict(list)
     for a, (name, fy, ly, admin, lon, lat, _s) in addresses.items():
         if lon is not None and fy is not None and ly is not None and admin not in COARSE \
@@ -161,8 +165,23 @@ def namesakes(addresses):
             for b, gy, my, lon2, lat2 in rows[i + 1:]:
                 d = math.hypot((lon - lon2) * 111 * math.cos(math.radians(lat)), (lat - lat2) * 111)
                 if fy <= my and gy <= ly and d > SAME_NAME_KM:
-                    out |= {a, b}
+                    ua, ub = (used or {}).get(a, 0), (used or {}).get(b, 0)
+                    out |= {a} if used is not None and ua < ub else {b} if used is not None and ub < ua else {a, b}
     return out
+
+
+def plausible(dynasty, y):
+    """A birth or death year centuries before the person's own dynasty began is a slip (王廷榦 of the Ming, born in
+    the year 1 by CBDB): it becomes unknown, not guessed."""
+    era = DYNASTY_ERA.get(dynasty)
+    return None if y is not None and era is not None and y < ERA_YEARS[era] - 300 else y
+
+
+def in_life(p, y):
+    """A record's year, or None when it falls outside the person's life (a posting 66 years after death): not guessed."""
+    if y is None or (p["birth"] is not None and y < p["birth"]) or (p["death"] is not None and y > p["death"]):
+        return None
+    return y
 
 
 def underfoot(people, ties, index_year, data_dir, doubt=frozenset()):
@@ -183,7 +202,8 @@ def underfoot(people, ties, index_year, data_dir, doubt=frozenset()):
                         + ([1] if (pid, cid) in doubt else []))
         rows.sort(key=lambda r: (r[1], r[3] is None, r[3] or 0, r[0]))
         # a life story's pages stay in people.json (the page reads them from there); here only the line itself
-        out = {"eras": ERAS_OF, "rows": rows, "people": {r[0]: people[r[0]][:7] + [[e[:6] for e in people[r[0]][7]]]
+        out = {"eras": ERAS_OF, "rows": rows, "people": {r[0]: people[r[0]][:7] + [[e[:6] + ([{"u": 1}] if len(e) > 6 and e[6].get("u") else [])
+                                                                               for e in people[r[0]][7]]]
                                                          for r in rows}}
         path = os.path.join(folder, f"{cid}.json")
         json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -442,10 +462,16 @@ def build(interim_path, data_dir):
         stats["outside today's cities" if where[a] is None else "filed"] += 1
 
     people, ties = {}, defaultdict(dict)
-    risky = namesakes(cb["addresses"])
+    used = Counter(str(r[1]) for p in cb["people"] for r in p["places"] + p["posts"])
+    risky = namesakes(cb["addresses"], used)
     unsure, sure = set(), set()                     # (person, city) resting on a place with a namesake, or not
     stories = load_stories()
     for p in cb["people"]:
+        dyn = simp(p["dynasty"] or "")
+        if plausible(dyn, p["birth"]) != p["birth"] or plausible(dyn, p["death"]) != p["death"]:
+            stats["birth or death year centuries before the dynasty, made unknown"] += 1
+            p = {**p, "birth": plausible(dyn, p["birth"]), "death": plausible(dyn, p["death"]),
+                 "index_year": plausible(dyn, p.get("index_year"))}
         line, expected = [], {}
         for t, a, fy, ly, *_ in p["places"]:
             k, cid = KIND.get(t), where.get(str(a))
@@ -454,7 +480,7 @@ def build(interim_path, data_dir):
                 continue
             if k and cid:
                 (unsure if str(a) in risky else sure).add((p["id"], cid))
-                line.append([cid, k, fy, ly, simp(cb["addresses"][str(a)][0]), None])
+                line.append([cid, k, in_life(p, fy), in_life(p, ly), simp(cb["addresses"][str(a)][0]), None])
                 expected[(a, t, fy)] = (cid, k, cb["addresses"][str(a)][0], None)
         for office, a, fy, ly, *_ in p["posts"]:
             if NOT_WHERE.search(office):
@@ -464,7 +490,7 @@ def build(interim_path, data_dir):
             if cid:
                 (unsure if str(a) in risky else sure).add((p["id"], cid))
                 name = cb["addresses"][str(a)][0]
-                line.append([cid, "官", fy, ly, simp(name), simp(office_at(office, name))])
+                line.append([cid, "官", in_life(p, fy), in_life(p, ly), simp(name), simp(office_at(office, name))])
                 expected[(a, "官", fy, office)] = (cid, "官", name, office_at(office, name))
         if not line:
             continue
@@ -486,7 +512,8 @@ def build(interim_path, data_dir):
         cities[cid] = {"n": len(tied), "by": dict(by), "top": [[pid, "".join(sorted(tied[pid], key=ORDER.get))] for pid in ranked[:TOP]]}
     shown = {pid for c in cities.values() for pid, _ in c["top"]}
     doubt = unsure - sure
-    sizes = underfoot(people, ties, {p["id"]: p.get("index_year") for p in cb["people"]}, data_dir, doubt)
+    sizes = underfoot(people, ties, {p["id"]: plausible(simp(p["dynasty"] or ""), p.get("index_year")) for p in cb["people"]},
+                      data_dir, doubt)
     print(f"underfoot: {len(doubt)} ties rest only on a place with a namesake; {len(sizes)} cities, largest {max(sizes) / 1e6:.2f} MB, all {sum(sizes) / 1e6:.1f} MB")
     out = {
         "source": {"name": "中国历代人物传记资料库（CBDB）", "release": cb["release"]["date"], "licence": cb["release"]["licence"],
