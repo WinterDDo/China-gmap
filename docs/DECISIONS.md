@@ -164,6 +164,14 @@
 - 出处：会话 session_01DGeZrcRtLDe3QPBoPHJWMS
 - 相关文件：explorations/portraits/concept-a.html
 
+### 2026-12-07 · 古人画像画出脸，用千里江山画风
+- 决定：古人画像画出面容（不是只画轮廓），画风与千里江山一致，突出有原文出处的代表物；因为面容是想象的，每张标「想象画像，非真容」；能核对的部分（朝代衣冠、代表物）按史料，有古代画像的参照古画。由图像模型出图，逐张核对后才用。
+- 为什么：用户要让人对古人「有个实体的印象」；在决策卡上选了 B「画出脸，千里江山画风」。
+- 放弃了：Claude 推荐的 A「不画脸，只画代表物」（样稿 `explorations/portraits/concept-a.html`）；C 只用古代画像（多数古人没有）。
+- 谁定的：用户（2026-12-07，选择题 B）
+- 出处：会话 session_01DGeZrcRtLDe3QPBoPHJWMS
+- 相关文件：explorations/portraits/concept-a.html
+
 ## 设计
 
 ### 2026-11-27 · 只有千里江山一套风格；深色主题暂不做
