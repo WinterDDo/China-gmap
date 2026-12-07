@@ -59,7 +59,7 @@ python3 tools/build_site.py out/  # build the site into out/
 
 The idea, the map framework and the shape of the data pipeline come from [usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy, released under the MIT License (Copyright (c) 2026 Andrej Karpathy). Jiangshan Atlas is an independent project, not affiliated with or endorsed by Andrej Karpathy. The 2023 figures were cross-checked against [chinaciv](https://github.com/threeaus/chinaciv) (MIT).
 
-Code: [MIT](LICENSE). Data: each source keeps its own licence (table above); the people data is CC BY-NC-SA 4.0 and may not be used commercially.
+Made by Winter L. Code: [MIT](LICENSE) (Copyright (c) 2026 Winter L); please keep the credit when you reuse it. Built your own version, for another country or another idea? [Open an issue](https://github.com/WinterDDo/China-gmap/issues/new?title=I%20built%20a%20version%3A%20) with a link so it can be listed. Data: each source keeps its own licence (table above); the people data is CC BY-NC-SA 4.0 and may not be used commercially.
 
 ---
 
@@ -75,3 +75,5 @@ Code: [MIT](LICENSE). Data: each source keeps its own licence (table above); the
 本站不以营利为目的。你的家乡、打卡和成绩只存在你自己的浏览器里；访问只做匿名计数（Vercel 自带统计，不用 cookie，认不出是谁），具体数什么写在「关于」页。历史人物数据以 CC BY-NC-SA 4.0 提供，只可非商业使用。地图边界仅作示意，不作为划界依据。
 
 灵感和地图框架来自 Andrej Karpathy 的 [usaciv](https://karpathy.ai/usaciv)（MIT 许可）。本站是独立的个人项目，与 Karpathy 本人没有隶属或认可关系。
+
+作者 Winter L。代码以 MIT 许可开放（Copyright (c) 2026 Winter L），复用时请保留署名。用它做了自己的版本（别的国家、别的点子）？[开一个 Issue](https://github.com/WinterDDo/China-gmap/issues/new?title=I%20built%20a%20version%3A%20) 贴上链接，我们会把它列出来。
