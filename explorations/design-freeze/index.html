@@ -2244,6 +2244,46 @@ function drawRaster(ctx, v, cv) { ctx.save(); ctx.imageSmoothingEnabled = true; 
 function Labeler(W, H) { const boxes = []; return { free(b) { if (b[0] < 0 || b[1] < 0 || b[0] + b[2] > W || b[1] + b[3] > H) return false; return !boxes.some(o => b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]); }, add(b) { boxes.push(b); } }; }
 function haloText(ctx, s, x, y, fill, halo, hw) { if (halo) { ctx.lineJoin = "round"; ctx.strokeStyle = halo; ctx.lineWidth = hw; ctx.strokeText(s, x, y); } ctx.fillStyle = fill; ctx.fillText(s, x, y); }
 function spaced(ctx, s, x, y, gap, fill, halo, hw) { const ch = [...s], ws = ch.map(c => ctx.measureText(c).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (ch.length - 1); let cx = x - tot / 2; ctx.textAlign = "left"; ch.forEach((c, i) => { haloText(ctx, c, cx, y, fill, halo, hw); cx += ws[i] + gap; }); ctx.textAlign = "center"; }
+/* 5.28 · 山川注记: names of rivers, lakes and the great desert, written onto the map as old maps do, more as you zoom in.
+   Lines and shapes come from Natural Earth (public domain) in geo.json, whose names are English or traditional; the
+   standard Chinese and English names are given here, like SEAS. [Natural Earth name(s)], zh, en, zoom it first shows at */
+const RIVER_NAMES = [[["Chang Jiang", "Yangtze"], "长江", "Yangtze", 1.2], [["Huang"], "黄河", "Yellow River", 1.2], [["Yarlung", "Maquan", "Dihang"], "雅鲁藏布江", "Yarlung Tsangpo", 1.6],
+  [["Lancang"], "澜沧江", "Lancang", 1.8], [["Nu"], "怒江", "Nu River", 1.8], [["Jinsha"], "金沙江", "Jinsha", 1.8], [["Tarim"], "塔里木河", "Tarim River", 1.6], [["Xi"], "西江", "Xi River", 1.8],
+  [["Heilong Jiang", "Amur"], "黑龙江", "Heilong Jiang", 1.6], [["Songhua"], "松花江", "Songhua River", 1.8], [["Huai"], "淮河", "Huai River", 2], [["Han"], "汉江", "Han River", 2.2],
+  [["Tongtian"], "通天河", "Tongtian", 2.4], [["Yalong"], "雅砻江", "Yalong", 2.6], [["Jialing"], "嘉陵江", "Jialing", 2.6], [["Min"], "岷江", "Min River", 2.6], [["Dadu"], "大渡河", "Dadu River", 2.8],
+  [["Wu"], "乌江", "Wu River", 2.6], [["Yuan"], "沅江", "Yuan River", 2.8], [["Xiang"], "湘江", "Xiang River", 2.4], [["Gan"], "赣江", "Gan River", 2.4], [["Liao"], "辽河", "Liao River", 2.4],
+  [["Nanpan"], "南盘江", "Nanpan", 3], [["Hongshui"], "红水河", "Hongshui", 3], [["Yarkant"], "叶尔羌河", "Yarkant", 2.6], [["Ertix"], "额尔齐斯河", "Irtysh", 2.6], [["Dong"], "东江", "Dong River", 3],
+  [["Bei"], "北江", "Bei River", 3], [["Yongding"], "永定河", "Yongding", 3.2], [["Fuchun"], "富春江", "Fuchun", 3.4], [["Hong"], "红河", "Red River", 3], [["Ussuri"], "乌苏里江", "Ussuri", 2.6], [["Argun’"], "额尔古纳河", "Argun", 2.6]];
+const LAKE_NAMES = { "青海湖": ["Qinghai Lake", 1.2], "鄱阳湖": ["Poyang Lake", 1.6], "太湖": ["Lake Tai", 1.6], "洪泽湖": ["Hongze Lake", 2.2], "巢湖": ["Chao Lake", 2.4], "纳木错": ["Namtso", 2], "色林错": ["Siling Co", 2.2],
+  "博斯腾湖": ["Bosten Lake", 2.2], "呼倫湖": ["呼伦湖", "Hulun Lake", 2], "兴凯湖": ["Lake Khanka", 2.4], "羊卓雍错": ["Yamdrok Lake", 2.6], "微山湖": ["Weishan Lake", 2.8], "高邮湖": ["Gaoyou Lake", 2.8], "洪湖": ["Honghu Lake", 3],
+  "扎陵湖": ["Gyaring Lake", 2.8], "鄂陵湖": ["Ngoring Lake", 2.8], "玛旁雍错": ["Mapam Yumco", 2.8], "班公错": ["Pangong Tso", 2.8], "当惹雍错": ["Dangra Yumco", 3] };
+const DESERT_NAMES = { "塔克拉玛干沙漠": ["Taklamakan Desert", 1] };
+let WATER = null;
+function waterPrep() { if (WATER) return WATER; const by = new Map(); for (const r of G.rivers) { if (!r.name) continue; const a = by.get(r.name) || []; a.push(...r.lines); by.set(r.name, a); }
+  return WATER = { rivers: RIVER_NAMES.map(([ks, zh, en, z]) => ({ zh, en, z, lines: ks.flatMap(k => by.get(k) || []) })).filter(r => r.lines.length),
+    lakes: G.lakes.filter(l => LAKE_NAMES[l.name]).map(l => { const d = LAKE_NAMES[l.name], zh = d.length === 3 ? d[0] : l.name, ring = l.rings[0][0]; let x = 0, y = 0; for (const p of ring) { x += p[0]; y += p[1]; }
+      const xs = ring.map(p => p[0]); return { zh, en: d[d.length - 2], z: d[d.length - 1], x: x / ring.length, y: y / ring.length, w: Math.max(...xs) - Math.min(...xs) }; }),
+    deserts: G.deserts.filter(l => DESERT_NAMES[l.name]).map(l => { const ring = l.rings[0][0]; let x = 0, y = 0; for (const p of ring) { x += p[0]; y += p[1]; } return { zh: l.name, en: DESERT_NAMES[l.name][0], z: DESERT_NAMES[l.name][1], x: x / ring.length, y: y / ring.length }; }) }; }
+/* a river's name follows its course: the longest stretch on screen carries it, upright characters spaced along the water */
+function drawWaterNames(app, ctx, v, u, z, Lb) { const W = app.canvas.width, H = app.canvas.height, en = EN(), wt = waterPrep(); ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const ink = (t, x, y, halo, fill, hw) => { ctx.lineJoin = "round"; ctx.strokeStyle = halo; ctx.lineWidth = hw; ctx.strokeText(t, x, y); ctx.fillStyle = fill; ctx.fillText(t, x, y); };
+  for (const d of wt.deserts) { if (z < d.z) continue; const [x, y] = toPx(v, d.x, d.y); if (x < 90 * u || x > W - 90 * u || y < 80 * u || y > H - 20 * u) continue; Lb.add([x - 80 * u, y - 10 * u, 160 * u, 20 * u]);
+    if (en) { ctx.font = `italic 600 ${11 * u}px "Noto Serif SC", serif`; spaced(ctx, d.en.toUpperCase(), x, y, 2 * u, "rgba(120,82,40,.6)"); } else { ctx.font = `${17 * u}px "Ma Shan Zheng", serif`; spaced(ctx, d.zh, x, y, 9 * u, "rgba(120,82,40,.58)"); } }
+  for (const l of wt.lakes) { if (z < l.z || l.w * v.s < 14 * u) continue; const [x, y] = toPx(v, l.x, l.y); const t = en ? l.en : l.zh;
+    ctx.font = en ? `italic 600 ${10 * u}px "Noto Serif SC", serif` : `600 ${11.5 * u}px "Noto Serif SC", serif`; const w = ctx.measureText(t).width, box = [x - w / 2 - 2 * u, y - 7 * u, w + 4 * u, 14 * u]; if (!Lb.free(box)) continue; Lb.add(box);
+    ink(t, x, y, "rgba(214,228,220,.92)", "#1e4656", 3 * u); }
+  const fs = (z < 2.4 ? 14 : 15.5) * u; ctx.font = en ? `italic 600 ${fs * .72}px "Noto Serif SC", serif` : `${fs}px "Ma Shan Zheng", serif`;
+  for (const r of wt.rivers) { if (z < r.z) continue; const t = en ? r.en : r.zh, cw = en ? [...t].map(ch => ctx.measureText(ch).width) : [...t].map(() => fs * 1.45), tot = cw.reduce((a, b) => a + b, 0);
+    const runs = []; for (const l of r.lines) { let run = []; const flush = () => { if (run.length > 1) { const cum = [0]; for (let i = 1; i < run.length; i++) cum.push(cum[i - 1] + Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1])); if (cum[cum.length - 1] >= tot * 1.15) runs.push({ pts: run, cum, len: cum[cum.length - 1] }); } run = []; };
+      for (const p of l) { const q = toPx(v, p[0], p[1]); if (q[0] > 30 * u && q[0] < W - 30 * u && q[1] > 60 * u && q[1] < H - 30 * u) run.push(q); else flush(); } flush(); }
+    runs.sort((a, b) => b.len - a.len);
+    const tryRun = R => { const at = s => { let i = 1; while (i < R.cum.length - 1 && R.cum[i] < s) i++; const f = (s - R.cum[i - 1]) / Math.max(1e-6, R.cum[i] - R.cum[i - 1]); return [R.pts[i - 1][0] + (R.pts[i][0] - R.pts[i - 1][0]) * f, R.pts[i - 1][1] + (R.pts[i][1] - R.pts[i - 1][1]) * f, Math.atan2(R.pts[i][1] - R.pts[i - 1][1], R.pts[i][0] - R.pts[i - 1][0])]; };
+      for (const fr of [.5, .35, .65, .2, .8]) { let s0 = R.len * fr - tot / 2; if (s0 < 0 || s0 + tot > R.len) continue; const ang = at(R.len * fr)[2], ca = Math.cos(ang), sa = Math.sin(ang), flip = en ? ca < 0 : (Math.abs(ca) >= Math.abs(sa) ? ca < 0 : sa < 0), chars = flip ? [...t].reverse() : [...t], ws = flip ? cw.slice().reverse() : cw, placed = [];
+        for (let i = 0; i < chars.length; i++) { const [x, y, a] = at(s0 + ws[i] / 2); s0 += ws[i]; const ox = en ? Math.sin(a) * 5 * u : 0, oy = en ? -Math.cos(a) * 5 * u : 0; placed.push([chars[i], x + ox, y + oy, a]); }
+        const boxes = placed.map(([, x, y]) => [x - fs * .5, y - fs * .5, fs, fs]); if (!boxes.every(b => Lb.free(b))) continue; boxes.forEach(b => Lb.add(b));
+        for (const [ch, x, y, a] of placed) { ctx.save(); ctx.translate(x, y); if (en) ctx.rotate(flip ? a + Math.PI : a); ink(ch, 0, 0, "rgba(240,232,212,.9)", "#235a72", 3.2 * u); ctx.restore(); } return true; } return false; };
+    for (const R of runs.slice(0, 3)) if (tryRun(R)) break; }
+  ctx.restore(); }
 const SEAS = [["渤海", "Bohai Sea", 120.2, 38.9], ["黄海", "Yellow Sea", 123.2, 35.2], ["东海", "East China Sea", 124.6, 29.4], ["南海", "South China Sea", 114.5, 18.6]];
 
 /* ================= 千里江山 painter ================= */
@@ -2424,6 +2464,9 @@ function drawOverlays(app) {
     const [x, y] = toPx(v, c.x, c.y), m = bannerMetrics(ctx, c, tu, isSel), by = y - TOWN_H[c.tier] * kOf(c) * .55;
     const box = [x - 3 * tu, by - m.h - 1 * tu, m.w + 3 * tu, m.h + 1 * tu];
     if (Lb.free(box) || isSel || BIDS) { Lb.add(box); banners.push([c, x, by]); hasBanner.add(c.id); } }
+  const pills = new Map(); if (z - zOff(app) >= 3.2 && app.cfg.cityView && !L.key) { if (!D16.peopleP) peopleLoad().then(() => full(app));
+    for (const [c, x, by] of banners) { const txt = bannerYields(c); ctx.font = `600 ${10 * tu}px "Noto Serif SC", serif`; const w = ctx.measureText(txt).width + 10 * tu, [, y] = toPx(v, c.x, c.y), pb = [x - w / 2, y + 5 * u, w, 15 * tu];
+      if (Lb.free(pb)) { Lb.add(pb); pills.set(c.id, [txt, x, y + 5 * u]); } } }
   // wonders (drawn under towns and banners; they never block a banner)
   for (const wd of (app.cfg.noWonders ? [] : WONDERS)) { const [x, y] = toPx(v, wd.x, wd.y); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const kk = k * 1.15;
     drawWonder(ctx, wd.draw, x, y, kk); Lb.add([x - 11 * kk, y - 14 * kk, 22 * kk, 15 * kk]); app.hits.push({ x, y: y - 5 * kk, r: 11 * kk, wonder: wd });
@@ -2441,12 +2484,15 @@ function drawOverlays(app) {
   // 3. banners (least important first so the important ones sit on top)
   for (const [c, x, by] of banners.slice().reverse()) { const isSel = c.id === SEL, sk = springK(app, c.id); if (sk !== 1) { ctx.save(); ctx.translate(x, by); ctx.scale(sk, sk); ctx.translate(-x, -by); } if (cvOn && !isSel) ctx.globalAlpha = .78; const b = drawBanner(ctx, c, x, by, tu, { selected: isSel }); ctx.globalAlpha = 1; if (sk !== 1) ctx.restore(); app.hits.push({ rect: b, city: c });
     const own = isSel && app.cfg.selSeal && app.cfg.selSeal(); if (own) drawSeal(ctx, b[0] - 10 * tu, b[1] + 12 * tu, 20 * tu, own, tu, 7); }
+  for (const [txt, x, y] of pills.values()) drawYieldPill(ctx, txt, x, y, tu);
   // 4. plain names under the remaining towns
   if (z >= 1.25 && !app.cfg.noNames) { for (const c of vis) { const [x, y] = toPx(v, c.x, c.y); if (c.tier >= minTier) { const hw = [5, 9, 12, 14][c.tier] * kOf(c); Lb.add([x - hw * .7, y - TOWN_H[c.tier] * kOf(c) * .6, hw * 1.4, TOWN_H[c.tier] * kOf(c) * .6]); } }
     for (const c of order) { if (hasBanner.has(c.id) || c.tier < minTier || (ONLY && !ONLY.has(c.id))) continue; const [x, y] = toPx(v, c.x, c.y), nm = cname(c); ctx.font = `600 ${(c.tier >= 1 ? 11 : 10) * tu}px "Noto Serif SC", serif`;
       const tw = ctx.measureText(nm).width, bx = [x - tw / 2 - 1 * tu, y + 2 * u, tw + 2 * tu, 13 * tu];
       if (Lb.free(bx)) { Lb.add(bx); ctx.textAlign = "center"; ctx.textBaseline = "top"; haloText(ctx, nm, x, y + 2.5 * u, DAY.ink, "rgba(238,227,201,.88)", 3 * tu); } } }
   if (cvOn) { cvLineLabels(app, ctx, u, v, SEL, Lb, tu); cvOver(app, ctx, u, v, z, SEL, Lb, tu); }
+  // 5. 5.28: what zooming in uncovers, in whatever room the towns and their names left: rivers and lakes, treasures, counties
+  if (app.cfg.cityView && !L.key) { drawWaterNames(app, ctx, v, u, z - zOff(app), Lb); siteLayer(app, ctx, u, v, z, Lb, tu, cvOn ? SEL : null); countyLayer(app, ctx, u, v, z, Lb, tu, cvOn ? SEL : null); }
   if (app.cfg.over) app.cfg.over(app, ctx, u, v); if (app.cfg.person && app.cfg.person()) drawLife(app, ctx, u, v, app.cfg.person()); drawInset(app, ctx, u); drawScale(ctx, v, u, app);
 }
 function drawInset(app, ctx, u) {
@@ -2710,7 +2756,8 @@ function bind() {
     let pref = -1, hp = null; if (!h) pref = prefAt(a, x * a.u, y * a.u);
     if (S.lens === "none" && pref >= 0) { const pid = P.prefs[pref].id.slice(0, 2); if (!(selProv() === pid && PREF_CITY[pref])) { hp = pid === selProv() ? null : pid; pref = -2 - pref; } }
     const hv = pref >= 0 ? pref : -1; if (hv !== a.hoverPref || hp !== a.hoverProv) { a.hoverPref = hv; a.hoverProv = hp; frame(a); }
-    if (h && h.city) { const c = h.city; tip.innerHTML = `<b>${cname(c)}</b><span class="sub">${EN() ? c.n : (c.en || "")}</span><div class="row num"><span>${medalSVG("pop", "sm")}${fmtPopShort(c.popAny)}</span><span>${medalSVG("gold", "sm")}${fmtYuan(c.gdp)}</span></div>`; }
+    if (h && h.site) { const st = h.site, K = CVK[st.k]; tip.innerHTML = `<b>${escH(EN() && st.en ? st.en : st.zh)}</b><span class="sub">${ZH(K[2][0], K[2][1])} · ${cname(st.c)}</span><span class="sub">${ZH("点一下，看这座城", "Click to open the city")}</span>`; }
+    else if (h && h.city) { const c = h.city; tip.innerHTML = `<b>${cname(c)}</b><span class="sub">${EN() ? c.n : (c.en || "")}</span><div class="row num"><span>${medalSVG("pop", "sm")}${fmtPopShort(c.popAny)}</span><span>${medalSVG("gold", "sm")}${fmtYuan(c.gdp)}</span></div>`; }
     else if (h && h.wonder) { tip.innerHTML = `<b>${EN() ? h.wonder.en : h.wonder.zh}</b><span class="sub">${EN() ? "World Heritage" : "世界遗产"}</span>`; }
     else if (pref >= 0 && S.lens === "none") { const c = PREF_CITY[pref]; tip.innerHTML = `<b>${c ? cname(c) : P.prefs[pref].name}</b><span class="sub">${ZH("点一下，看这座城", "Click to open the city")}</span>`; }
     else if (pref <= -2) { const pid = P.prefs[-2 - pref].id.slice(0, 2), n = provCities(pid).length; tip.innerHTML = `<b>${escH(provName(pid))}</b><span class="sub">${n > 1 ? ZH(`${n} 座城 · 点一下`, `${n} cities · click`) : ZH("点一下", "Click")}</span>`; }
@@ -3916,7 +3963,7 @@ function mRestore(h) { const p = (h || "").replace(/^#/, "").split("/"); if (p[0
 function mBack() { if (M.exp || M.fix) { M.exp = null; M.fix = null; } else if (M.modal) M.modal = null; else if (M.view) M.view = null; else if (M.sheet === "book") { M.page = null; M.sheet = "full"; } else if (M.sheet === "full") M.sheet = "peek"; else if (M.city) M.city = null; else if (M.tab !== "map") M.tab = "map"; renderMob(); mPush(); }
 let DLS = null; (async () => { try { if (window.claude && window.claude.use) DLS = await window.claude.use("downloads"); } catch (e) { DLS = null; } })();
 window.__jsatlas = { map: () => MAPP, state: () => M, desk: () => APPS[0], pool: id => poolOf(BYID.get(id)), poolLoad,
-  probe: () => ({ prefAt, P, provCities, toPx, D16, renderBase, renderWorld, city: id => BYID.get(id) }), frame, full, go: (k, id) => k === 'prov' ? deskProv(id) : selectCity(id) };   // for the check scripts (tools/, scratch): where a click lands, what a frame costs
+  probe: () => ({ prefAt, P, provCities, toPx, D16, renderBase, renderWorld, city: id => BYID.get(id) }), frame, full, clampView, go: (k, id) => k === 'prov' ? deskProv(id) : selectCity(id) };   // for the check scripts (tools/, scratch): where a click lands, what a frame costs
 /* ================= 城市视图：一座城放大后看到的细节（借鉴 usaciv 的 City View） ================= */
 const CVK = { relic: ["保", "#2d5e78", ["全国重点文物保护单位", "National heritage site"]], whs: ["遗", "#b23a2b", ["世界遗产", "World Heritage"]], park: ["园", "#3d7a4f", ["国家公园", "National park"]], a5: ["景", "#b8862b", ["5A 景区", "5A scenic area"]], uni: ["学", "#2d5e78", ["双一流大学", "Double First-Class university"]],
   air: ["机", "#4b4a63", ["机场", "Airport"]], port: ["港", "#2d6e78", ["港口", "Port"]], power: ["电", "#7a5a2a", ["电站", "Power plant"]], mine: ["矿", "#6b5a4a", ["矿山", "Mine"]], oil: ["油", "#3a3a3a", ["油气田", "Oil & gas field"]] };
@@ -4111,6 +4158,38 @@ function cvOver(app, ctx, u, v, z, sel, Lb, tu) { if (!CV) return; const c = BYI
   ctx.restore(); }
 function cvBadge(ctx, x, y, r, k, tu) { ctx.save(); ctx.fillStyle = k[1]; ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 3 * tu; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fbf1e4"; ctx.lineWidth = 1.2 * tu; ctx.stroke();
   ctx.fillStyle = "#fbf1e4"; ctx.font = `${r * 1.15}px "Ma Shan Zheng", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(k[0], x, y + r * .06); ctx.restore(); }
+/* 5.28 · 越放大越多 (owner 2026-12-07, after setting usaciv beside us): every city's treasures come onto the map as you zoom
+   in, the best known first, and the closest zoom names the counties. The same points as the city view, from the same file
+   (cityview.json), so nothing new to trust. [kind]: [zoom where the badge appears, zoom where its name joins it]. */
+const SITE_Z = { whs: [1.6, 2.6], park: [2.2, 3.2], a5: [2.4, 3.6], air: [2.4, 3.8], port: [2.4, 3.8], uni: [3.4, 4.6], relic: [3.4, 4.6], power: [4.2, 5.6], mine: [4.2, 5.6], oil: [4.2, 5.6] };
+let SITES_ALL = null;
+/* the phone opens closer in than the desk (its home view is the busy east), so its layers wait one step longer */
+const zOff = app => app.cfg.w < 600 ? .9 : 0;
+function sitesAll() { if (SITES_ALL) return SITES_ALL; if (!CV || !CITIES) return []; const out = [], seen = new Set(), ord = Object.keys(SITE_Z);
+  for (const c of CITIES) { const st = (CV.sites || {})[c.id] || [], had = new Set(st.map(r => r[1]));
+    const prd = prideItems(c).filter(r => !had.has(r[0]) && r[2] != null).map(r => [r[1][0] === "遗" ? "whs" : r[1][0] === "5A" ? "a5" : "relic", r[0], r[2], r[3], null, null, r[4]]);
+    for (const [kind, zh, x, y, , , en] of [...prd, ...st]) { const k = cvKind(kind), key = zh + "|" + Math.round(x) + "|" + Math.round(y); if (!SITE_Z[k] || x == null || seen.has(key)) continue; seen.add(key); out.push({ k, zh, en, x, y, c }); } }
+  out.sort((a, b) => ord.indexOf(a.k) - ord.indexOf(b.k)); return SITES_ALL = out; }
+function siteLayer(app, ctx, u, v, z, Lb, tu, skip) { z -= zOff(app); if (z < 1.6) return; const W = app.canvas.width, H = app.canvas.height; ctx.save(); ctx.textBaseline = "middle";
+  for (const s of sitesAll()) { const [z0, z1] = SITE_Z[s.k]; if (z < z0 || s.c.id === skip) continue; const [px, py] = toPx(v, s.x, s.y); if (px < -12 || py < -12 || px > W + 12 || py > H + 12) continue;
+    const r = (z < z0 + .8 ? 5 : 6.5) * tu, dot = [px - r, py - r, r * 2, r * 2]; if (!Lb.free(dot)) continue;
+    let nm = null; if (z >= z1) { const t = EN() && s.en ? cvShort(s.en) : s.zh; ctx.font = `600 ${10.5 * tu}px "Noto Serif SC", serif`; const box = [px - r, py - r, r * 2 + ctx.measureText(t).width + 6 * u, r * 2]; if (Lb.free(box)) { Lb.add(box); nm = t; } }
+    if (!nm) Lb.add(dot); ctx.globalAlpha = RM() ? 1 : clamp((z - z0) / .35, .15, 1); cvBadge(ctx, px, py, r, CVK[s.k], tu);
+    if (nm) { ctx.textAlign = "left"; haloText(ctx, nm, px + r + 3 * u, py, "#2b231d", "rgba(246,239,224,.92)", 3 * tu); } ctx.globalAlpha = 1;
+    app.hits.push({ x: px, y: py, r: Math.max(r, 7 * u), site: s, city: s.c }); }
+  ctx.restore(); }
+/* the closest zoom: every county's name, quieter than the treasures (the open city keeps its own, stronger ones) */
+function countyLayer(app, ctx, u, v, z, Lb, tu, skip) { z -= zOff(app); if (z < 5.4 || !CV) return; const W = app.canvas.width, H = app.canvas.height; ctx.save(); ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.font = `500 ${10 * tu}px "Noto Serif SC", serif`;
+  for (const c of CITIES) { if (c.id === skip) continue; const [cx, cy] = toPx(v, c.x, c.y); if (cx < -300 || cy < -300 || cx > W + 300 || cy > H + 300) continue;
+    for (const [, nm, , x, y, en] of (CV.counties || {})[c.id] || []) { const [px, py] = toPx(v, x, y); if (px < 0 || py < 0 || px > W || py > H || Math.hypot(px - cx, py - cy) < 14 * u) continue;
+      const t = EN() ? (en || nm) : nm, box = [px - 2.5 * u, py - 6 * tu, ctx.measureText(t).width + 8 * u, 12 * tu]; if (!Lb.free(box)) continue; Lb.add(box);
+      ctx.fillStyle = "rgba(107,80,64,.8)"; ctx.beginPath(); ctx.arc(px, py, 1.8 * u, 0, 7); ctx.fill(); haloText(ctx, t, px + 4 * u, py, "rgba(74,54,40,.85)", "rgba(246,239,224,.85)", 2.6 * tu); } }
+  ctx.restore(); }
+/* a city's flag grows a line at closer zooms: people, output, and how many people of the past it holds (the panel's sources) */
+function bannerYields(c) { const pp = D16.people && D16.people.cities && D16.people.cities[c.id];
+  return [fmtPopShort(c.popAny) + ZH("人", ""), c.gdp == null ? "—" : fmtYuan(c.gdp), pp ? ZH(`古人 ${pp.n}`, `${pp.n} people of the past`) : null].filter(Boolean).join(" · "); }
+function drawYieldPill(ctx, txt, x, y, u) { ctx.save(); ctx.font = `600 ${10 * u}px "Noto Serif SC", serif`; const w = ctx.measureText(txt).width + 10 * u, h = 15 * u, x0 = x - w / 2;
+  ctx.fillStyle = "rgba(43,35,29,.82)"; ctx.beginPath(); ctx.roundRect(x0, y, w, h, 7.5 * u); ctx.fill(); ctx.fillStyle = "#fbf1e4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x, y + h / 2 + .5 * u); ctx.restore(); }
 /* long official names shortened for the map only (the panel keeps them whole) */
 function cvShort(en) { return en.replace(/^University of Electronic Science and Technology of China$/, "UESTC").replace(/^University of Science and Technology of China$/, "USTC").replace(/ and the Dujiangyan Irrigation System$/, " & Dujiangyan").replace(/ National Park$/, " NP").replace(/^(.{30}).+$/, "$1…"); }
 /* panel: the people of the city as rows of small figures (usaciv's Citizens, with Chinese census numbers) */
