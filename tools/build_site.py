@@ -21,7 +21,19 @@ same fonts (Ma Shan Zheng, Noto Sans SC, Noto Serif SC; SIL Open Font License) a
 weight is a hundred small files, one per range of characters, and a browser fetches only the files whose characters
 the page shows. The packages are read from FONTS_DIR (a folder holding fontsource-<name>-<version>/package/) when it
 is set, else downloaded from the npm registry into tools/.font-cache/.
+
+No flash of a stand-in typeface (owner, 2026-12-05). Fontsource's files are cut by how common a character is, not by
+what this page says, so the first screen alone pulled about a hundred of them (4.7 MB, more than the map's data). So
+the build also makes "core" files that hold exactly the characters the app's own words and the place names use, in four
+small groups (the loading screen; the first screen; place names; every other word of the app), for each weight. They
+come from Google Fonts' subsetting service (the same OFL fonts), fetched once on the build machine and served from
+this site; a character outside them still finds its Fontsource file. If the service cannot be reached the site is
+built without them and works as before, only heavier. The files sit in fonts/<version>/ and fonts/core-<hash>/ so
+they can be cached for a year (vercel.json); the brush and serif faces wait briefly for their file rather than show a
+stand-in first (font-display: block; body text keeps swap, so it is always readable); the loading screen's file is
+preloaded; and the page holds the loader until the first screen's fonts are in (fontsGate in the page).
 """
+import hashlib
 import io
 import json
 import os
@@ -36,6 +48,7 @@ from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import city_pages  # noqa: E402
+import person_pages  # noqa: E402
 SRC = os.path.join(ROOT, "explorations", "design-freeze")
 DATA = ["cities.json", "cityview.json", "dem.json", "dem.png", "flows.json", "geo.json", "lc.png", "lc2.png", "nation.json",
         "people.json", "pool.json", "provinces.json", "search.json", "transport.json"]
@@ -47,8 +60,16 @@ try:        # a build machine without Pillow (Vercel's, if its install step fail
     HAVE_PIL = True
 except ImportError:
     HAVE_PIL = False
+SHELL_LATER = ["people.json", "pool.json"]    # fetched only when a person or a card draw is opened: kept then, not ahead
 FONTS = {"ma-shan-zheng": [400], "noto-sans-sc": [300, 400, 500, 700], "noto-serif-sc": [400, 600, 900]}   # what the page asks Google for
 FONT_VERSION = "5.3.1"
+BLOCK_FACES = ("Ma Shan Zheng", "Noto Serif SC")    # font-display: block (a moment blank, never a stand-in); the rest swap
+LOADER_WORDS = "图鉴正在展开地图…"                   # the loading screen, in the brush font: its file is preloaded
+GOOGLE_NAME = {"ma-shan-zheng": "Ma Shan Zheng", "noto-sans-sc": "Noto Sans SC", "noto-serif-sc": "Noto Serif SC"}
+# the functions that write the app's first screen: their text holds every character it can show (same list as fontsEarly)
+FIRST_SCREEN = ["mOnboardHTML", "obPhoneEN", "mTabsHTML", "mPeekHTML", "renderOb16"]
+ASCII = "".join(chr(c) for c in range(0x20, 0x7f))
+WOFF2_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 GOOGLE = re.compile(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*|<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">')
 TITLE = "江山图鉴 · 千里江山里的中国城市"
 DESCRIPTION = "一张千里江山画风的中国城市地图：338 座城的人口、收入、产业和山水，每个数字都能点回官方原文。公测版。"
@@ -62,7 +83,8 @@ MIT_NOTE = ("<!-- Jiangshan Atlas (https://www.chinamap.app) adapts usaciv by An
             "MIT License: Copyright (c) 2026 Andrej Karpathy; portions copyright (c) 2026 China-gmap contributors. "
             "Full text: https://github.com/WinterDDo/China-gmap/blob/main/LICENSE -->\n")
 SITE = city_pages.SITE
-STATIC = ["favicon.svg", "favicon-48.png", "apple-touch-icon.png", "og.png"]      # tools/site/, made by make_assets.js
+STATIC = ["favicon.svg", "favicon-48.png", "apple-touch-icon.png", "og.png",      # tools/site/, made by make_assets.js
+          "icon-192.png", "icon-512.png", "icon-maskable-512.png"]
 # Google Search Console ownership file, from the owner's account (2026-12-02). Google re-checks it: never remove it.
 VERIFY = ["googled055182380f8d78e.html"]
 PRIVATE = ["stats.html"]   # the owner's visit dashboard: not linked, not in the sitemap, not counted (docs/plans/2026-12-05-own-analytics.md)
@@ -85,6 +107,10 @@ HEAD_EXTRA = MIT_NOTE + city_pages.VISIT_COUNT + f"""<link rel="canonical" href=
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="江山图鉴">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "江山图鉴",
                                                 "alternateName": "Jiangshan Atlas", "url": SITE + "/", "inLanguage": ["zh-CN", "en"]},
                                                ensure_ascii=False)}</script>
@@ -226,14 +252,13 @@ def page(src_html, webp_too=None, intro=""):
     return head + body
 
 
-def brush_css(out, chars):
-    """fonts/brush.css: only the brush font's files that hold a character the plain pages write in it (a few dozen)."""
-    src = os.path.join(out, "fonts", "fonts.css")
-    blocks = re.findall(r"/\*[^*]*\*/\s*@font-face \{[^}]*\}", open(src, encoding="utf-8").read())
+def font_faces(css_path, family, chars):
+    """The @font-face blocks (with their comment) of one family whose unicode-range holds any of these characters."""
+    blocks = re.findall(r"/\*[^*]*\*/\s*@font-face \{[^}]*\}", open(css_path, encoding="utf-8").read())
     codes = {ord(ch) for ch in chars}
     keep = []
     for b in blocks:
-        if "'Ma Shan Zheng'" not in b:
+        if f"'{family}'" not in b:
             continue
         ranges = re.search(r"unicode-range:\s*([^;]+);", b).group(1)
         for r in ranges.split(","):
@@ -241,9 +266,158 @@ def brush_css(out, chars):
             if any(int(lo, 16) <= c <= int(hi or lo, 16) for c in codes):
                 keep.append(b)
                 break
+    return keep
+
+
+def wide(text):
+    """The characters of a text that are not plain ASCII (Chinese, full-width punctuation, arrows, dots)."""
+    return {ch for ch in text if ord(ch) > 0x7e and not ch.isspace() and ord(ch) < 0xd800}
+
+
+def core_groups(page_html):
+    """The four groups of characters the core font files hold, each a sorted string; later groups leave out earlier ones."""
+    first = ""
+    for name in FIRST_SCREEN:
+        m = re.search(r"function " + name + r"\(.*?(?=\n(?:async )?function |\nconst |\n/\*)", page_html, flags=re.S)
+        assert m, f"the first screen's function {name} was not found in the page"
+        first += m.group(0)
+    cities = json.load(open(os.path.join(SRC, "data", "cities.json"), encoding="utf-8"))
+    provs = json.load(open(os.path.join(SRC, "data", "provinces.json"), encoding="utf-8"))
+    names = "".join(c["n"] + (c.get("full") or "") for c in cities) + json.dumps(provs, ensure_ascii=False)
+    seen, groups = set(), []
+    for chars in [wide(LOADER_WORDS), wide(first) | set(ASCII) - {" "}, wide(names), wide(page_html)]:
+        g = sorted(chars - seen)
+        seen |= set(g)
+        groups.append("".join(g))
+    return groups
+
+
+def unicode_range(chars):
+    codes, out = sorted({ord(c) for c in chars}), []
+    i = 0
+    while i < len(codes):
+        j = i
+        while j + 1 < len(codes) and codes[j + 1] == codes[j] + 1:
+            j += 1
+        out.append(f"U+{codes[i]:x}" + (f"-{codes[j]:x}" if j > i else ""))
+        i = j + 1
+    return ",".join(out)
+
+
+def google_subset(family, weight, text):
+    """One woff2 file of this face holding exactly these characters, from Google Fonts' subsetting service (cached)."""
+    key = hashlib.sha256(f"{family}|{weight}|{text}".encode()).hexdigest()[:16]
+    cache = os.path.join(ROOT, "tools", ".font-cache", "core", key + ".woff2")
+    if os.path.exists(cache):
+        return open(cache, "rb").read()
+    import urllib.parse
+    fam = family.replace(" ", "+") + ("" if family == "Ma Shan Zheng" else f":wght@{weight}")
+    url = f"https://fonts.googleapis.com/css2?family={fam}&text={urllib.parse.quote(text, safe='')}"
+    req = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": WOFF2_UA}), timeout=60).read()
+    css = req(url).decode()
+    files = re.findall(r"url\((https://[^)]+)\) format\('woff2'\)", css)
+    assert len(files) == 1, f"expected one woff2 file for {family} {weight}, got {css[:200]}"
+    data = req(files[0])
+    assert data[:4] == b"wOF2", f"{family} {weight}: not a woff2 file"
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    open(cache, "wb").write(data)
+    return data
+
+
+def core_fonts(out, page_html, chunk=400):
+    """fonts/core-<hash>/: the core files, and their @font-face rules added after Fontsource's, so they are tried first.
+    Returns the loading screen's brush file (to preload), or None when the service could not be reached."""
+    groups = core_groups(page_html)
+    tag = "core-" + hashlib.sha256("|".join(groups).encode()).hexdigest()[:10]
+    css, loader = [], None
+    try:
+        for name, weights in FONTS.items():
+            family = GOOGLE_NAME[name]
+            for w in weights:
+                for gi, g in enumerate(groups):
+                    for k in range(0, len(g), chunk):
+                        part = g[k:k + chunk]
+                        data = google_subset(family, w, part)
+                        f = f"{name}-{w}-{gi}{k // chunk}.woff2"
+                        os.makedirs(os.path.join(out, "fonts", tag), exist_ok=True)
+                        open(os.path.join(out, "fonts", tag, f), "wb").write(data)
+                        display = "block" if family in BLOCK_FACES else "swap"
+                        css.append(f"@font-face {{\n  font-family: '{family}';\n  font-style: normal;\n  font-display: {display};\n"
+                                   f"  font-weight: {w};\n  src: url({tag}/{f}) format('woff2');\n  unicode-range: {unicode_range(part)};\n}}\n")
+                        if gi == 0 and name == "ma-shan-zheng":
+                            loader = f"{tag}/{f}"
+    except Exception as e:                  # no network, or the service changed: the site still works on Fontsource's files
+        print("core font files skipped:", e)
+        shutil.rmtree(os.path.join(out, "fonts", tag), ignore_errors=True)
+        return None
+    # Fontsource's rules give up the core characters: a browser asked to load a font for some text fetches every file
+    # whose range touches it, so overlapping ranges would still pull the big files
+    path = os.path.join(out, "fonts", "fonts.css")
+    core = {ord(c) for g in groups for c in g}
+    def trim(m):
+        codes = set()
+        for r in m.group(1).split(","):
+            lo, _, hi = r.strip()[2:].partition("-")
+            codes.update(range(int(lo, 16), int(hi or lo, 16) + 1))
+        left = "".join(chr(c) for c in sorted(codes - core))
+        return f"unicode-range: {unicode_range(left)};" if left else "unicode-range: U+10FFFF;"
+    text = re.sub(r"unicode-range:\s*([^;]+);", trim, open(path, encoding="utf-8").read())
+    open(path, "w", encoding="utf-8").write(text)
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write("\n/* core files: exactly the characters this site writes (made by tools/build_site.py from Google Fonts' "
+                 "subsetting service; same fonts, SIL Open Font License 1.1). Declared last, so tried first. */\n" + "\n".join(css))
+    print(f"core font files: {len(css)} in fonts/{tag}, {sum(len(g) for g in groups)} characters in groups of {[len(g) for g in groups]}")
+    return loader
+
+
+def preload_loader_fonts(out, loader):
+    """Preload, in the page's head, the brush font's file for the loading screen's words: they show first."""
+    files = [loader] if loader else []
+    links = "".join(f'<link rel="preload" href="fonts/{f}" as="font" type="font/woff2" crossorigin>\n' for f in files)
+    p = os.path.join(out, "index.html")
+    html = open(p, encoding="utf-8").read()
+    anchor = '<link rel="stylesheet" href="fonts/fonts.css">\n'
+    assert html.count(anchor) == 1
+    open(p, "w", encoding="utf-8").write(html.replace(anchor, links + anchor, 1))
+    return len(files)
+
+
+def brush_css(out, chars):
+    """fonts/brush.css: only the brush font's files that hold a character the plain pages write in it (a few dozen)."""
+    src = os.path.join(out, "fonts", "fonts.css")
+    keep = font_faces(src, "Ma Shan Zheng", chars)
     open(os.path.join(out, "fonts", "brush.css"), "w", encoding="utf-8").write(
         "/* Ma Shan Zheng (SIL Open Font License 1.1), only the files the city pages need; made by tools/build_site.py */\n" + "\n".join(keep))
     return len(keep)
+
+
+def manifest():
+    """manifest.webmanifest: what a phone needs to put the site on its home screen as an app (2026-12-05): name, icons,
+    opens full screen at the map, in the paper colour of the loading screen."""
+    return json.dumps({
+        "name": "江山图鉴 · Jiangshan Atlas", "short_name": "江山图鉴", "lang": "zh-CN",
+        "description": DESCRIPTION, "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": "#efe4ca", "theme_color": "#e8dcc0",
+        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+                  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+    }, ensure_ascii=False, indent=1) + "\n"
+
+
+def service_worker(out):
+    """sw.js: tools/site/sw.js with this build's fingerprint and the files the page fetches as it starts (its shell).
+    The fingerprint changes whenever the page or one of those files does, and a phone then fetches the new build."""
+    shell = ["index.html"] + [f"data/{f[:-4]}.webp" if f in WEBP and HAVE_PIL else f"data/{f}" for f in DATA
+                              if f not in SHELL_LATER]
+    shell = [f for f in shell if os.path.exists(os.path.join(out, f))]
+    h = hashlib.sha256()
+    for f in shell:
+        h.update(f.encode() + open(os.path.join(out, f), "rb").read())
+    src = open(os.path.join(ROOT, "tools", "site", "sw.js"), encoding="utf-8").read()
+    assert src.count('"__BUILD__"') == 1 and src.count("__SHELL__") == 1
+    js = src.replace('"__BUILD__"', json.dumps(h.hexdigest()[:12])).replace("__SHELL__", json.dumps(shell))
+    open(os.path.join(out, "sw.js"), "w", encoding="utf-8").write(js)
+    return len(shell)
 
 
 def robots():
@@ -289,7 +463,7 @@ def font_package(name):
 
 def fonts(out):
     """fonts/fonts.css and the woff2 files it names, for the weights the page uses."""
-    os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
+    os.makedirs(os.path.join(out, "fonts", FONT_VERSION), exist_ok=True)
     css, n = [], 0
     for name, weights in FONTS.items():
         pkg = font_package(name)
@@ -297,9 +471,11 @@ def fonts(out):
             text = open(os.path.join(pkg, f"{w}.css"), encoding="utf-8").read()
             text = re.sub(r",\s*url\(\./files/[^)]+\.woff\) format\('woff'\)", "", text)     # every browser we serve reads woff2
             for f in re.findall(r"url\(\./files/([^)]+\.woff2)\)", text):
-                shutil.copy2(os.path.join(pkg, "files", f), os.path.join(out, "fonts", f))
+                shutil.copy2(os.path.join(pkg, "files", f), os.path.join(out, "fonts", FONT_VERSION, f))
                 n += 1
-            css.append(text.replace("url(./files/", "url("))
+            if any(f"'{b}'" in text for b in BLOCK_FACES):
+                text = text.replace("font-display: swap;", "font-display: block;")
+            css.append(text.replace("url(./files/", f"url({FONT_VERSION}/"))
     open(os.path.join(out, "fonts", "fonts.css"), "w", encoding="utf-8").write(
         "/* Ma Shan Zheng, Noto Sans SC, Noto Serif SC: SIL Open Font License 1.1; files from Fontsource (npm) */\n" + "\n".join(css))
     return n
@@ -309,6 +485,8 @@ def build(out, with_fonts=True):
     t0 = time.time()
     os.makedirs(os.path.join(out, "data", "counties"), exist_ok=True)     # files are overwritten in place, nothing deleted
     pages, D = city_pages.build(out)                                       # one page per city and province, and a directory
+    ppages, PM = person_pages.build(out, D)                                # 古人与我: a page per well-known person, and the hub
+    pages += ppages
     n_city = sum(1 for p, _, ok in pages if "/city/" in p)
     print(f"pages: {len(pages)}, of them city pages {n_city}, indexable {sum(ok for p, _, ok in pages if '/city/' in p)}"
           f"{'' if D['satellite'] else ' (no Pillow: the satellite measures are left out, so no ribbons)'}")
@@ -317,6 +495,7 @@ def build(out, with_fonts=True):
     for f in STATIC + VERIFY + PRIVATE:
         shutil.copy2(os.path.join(ROOT, "tools", "site", f), os.path.join(out, f))
     open(os.path.join(out, "robots.txt"), "w", encoding="utf-8").write(robots())
+    open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8").write(manifest())
     open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8").write(sitemap(pages))
     for f in DATA:
         p = os.path.join(SRC, "data", f)
@@ -335,10 +514,13 @@ def build(out, with_fonts=True):
     open(os.path.join(out, "about.html"), "w", encoding="utf-8").write(about.replace("</head>", city_pages.VISIT_COUNT + "</head>", 1))
     if with_fonts:
         print("font files:", fonts(out))
-        print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D)))
+        print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D) | person_pages.brush_chars(PM)))
+        loader = core_fonts(out, open(os.path.join(out, "index.html"), encoding="utf-8").read())
+        print("brush font files preloaded for the loading screen:", preload_loader_fonts(out, loader))
     else:                 # the plain pages still find their stylesheet; they fall back to the system's brush-like fonts
         os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
         open(os.path.join(out, "fonts", "brush.css"), "w", encoding="utf-8").write("/* built without fonts */\n")
+    print("service worker shell files:", service_worker(out))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
     print(f"web site in {out}: {size / 1e6:.1f} MB, {time.time() - t0:.0f} s")
 

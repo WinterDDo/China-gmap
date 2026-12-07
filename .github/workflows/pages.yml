@@ -24,7 +24,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pillow
-      # fonts come from the npm registry (Fontsource) on the build machine; nothing is fetched from Google
+      # fonts come from the npm registry (Fontsource) and, cut to the characters the site writes, from Google Fonts'
+      # subsetting service, on the build machine; visitors fetch every font file from this site, never from Google
       - run: python tools/build_site.py web
       - uses: actions/upload-pages-artifact@v3
         with:

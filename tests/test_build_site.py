@@ -101,6 +101,26 @@ def test_the_owners_dashboard_is_private(site):
     assert "/api/auth/login" in page and "/api/stats" in page and "localStorage" not in page and "sessionStorage" not in page
 
 
+def test_the_site_can_be_added_to_a_home_screen_and_opens_without_a_network(site):
+    """Batch one of "the web beats the app" (2026-12-05): a manifest with icons, and a service worker that keeps the page,
+    its data and fonts, but never the visit counter or the owner's dashboard."""
+    html = text_of(site / "index.html")
+    assert '<link rel="manifest" href="manifest.webmanifest">' in html and 'navigator.serviceWorker.register("sw.js")' in html
+    man = json.loads(text_of(site / "manifest.webmanifest"))
+    assert man["display"] == "standalone" and man["start_url"] == "./" and man["short_name"] == "江山图鉴"
+    for icon in man["icons"]:
+        assert (site / icon["src"]).stat().st_size > 0, icon["src"]
+    assert any(i.get("purpose") == "maskable" for i in man["icons"])
+    sw = text_of(site / "sw.js")
+    assert "__BUILD__" not in sw and "__SHELL__" not in sw
+    shell = json.loads(re.search(r"const SHELL = (\[.*?\]);", sw).group(1))
+    assert shell[0] == "index.html" and all((site / f).stat().st_size > 0 for f in shell)
+    assert not [f for f in shell if "api/" in f or "stats" in f]
+    assert 'u.pathname.includes("/api/")' in sw and 'endsWith("/stats.html")' in sw
+    # a new build gets a new fingerprint, so phones drop the old page
+    assert re.search(r'const BUILD = "[0-9a-f]{12}"', sw)
+
+
 # what each counted action is called on the about page; a new action needs a line here and on the page
 COUNTED = {"city": ("点开城市", "opens a city"), "archive": ("看档案", "the archive"), "pk": ("PK", "PK"),
            "guess": ("猜城", "the quiz"), "cards": ("抽卡", "the cards"), "stamp": ("打卡", "collects a stamp"),
@@ -140,6 +160,58 @@ def test_fonts_are_served_from_the_site_when_a_local_copy_is_at_hand(tmp_path):
     brush = (tmp_path / "fonts" / "brush.css").read_text(encoding="utf-8")
     assert 0 < k < 10 and "Noto" not in brush and all((tmp_path / "fonts" / f).exists() for f in re.findall(r"url\(([^)]+)\)", brush))
 
+
+
+def test_core_fonts_hold_the_first_screen_and_take_those_characters_from_fontsource(tmp_path, monkeypatch):
+    """No flash of a stand-in typeface (owner, 2026-12-05): small files with exactly the site's characters are tried first,
+    and Fontsource's big files give those characters up, or a browser would still fetch them."""
+    fonts = tmp_path / "fonts"
+    fonts.mkdir()
+    fonts.joinpath("fonts.css").write_text("/* ma-shan-zheng-[1]-400-normal */\n@font-face {\n  font-family: 'Ma Shan Zheng';\n"
+                                           "  font-display: block;\n  font-weight: 400;\n  src: url(5.3.1/a.woff2) format('woff2');\n"
+                                           "  unicode-range: U+4e00-9fff;\n}\n", encoding="utf-8")
+    asked = []
+    monkeypatch.setattr(build_site, "google_subset", lambda fam, w, text: asked.append((fam, w, text)) or b"wOF2 fake")
+    page = build_site.page(open(build_site.SRC + "/index.html", encoding="utf-8").read(), webp_too=False)
+    loader = build_site.core_fonts(str(tmp_path), page)
+    groups = build_site.core_groups(page)
+    assert groups[0] == "".join(sorted(set(build_site.LOADER_WORDS)))          # the loading screen's own small file
+    assert "你" in groups[1] and "哪" in groups[1] and "江" not in groups[1]    # the first screen's welcome; place names next
+    assert "江" in groups[2] and len(set("".join(groups))) == sum(map(len, groups))
+    assert all(len(t) <= 400 for _, _, t in asked)                            # the service takes a few hundred at a time
+    css = fonts.joinpath("fonts.css").read_text(encoding="utf-8")
+    assert loader and (fonts / loader).exists() and loader.startswith("core-")
+    first = css.split("core files")[0]
+    rng = re.search(r"unicode-range: ([^;]+);", first).group(1)
+    left = set()
+    for r in rng.split(","):
+        lo, _, hi = r.strip()[2:].partition("-")
+        left.update(range(int(lo, 16), int(hi or lo, 16) + 1))
+    assert len(left) > 15000 and not left & {ord(c) for g in groups for c in g}     # the rest of the range stays
+    assert "font-display: block" in css.split("core files")[1] and "font-display: swap" in css.split("core files")[1]
+
+
+def test_core_fonts_are_left_out_when_the_service_cannot_be_reached(tmp_path, monkeypatch):
+    fonts = tmp_path / "fonts"
+    fonts.mkdir()
+    fonts.joinpath("fonts.css").write_text("/* x */\n@font-face { font-family: 'Noto Sans SC'; unicode-range: U+4e00-9fff; }\n", encoding="utf-8")
+    def down(*a):
+        raise OSError("no network")
+    monkeypatch.setattr(build_site, "google_subset", down)
+    page = build_site.page(open(build_site.SRC + "/index.html", encoding="utf-8").read(), webp_too=False)
+    assert build_site.core_fonts(str(tmp_path), page) is None
+    assert "U+4e00-9fff" in fonts.joinpath("fonts.css").read_text(encoding="utf-8")
+    assert [p.name for p in fonts.iterdir()] == ["fonts.css"]
+
+
+def test_font_files_are_cached_for_a_year_and_their_folders_change_with_their_contents():
+    """Vercel's default makes a browser ask again for every font file on every visit; the files' folders are named by
+    version (Fontsource) or by content (core), so a year-long cache never serves an old file."""
+    vercel = json.loads((ROOT / "explorations" / "design-freeze" / "vercel.json").read_text(encoding="utf-8"))
+    rule = [h for h in vercel["headers"] if h["source"] == "/fonts/:version/:file"]
+    assert rule and rule[0]["headers"] == [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]
+    src = (ROOT / "tools" / "build_site.py").read_text(encoding="utf-8")
+    assert 'os.path.join(out, "fonts", FONT_VERSION, f)' in src and 'tag = "core-" + hashlib.sha256' in src
 
 # ------------------------------------------------------------------ the home page: found, named, previewed, and no design review
 
@@ -366,4 +438,4 @@ def test_the_old_vercel_address_sends_people_and_crawlers_to_chinamap_app():
     v = json.loads(text_of(ROOT / "explorations" / "design-freeze" / "vercel.json"))
     host = [{"type": "host", "value": "china-gmap-design-freeze.vercel.app"}]
     assert v["redirects"] == [{"source": "/:path*", "has": host, "destination": "https://www.chinamap.app/:path*", "permanent": True}]
-    assert v["headers"] == [{"source": "/:path*", "has": host, "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}]
+    assert {"source": "/:path*", "has": host, "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]} in v["headers"]
