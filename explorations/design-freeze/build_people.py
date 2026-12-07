@@ -97,6 +97,8 @@ KNOWN_WRONG = {
 }
 # CBDB points found wrong for the place itself (not just for one person), left out for everyone: {addr id: reason}
 WRONG_POINT = {
+    14688: "唐五代「山陰」（742–959）CBDB 坐标在今新疆阿勒泰（东经 88.3、北纬 47.0）；唯一用到它的是孙逖「山阴县尉」，"
+           "史载孙逖任的是越州山阴尉（今绍兴）。2026-12-07 抽查发现",
     6188: "明代萬州（1368–1643）属广东琼州府，在今海南万宁；CBDB 的坐标是重庆万州（唐、元的萬州）。2026-12-03 发现",
 }
 SUFFIX = re.compile(r"(直隸州|直隸廳|都督府|布政司|府|州|縣|县|軍|军|路|廳|厅|衛|卫|監|监|鎮|镇|城|市|区|區|旗|盟)$")
