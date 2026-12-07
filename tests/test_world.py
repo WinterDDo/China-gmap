@@ -107,3 +107,13 @@ def test_names_fall_back_to_mul_and_plain_zh_and_come_out_simplified(tmp_path):
     f.write_text(json.dumps(raw), encoding="utf-8")
     p = bw.build(str(f), str(tmp_path / "o.json"), show=["Q5582"])["people"][0]
     assert "圣保罗" in [s["zh"] for s in p["stops"] + p["undated"] + p["burial"]]
+
+
+def test_the_page_styles_no_class_that_pages_css_also_styles():
+    # 古人与我 added a .stops list to pages.css; this page's own .stops list then lost its layout,
+    # and its .who row of people picked up the hub's .who tile (12-07)
+    html = open(os.path.join(SITE, "world.html"), encoding="utf-8").read()
+    css = open(os.path.join(SITE, "pages.css"), encoding="utf-8").read()
+    own = set(re.findall(r"^\.([a-z][\w-]*)", html[html.index("<style>"):html.index("</style>")], flags=re.M))
+    shared = set(re.findall(r"\.([a-z][\w-]*)", css))
+    assert own & shared <= {"credit", "src"}, own & shared        # those two are meant to build on the shared look
