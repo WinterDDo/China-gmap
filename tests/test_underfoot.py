@@ -38,3 +38,13 @@ def test_everyone_is_listed_by_era_and_year_not_by_fame(tmp_path):
     assert [r[0] for r in out["rows"]] == [3, 5, 1, 2, 4]              # 唐 before 宋; in 宋 by year (林逋 967 before 苏轼); fame plays no part
     assert out["rows"][3] == [2, 4, "居", 1050]                        # no birth year: the first year in this city
     assert len(out["people"]) == 5 and out["people"]["5"][7][1] == ["320100", "籍", None, None, "x", None]  # no story pages
+
+
+def test_a_place_with_a_namesake_of_the_same_years_far_away_is_in_doubt():
+    addresses = {"1": ["德化", 1368, 1643, "Xian", 116.0, 29.7, None], "2": ["德化", 1368, 1643, "Xian", 118.2, 25.5, None],
+                 "3": ["德化", 1700, 1800, "Xian", 110.0, 30.0, None], "4": ["德化", 1368, 1643, "Xian", 116.1, 29.7, None],
+                 "5": ["某州", 1368, 1643, "Sheng", 100.0, 30.0, None], "6": ["某州", 1368, 1643, "Sheng", 120.0, 30.0, None]}
+    # 1 and 2 overlap and lie far apart; 3 is of other years; 4 is close to 1 (the same place); provinces don't count
+    assert bp.namesakes(addresses) == {"1", "2", "4"}
+    assert not bp.namesakes({"4808": ["山陰", 1368, 1643, "Xian", 112.9, 39.4, None],
+                             "5397": ["山陰", 1368, 1643, "Xian", 120.6, 30.0, None]})   # the Shanxi one is left out already

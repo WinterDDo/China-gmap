@@ -1623,7 +1623,7 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .uf-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: baseline; width: 100%; min-height: 44px; padding: 6px 6px; border-radius: 6px; cursor: pointer; }
 .uf-row b { font: 700 15px/1.3 var(--serif); color: var(--ink); } .uf-row span { font-size: 12px; color: var(--ink-3); }
 .uf-row em { grid-column: 1 / -1; font-style: normal; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); } .uf-row em small { margin-left: 6px; font-size: 11.5px; color: var(--ink-3); }
-.uf-row:hover { background: var(--accent-soft); }
+.uf-row:hover { background: var(--accent-soft); } .uf-row em small.uf-doubt { color: var(--accent); }
 .uf-more { all: unset; box-sizing: border-box; display: block; min-height: 40px; padding: 10px 6px; font: 600 13px var(--sans); color: var(--river); cursor: pointer; }
 /* buttons sit on a ledge and sink when pressed */
 .m-bar { background: var(--paper); border-top-color: var(--edge); }
@@ -4401,7 +4401,7 @@ function ufHTML(c, st) { const d = ufData(c.id); if (!d) return ""; const P_ = D
   const chips = [["", ZH("全部", "All"), d.rows.length]].concat(UF_ROLE.map(([k, zh, en]) => [k, ZH(zh, en), n(k)]).filter(x => x[2]))
     .map(([k, lab, m]) => `<button class="uf-chip${k === role ? " on" : ""}" data-uf="role:${k}" aria-pressed="${k === role}">${lab}<i>${m}</i></button>`).join("");
   const row = r => { const p = P_[r[0]]; if (!p) return ""; const h = ufHere(p, c.id), nm = EN() && p[1] ? p[1] : p[0];
-    return `<button class="uf-row" data-person="${r[0]}"><b>${escH(nm)}</b><span>${escH([p[4] && p[4] !== "未详" && !EN() ? p[4] : "", lifeYears(p)].filter(Boolean).join(" · "))}</span><em>${escH(h.what)}${h.old && !EN() ? `<small>${escH(ZH(`当时叫${h.old}`, ""))}</small>` : ""}</em></button>`; };
+    return `<button class="uf-row" data-person="${r[0]}"><b>${escH(nm)}</b><span>${escH([p[4] && p[4] !== "未详" && !EN() ? p[4] : "", lifeYears(p)].filter(Boolean).join(" · "))}</span><em>${escH(h.what)}${h.old && !EN() ? `<small>${escH(ZH(`当时叫${h.old}`, ""))}</small>` : ""}${r[4] ? `<small class="uf-doubt" title="${ZH("CBDB 里同一时期别处还有同名的地方，这一条可能归错了城", "CBDB has a place of the same name elsewhere in the same years; this one may be filed under the wrong city")}">${ZH("同名地不止一处，可能归错", "Namesake elsewhere: may be misfiled")}</small>` : ""}</em></button>`; };
   const secs = [...byEra].map(([ei, rs]) => { const all = open.includes(ei), show = all ? rs : rs.slice(0, UF_SHOW);
     return `<section class="uf-era"><h5><b class="brush">${escH(ZH(...d.eras[ei]))}</b><small>${ZH(`${rs.length} 位`, `${rs.length}`)}</small></h5>${show.map(row).join("")}${rs.length > show.length ? `<button class="uf-more" data-uf="more:${ei}">${ZH(`这一段还有 ${rs.length - show.length} 位 ›`, `${rs.length - show.length} more ›`)}</button>` : ""}</section>`; }).join("");
   return `<div class="jn-sec uf"><button class="lnk jn-back" data-uf="close">‹ ${ZH(`回到${cname(c)}`, `Back to ${cname(c)}`)}</button>

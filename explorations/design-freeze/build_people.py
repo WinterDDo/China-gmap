@@ -18,7 +18,8 @@ Output  data/people.json
         data/underfoot/<city id>.json, one per city (就在你脚下, loaded when a visitor opens the city's full list): every
                  kept person tied to the city, not only the best-known, in the order of history, never by fame
                  eras     [[中文, English], ...] the ages of history (ERAS_OF below), oldest first
-                 rows     [[CBDB id, era index, kinds, year], ...] by era, then year (the person's birth, else their first
+                 rows     [[CBDB id, era index, kinds, year(, 1 when the tie rests only on a place that has a namesake
+                          of the same years elsewhere: CBDB may have tied the person to the wrong one)], ...] by era, then year (the person's birth, else their first
                           year in this city, else their CBDB index year), then CBDB id; kinds as in people.json's top
                  people   {CBDB id: as in people.json}, for the rows' names and each life line
 
@@ -99,8 +100,19 @@ KNOWN_WRONG = {
 WRONG_POINT = {
     14688: "唐五代「山陰」（742–959）CBDB 坐标在今新疆阿勒泰（东经 88.3、北纬 47.0）；唯一用到它的是孙逖「山阴县尉」，"
            "史载孙逖任的是越州山阴尉（今绍兴）。2026-12-07 抽查发现",
+    15511: "唐五代「鄧州」（619–959）CBDB 坐标在今四川阿坝（东经 104.2、北纬 33.3）；用到它的是唐代邓州刺史和籍贯邓州穰县的"
+           "赵宗儒，唐邓州治穰县，在今河南邓州（南阳）。2026-12-07 抽查发现",
     6188: "明代萬州（1368–1643）属广东琼州府，在今海南万宁；CBDB 的坐标是重庆万州（唐、元的萬州）。2026-12-03 发现",
 }
+# CBDB places whose point may be right but to which CBDB ties the wrong people, left out for everyone: {addr id: reason}
+MISLINKED = {
+    16438: "唐五代「杜陵」县（741–959）在今广东阳江，但记在它名下的 13 人（韦庄、韦嗣立、杜淹……）都是京兆杜陵人，在今西安。"
+           "2026-12-07 抽查发现",
+    4808: "明代山西「山陰」县：记在它名下的人里有浙江山阴（今绍兴）的王鉴之、司马垔、祁熊佳，同期两个山阴分不清，"
+          "这个点整个不用。2026-12-07 抽查发现",
+    7499: "清代山西「山陰」县：记在它名下的人里有浙江山阴（今绍兴）的蔡元培、汤寿潜、平步青，同上。2026-12-07 抽查发现",
+}
+SAME_NAME_KM = 100   # a place with a namesake of the same years this far away: CBDB may have tied a person to the wrong one
 SUFFIX = re.compile(r"(直隸州|直隸廳|都督府|布政司|府|州|縣|县|軍|军|路|廳|厅|衛|卫|監|监|鎮|镇|城|市|区|區|旗|盟)$")
 OLD_RANK = re.compile(r"(府|州|軍|军|監|监|衛|卫|廳|厅)$")   # what may come off under a modern rank (not 城, 镇, 路)
 
@@ -135,7 +147,25 @@ def era_of(dynasty, years):
     return max(i for i, start in enumerate(ERA_YEARS) if y >= start)
 
 
-def underfoot(people, ties, index_year, data_dir):
+def namesakes(addresses):
+    """Places that share their name with another place of overlapping years more than SAME_NAME_KM away (Ming 德化 in
+    Jiujiang and in Quanzhou; Song 福州 and Liao 福州). CBDB's tie to either may be the wrong one; the list says so."""
+    named = defaultdict(list)
+    for a, (name, fy, ly, admin, lon, lat, _s) in addresses.items():
+        if lon is not None and fy is not None and ly is not None and admin not in COARSE \
+                and int(a) not in WRONG_POINT and int(a) not in MISLINKED:      # a namesake already left out is no doubt
+            named[name].append((a, fy, ly, lon, lat))
+    out = set()
+    for rows in named.values():
+        for i, (a, fy, ly, lon, lat) in enumerate(rows):
+            for b, gy, my, lon2, lat2 in rows[i + 1:]:
+                d = math.hypot((lon - lon2) * 111 * math.cos(math.radians(lat)), (lat - lat2) * 111)
+                if fy <= my and gy <= ly and d > SAME_NAME_KM:
+                    out |= {a, b}
+    return out
+
+
+def underfoot(people, ties, index_year, data_dir, doubt=frozenset()):
     """data/underfoot/<city id>.json: everyone tied to the city, by era and year, never by fame (see the docstring)."""
     folder = os.path.join(data_dir, "underfoot")
     os.makedirs(folder, exist_ok=True)
@@ -149,7 +179,8 @@ def underfoot(people, ties, index_year, data_dir):
             p = people[pid]
             here = [e[2] if e[2] is not None else e[3] for e in p[7] if e[0] == cid]
             year = p[2] if p[2] is not None else min((y for y in here if y is not None), default=index_year.get(pid))
-            rows.append([pid, era_of(p[4], [p[2], p[3], year]), "".join(sorted(kinds, key=ORDER.get)), year])
+            rows.append([pid, era_of(p[4], [p[2], p[3], year]), "".join(sorted(kinds, key=ORDER.get)), year]
+                        + ([1] if (pid, cid) in doubt else []))
         rows.sort(key=lambda r: (r[1], r[3] is None, r[3] or 0, r[0]))
         # a life story's pages stay in people.json (the page reads them from there); here only the line itself
         out = {"eras": ERAS_OF, "rows": rows, "people": {r[0]: people[r[0]][:7] + [[e[:6] for e in people[r[0]][7]]]
@@ -396,7 +427,7 @@ def build(interim_path, data_dir):
     where = {}
     for a, row in cb["addresses"].items():
         name, _fy, _ly, admin, lon, lat, suspect = row
-        if int(a) in WRONG_POINT:
+        if int(a) in WRONG_POINT or int(a) in MISLINKED:
             stats["point known wrong, left out"] += 1
             continue
         if admin in COARSE:
@@ -411,6 +442,8 @@ def build(interim_path, data_dir):
         stats["outside today's cities" if where[a] is None else "filed"] += 1
 
     people, ties = {}, defaultdict(dict)
+    risky = namesakes(cb["addresses"])
+    unsure, sure = set(), set()                     # (person, city) resting on a place with a namesake, or not
     stories = load_stories()
     for p in cb["people"]:
         line, expected = [], {}
@@ -420,6 +453,7 @@ def build(interim_path, data_dir):
                 stats["known wrong, left out"] += 1
                 continue
             if k and cid:
+                (unsure if str(a) in risky else sure).add((p["id"], cid))
                 line.append([cid, k, fy, ly, simp(cb["addresses"][str(a)][0]), None])
                 expected[(a, t, fy)] = (cid, k, cb["addresses"][str(a)][0], None)
         for office, a, fy, ly, *_ in p["posts"]:
@@ -428,6 +462,7 @@ def build(interim_path, data_dir):
                 continue
             cid = where.get(str(a))
             if cid:
+                (unsure if str(a) in risky else sure).add((p["id"], cid))
                 name = cb["addresses"][str(a)][0]
                 line.append([cid, "官", fy, ly, simp(name), simp(office_at(office, name))])
                 expected[(a, "官", fy, office)] = (cid, "官", name, office_at(office, name))
@@ -450,8 +485,9 @@ def build(interim_path, data_dir):
         by = Counter(k for ks in tied.values() for k in ks)
         cities[cid] = {"n": len(tied), "by": dict(by), "top": [[pid, "".join(sorted(tied[pid], key=ORDER.get))] for pid in ranked[:TOP]]}
     shown = {pid for c in cities.values() for pid, _ in c["top"]}
-    sizes = underfoot(people, ties, {p["id"]: p.get("index_year") for p in cb["people"]}, data_dir)
-    print(f"underfoot: {len(sizes)} cities, largest {max(sizes) / 1e6:.2f} MB, all {sum(sizes) / 1e6:.1f} MB")
+    doubt = unsure - sure
+    sizes = underfoot(people, ties, {p["id"]: p.get("index_year") for p in cb["people"]}, data_dir, doubt)
+    print(f"underfoot: {len(doubt)} ties rest only on a place with a namesake; {len(sizes)} cities, largest {max(sizes) / 1e6:.2f} MB, all {sum(sizes) / 1e6:.1f} MB")
     out = {
         "source": {"name": "中国历代人物传记资料库（CBDB）", "release": cb["release"]["date"], "licence": cb["release"]["licence"],
                    "credit": f"中国历代人物传记资料库（CBDB），{cb['release']['date']} 版，CC BY-NC-SA 4.0；本站据其整理，非商业使用",
