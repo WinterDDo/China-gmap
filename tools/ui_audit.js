@@ -13,7 +13,7 @@
 //
 //   node tools/ui_audit.js                    先用 tools/build_site.py 生成网站（约 50 秒），再全部检查
 //   node tools/ui_audit.js --site <目录>      检查已经生成好的网站
-//   node tools/ui_audit.js --only coach,city  只查名字里带这些词的画面
+//   node tools/ui_audit.js --only coach,city  只查名字里带这些词的画面（people、person：古人与我的几页）
 //   --out <目录>   输出（默认 shots/ui-audit/，不进仓库）：每屏一张图、report.json、总览图 sheet.png
 //
 // 手机尺寸是「浏览器真正留给网页的那块」，不是屏幕尺寸：地址栏和底部工具栏都扣掉了。为什么这样、
@@ -43,8 +43,8 @@ const toEnd = async p => { await p.evaluate(() => { const sc = document.querySel
 // the world preview (path 丙) is its own page: open it, then go to the vote at the bottom
 const toBottom = async p => { await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300); };
 const WORLD_STATES = [
-  { key: 'world', label: '世界小样', path: 'world.html', hash: '' },
-  { key: 'world-vote', label: '世界小样 · 投票', path: 'world.html', hash: '', act: toBottom },
+  { key: 'world', label: '世界小样', path: l => `world.html?lang=${l}` },
+  { key: 'world-vote', label: '世界小样 · 投票', path: l => `world.html?lang=${l}`, act: toBottom },
 ];
 const PHONE_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
@@ -65,10 +65,19 @@ const PHONE_STATES = [
   { key: 'me', label: '我的', hash: '#m/me' },
   ...WORLD_STATES,
 ];
+// 古人与我 (tools/person_pages.py): plain pages, opened by their own address on the phone and the desk alike
+const PAGE_STATES = [
+  { key: 'people-hub', label: '古人与我', path: l => `${l}/people/` },
+  { key: 'people-been', label: '古人与我 · 我去过的城', path: l => `${l}/people/#been`, act: async p => { for (let i = 0; i < 3; i++) { await p.click('[data-add]'); await p.waitForTimeout(200); } } },
+  { key: 'people-sit', label: '古人与我 · 人生处境', path: l => `${l}/people/#sit-exile` },
+  { key: 'person', label: '一位古人（苏轼）', path: l => `${l}/person/3767/` },
+];
+PHONE_STATES.push(...PAGE_STATES);
 const DESK_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
   { key: 'city', label: '选中一座城', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '653200')); await p.waitForTimeout(1200); } },
   ...WORLD_STATES,
+  ...PAGE_STATES,
 ];
 
 function parseArgs(argv) {
@@ -97,6 +106,7 @@ function serve(dir) {
 // Runs inside the page. Returns the problems it finds and marks each offending element with a red outline for the screenshot.
 function inspect() {
   const vw = innerWidth, vh = innerHeight, out = [];
+  const pageScrolls = !document.querySelector('[data-mapp], .device.desk') && document.documentElement.scrollHeight > vh + 1;
   const shown = e => { const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
   const scrollable = e => { for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) { const cs = getComputedStyle(a);
     if ((/(auto|scroll)/.test(cs.overflowY) && a.scrollHeight > a.clientHeight + 1) || (/(auto|scroll)/.test(cs.overflowX) && a.scrollWidth > a.clientWidth + 1)) return a; } return null; };
@@ -113,6 +123,9 @@ function inspect() {
     if (!e.matches(SEL) || seen.has(e) || !shown(e) || e.closest('[aria-hidden="true"]')) continue; seen.add(e);
     const r = e.getBoundingClientRect(), scroller = scrollable(e);
     const off = r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1;
+    // a plain page (古人与我) scrolls as a whole: below or above the fold is not cut off, unless it sits in a fixed layer
+    const pinnedUp = () => { for (let a = e; a; a = a.parentElement) if (getComputedStyle(a).position === 'fixed') return true; return false; };
+    if (off && !scroller && pageScrolls && r.left >= -1 && r.right <= vw + 1 && !pinnedUp()) continue;
     if (off && !scroller) {
       if (r.right <= 0 || r.left >= vw || r.bottom <= 0 || r.top >= vh) { if (layers.length) { out.push({ level: 'fail', kind: '被裁掉', what: name(e), detail: '整个在屏幕外' }); } continue; }
       out.push({ level: 'fail', kind: '被裁掉', what: name(e), detail: `露出 ${Math.round(Math.min(r.right, vw) - Math.max(r.left, 0))}×${Math.round(Math.min(r.bottom, vh) - Math.max(r.top, 0))}，本来 ${Math.round(r.width)}×${Math.round(r.height)}` }); mark(e); continue;
@@ -132,7 +145,7 @@ function inspect() {
       if (bad.length && (bad.length < own.length || layers.length)) {
         // a sticky bar inside the same scroller (the sheet's action buttons) covers rows on purpose: scroll and they show
         const pinned = h => { for (let a = h; a && a !== scroller; a = a.parentElement) if (/sticky|fixed/.test(getComputedStyle(a).position)) return true; return false; };
-        const sticky = !!scroller && bad.every(x => x.h && scroller.contains(x.h) && pinned(x.h));
+        const sticky = (!!scroller && bad.every(x => x.h && scroller.contains(x.h) && pinned(x.h))) || (pageScrolls && bad.every(x => x.h && pinned(x.h)));   // a plain page's sticky bars, likewise
         if (!sticky && !centre.ok) { out.push({ level: 'fail', kind: '被盖住', what: name(e), detail: `点中间会点到 ${desc(centre.h)}` }); mark(e); continue; }
         if (!sticky) out.push({ level: 'warn', kind: '边角被压', what: name(e), detail: `被 ${desc(bad[0].h)} 压住一角` });
       }
@@ -183,7 +196,7 @@ async function sheet(browser, rows, file) {
     page.on('response', r => { if (r.status() >= 400 && !/\/api\/|\/data\/transport\.json$/.test(r.url())) errs.push(`${r.status()} ${r.url().replace(base, '/')}`); });
     let problems = [];
     try {
-      await page.goto(base + (s.path || '') + `?lang=${lang}` + s.hash, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.goto(s.path ? base + s.path(lang) : base + `?lang=${lang}` + s.hash, { waitUntil: 'networkidle', timeout: 30000 });
       await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(o.wait);
       if (s.act) await s.act(page);
       await page.waitForTimeout(400);
