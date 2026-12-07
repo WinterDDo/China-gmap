@@ -83,3 +83,27 @@ def test_the_vote_choices_are_the_same_on_the_page_and_the_dashboard():
     vote = dict((c, zh) for c, zh in re.findall(r'\["([A-Z]{2})", "([^"]+)", "[^"]+"\]', page))
     board = dict(re.findall(r'([A-Z]{2}): "([^"]+)"', stats[stats.index("n: {"):stats.index("}", stats.index("n: {"))]))
     assert vote and vote == board
+
+
+def test_a_dated_burial_stays_off_the_line_and_off_the_age_count(tmp_path):
+    # Marie Curie was moved to the Panthéon in 1995: a line through it would give her an age of 128
+    raw = json.load(open(os.path.join(FIXTURES, "world_wikidata.json"), encoding="utf-8"))
+    for b in raw["answers"]["stops"]["results"]["bindings"]:
+        if b["prop"]["value"] == "P119":
+            b["start"], b["startP"] = {"value": "+1995-04-20T00:00:00Z"}, {"value": "11"}
+    f = tmp_path / "raw.json"
+    f.write_text(json.dumps(raw), encoding="utf-8")
+    p = bw.build(str(f), str(tmp_path / "o.json"), show=["Q5582"])["people"][0]
+    assert all(s["kind"] != "buried" for s in p["stops"]) and [s["en"] for s in p["burial"]] == ["Village H"]
+
+
+def test_names_fall_back_to_mul_and_plain_zh_and_come_out_simplified(tmp_path):
+    q = bw.queries()
+    for part in ('"mul"', '"zh-hans"', '"zh"', "COALESCE"):
+        assert part in q["stops"] and part in q["people"]
+    raw = json.load(open(os.path.join(FIXTURES, "world_wikidata.json"), encoding="utf-8"))
+    raw["answers"]["stops"]["results"]["bindings"][0]["zh"] = {"value": "聖保羅"}
+    f = tmp_path / "raw.json"
+    f.write_text(json.dumps(raw), encoding="utf-8")
+    p = bw.build(str(f), str(tmp_path / "o.json"), show=["Q5582"])["people"][0]
+    assert "圣保罗" in [s["zh"] for s in p["stops"] + p["undated"] + p["burial"]]

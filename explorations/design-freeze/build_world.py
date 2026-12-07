@@ -47,7 +47,10 @@ PEOPLE = {
     "Q255": "Ludwig van Beethoven",
     "Q7186": "Marie Curie",
 }
-SHOW = ["Q5582", "Q254", "Q937"]
+# Fetched 2026-12-07, dated stops on the line: van Gogh 26, Einstein 11, Curie 4, Darwin 4, Mozart 3, Beethoven 2.
+# Curie over Darwin on the tie: her four are a real move (Warsaw, Paris, Sancellemoz); Darwin's are only his birth
+# and death, and Wikidata gives Shrewsbury as a place of death beside Down House.
+SHOW = ["Q5582", "Q937", "Q7186"]
 
 KINDS = {"P19": "born", "P551": "lived", "P937": "worked", "P20": "died", "P119": "buried"}
 COUNTRY = ["Q6256", "Q3624078", "Q7275"]     # country, sovereign state, state
@@ -61,17 +64,15 @@ STOPS_QUERY = """SELECT ?person ?prop ?st ?place ?en ?zh ?coord ?start ?startP ?
   OPTIONAL { ?st pqv:P582 [ wikibase:timeValue ?end; wikibase:timePrecision ?endP ] }
   OPTIONAL { ?st pqv:P585 [ wikibase:timeValue ?when; wikibase:timePrecision ?whenP ] }
   OPTIONAL { ?place wdt:P625 ?coord }
-  OPTIONAL { ?place rdfs:label ?en FILTER(LANG(?en) = "en") }
-  OPTIONAL { ?place rdfs:label ?zh FILTER(LANG(?zh) = "zh-hans") }
+  %(place_labels)s
   BIND(EXISTS { VALUES ?c { %(countries)s } ?place wdt:P31 ?c } AS ?isCountry)
 }"""
 
 PEOPLE_QUERY = """SELECT ?person ?en ?zh ?descEn ?descZh ?born ?bornP ?died ?diedP ?enwiki ?zhwiki WHERE {
   VALUES ?person { %(people)s }
-  OPTIONAL { ?person rdfs:label ?en FILTER(LANG(?en) = "en") }
-  OPTIONAL { ?person rdfs:label ?zh FILTER(LANG(?zh) = "zh-hans") }
+  %(person_labels)s
   OPTIONAL { ?person schema:description ?descEn FILTER(LANG(?descEn) = "en") }
-  OPTIONAL { ?person schema:description ?descZh FILTER(LANG(?descZh) = "zh-hans") }
+  %(person_desc)s
   OPTIONAL { ?person p:P569/psv:P569 [ wikibase:timeValue ?born; wikibase:timePrecision ?bornP ] }
   OPTIONAL { ?person p:P570/psv:P570 [ wikibase:timeValue ?died; wikibase:timePrecision ?diedP ] }
   OPTIONAL { ?enwiki schema:about ?person; schema:isPartOf <https://en.wikipedia.org/> }
@@ -79,12 +80,31 @@ PEOPLE_QUERY = """SELECT ?person ?en ?zh ?descEn ?descZh ?born ?bornP ?died ?die
 }"""
 
 
+# Wikidata now keeps many names only under "mul" (shared by all Latin-script languages: Marie Curie has no "en"
+# label) and many Chinese names only under plain "zh" (van Gogh has no "zh-hans"). Ask for each language in order
+# of preference and keep the first one there. A plain "zh" name may be in traditional characters; build() turns
+# every Chinese name into simplified ones.
+LABELS = {"en": ("en", "mul"), "zh": ("zh-hans", "zh-cn", "zh")}
+
+
+def labels(var, keys=("en", "zh"), pred="rdfs:label", out=None):
+    parts = []
+    for key in keys:
+        langs, name = LABELS[key], (out or {}).get(key, key)
+        names = [f"?{name}{i}" for i in range(len(langs))]
+        parts += [f'OPTIONAL {{ ?{var} {pred} {n} FILTER(LANG({n}) = "{lang}") }}' for n, lang in zip(names, langs)]
+        parts.append(f"BIND(COALESCE({', '.join(names)}) AS ?{name})")
+    return "\n  ".join(parts)
+
+
 def queries():
     people = " ".join("wd:" + q for q in PEOPLE)
     props = " ".join(f'("{p}" p:{p} ps:{p})' for p in KINDS)
     countries = " ".join("wd:" + q for q in COUNTRY)
-    return {"stops": STOPS_QUERY % {"people": people, "props": props, "countries": countries},
-            "people": PEOPLE_QUERY % {"people": people}}
+    return {"stops": STOPS_QUERY % {"people": people, "props": props, "countries": countries,
+                                    "place_labels": labels("place")},
+            "people": PEOPLE_QUERY % {"people": people, "person_labels": labels("person"),
+                                      "person_desc": labels("person", ("zh",), "schema:description", {"zh": "descZh"})}}
 
 
 def ask(sparql):
@@ -150,7 +170,7 @@ def build_person(q, rows, info):
             s["from"] = born
         if s["kind"] == "died" and s["from"] is None:
             s["from"] = died
-    dated = sorted((s for s in stops.values() if s["from"] is not None),
+    dated = sorted((s for s in stops.values() if s["from"] is not None and s["kind"] != "buried"),
                    key=lambda s: (s["from"], ORDER[s["kind"]], s["to"] or s["from"]))
     burial = [s for s in stops.values() if s["kind"] == "buried"]
     undated = sorted((s for s in stops.values() if s["from"] is None and s["kind"] != "buried"),
@@ -163,6 +183,12 @@ def build_person(q, rows, info):
 def build(raw_path=RAW, out_path=OUT, show=None):
     raw = json.load(open(raw_path, encoding="utf-8"))
     show = show or SHOW
+    from opencc import OpenCC  # opencc-python-reimplemented, as build_people.py
+    simp = OpenCC("t2s").convert
+    for b in raw["answers"]["people"]["results"]["bindings"] + raw["answers"]["stops"]["results"]["bindings"]:
+        for k in ("zh", "descZh"):
+            if k in b:
+                b[k]["value"] = simp(b[k]["value"])
     info = {}
     for b in raw["answers"]["people"]["results"]["bindings"]:
         q = qid(b["person"]["value"])
