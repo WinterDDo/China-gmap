@@ -702,3 +702,11 @@
 - 谁定的：用户提出问题；做法 Claude。上线前给用户看对照图 `/mnt/project-files/sheets/font-flash-before-after.png`。
 - 出处：会话 session_01DGeZraXcoqBZrjtz3q1Kq6
 - 相关文件：tools/build_site.py, explorations/design-freeze/index.html, explorations/design-freeze/vercel.json
+
+### 2026-12-07 · 就在你脚下：CBDB 同名地点弄混的整片拿掉，可能弄混的标出来
+- 决定：完整名单抽查时发现 CBDB 把同名地方弄混：明清山西山阴挂着浙江山阴（今绍兴）的人（蔡元培、王鉴之），广东杜陵挂着京兆杜陵（今西安）的人（韦庄），唐代邓州、宋元济州坐标落在别处。这几处整片不用（`build_people.py` 的 WRONG_POINT、MISLINKED），不改写。同一时期别处有同名地点（相距百公里以上）、且这个地点用得比对方少的，名单上标「同名地不止一处，可能归错」（553 条）。年份落在一生之外、生年比所属朝代早几百年的，当不详。上线和「古人与我」错开一天。
+- 为什么：数据铁律「可信排在好看前面」「分歧要看得见」；名单不再只放名人，CBDB 的编码错误会被成片看见。
+- 放弃了：按我们的判断把人改归到对的城（违背「只比较不合并」）；同名地点一律标疑（西安、福州的大半会被标，噪音太大）；把可疑条目藏起来（藏了就看不见分歧）。
+- 谁定的：Claude（依据数据铁律；用户 2026-12-07 看过对照图说「可以」上线）；一轮独立复查补了济州和年份两处
+- 出处：会话 session_01DGeZrYwJ3H8M2EHHZtDnKK
+- 相关文件：explorations/design-freeze/build_people.py, explorations/design-freeze/index.html
