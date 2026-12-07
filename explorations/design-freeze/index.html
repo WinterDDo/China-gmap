@@ -1115,6 +1115,7 @@ html[data-site] .m-sheet.peek .m-sc { -webkit-mask-image: linear-gradient(#000 c
 .m-tabs button .seal { --s: 26px; } .m-tabs button .seal > span { font-size: 10px; }
 .m-tabs button[aria-current="true"] { color: var(--accent); font-weight: 700; }
 .m-tabs button[aria-current="true"]::before { content: ""; position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 2px; background: var(--accent); }
+.m-tabs .dot.pip { min-width: 10px; width: 10px; height: 10px; padding: 0; top: 6px; right: 30%; border: 2px solid var(--leaf); }
 .m-tabs .dot { position: absolute; top: 2px; right: 22%; min-width: 16px; height: 16px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: 700 10px/16px var(--sans); text-align: center; padding: 0 4px; }
 .m-view { position: absolute; left: 0; right: 0; top: 44px; bottom: 84px; z-index: 5; background: radial-gradient(ellipse at 50% 30%, #f4ecd9, #e8dcc0); overflow-y: auto; overflow-x: hidden; grid-template-columns: minmax(0, 1fr); overscroll-behavior: contain; padding: 8px 16px 20px; display: grid; gap: 14px; align-content: start; grid-auto-rows: max-content; }   /* 5.26: rows keep their full height; a box that hides its overflow (the rankings, the settings list) used to be squeezed to fit a short phone and lost its rows (found by tools/ui_audit.js) */
 .m-view[hidden] { display: none !important; }
@@ -3429,7 +3430,10 @@ function gfHTML(big) { if (D16.people === null) { peopleLoad().then(() => { rend
       <span class="note">${ZH("明天 0 点（北京时间）换一位，全世界同一题", "A new figure at midnight Beijing time, the same for everyone")}</span></div>` : `<span class="note">${ZH(`还能猜 ${3 - k} 次 · 猜错一次多一条线索`, `${3 - k} tries left · each miss opens a clue`)}</span>`;
   return `<div class="gf ${big ? "big" : ""}"><div class="gf-l">${gfMapSVG(p, w, h)}<p class="jn-cite">${ZH("足迹据 CBDB 2025-10-10 版记载，按今天的城市归位。CC BY-NC-SA 4.0", "Places as recorded by CBDB (2025-10-10), filed under today's cities. CC BY-NC-SA 4.0")}</p></div>
     <div class="gf-r"><div class="gf-q">${ZH("这一生，是谁走的？", "Whose life is this?")}</div>${gfClues(p)}<div class="gf-opts">${GF.opts.map(opt).join("")}</div>${res}</div></div>`; }
-function gfSeg(cur, attr) { return `<div class="gf-seg" role="tablist">${[["q", ZH("猜城 5 题", "City quiz")], ["f", ZH("今日古人", "Today's figure")]].map(([k, t]) => `<button role="tab" ${attr}="${k}" aria-selected="${cur === k}">${t}${k === "f" && !GF.done ? `<i class="dot" aria-hidden="true"></i>` : ""}</button>`).join("")}</div>`; }
+/* 12-07 (owner): browsing comes first, puzzles are not pushed. A first-time visitor sees no count and no dot; someone who
+   came back on a later day gets one small dot on the quiz tab while today's figure is unguessed. First day is kept in this browser only. */
+const gfNudge = () => !SITE || (VST.seen != null && VST.seen < gfDay());
+function gfSeg(cur, attr) { return `<div class="gf-seg" role="tablist">${[["q", ZH("猜城 5 题", "City quiz")], ["f", ZH("今日古人", "Today's figure")]].map(([k, t]) => `<button role="tab" ${attr}="${k}" aria-selected="${cur === k}">${t}${k === "f" && !GF.done && gfNudge() ? `<i class="dot" aria-hidden="true"></i>` : ""}</button>`).join("")}</div>`; }
 function gfLife() { const p = D16.people.people[GF.ans], first = gfMain(p)[0]; if (!first) return;
   if (SITE && SITE_WIDE() || !mRoot()) { siteShow("s-desk", true); selectCity(first.id); personGo(GF.ans); return; }
   M.tab = "map"; mSelect(first.id); mPersonGo(GF.ans); }
@@ -3627,6 +3631,7 @@ const lastDays = () => [6, 5, 4, 3, 2, 1, 0].map(k => { const d = new Date(); d.
 const weekOf = () => lastDays().map(d => VST.days.includes(dayStr(d)) ? 1 : 0);
 const dayRun = () => { let n = 0; const d = new Date(); while (VST.days.includes(dayStr(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
 function stLoad() { try { Object.assign(VST, JSON.parse(localStorage.getItem(SKEY) || "{}")); } catch (e) { }
+  if (VST.seen == null) { VST.seen = gfDay(); try { localStorage.setItem(SKEY, JSON.stringify(VST)); } catch (e) { } }
   AL.got = [...VST.got]; AL.seq = []; AL.done = new Set(VST.done); for (const g of [G5, G6]) { g.streak = VST.streak; g.best = VST.best; }
   const T = VST.today; if (T && T.n === gfDay()) { for (const g of [G5, G6]) { g.res = (T.q || []).slice(0, 5); g.i = Math.min(g.res.length, 4); g.done = g.res.length >= 5; } GF.saved = T; }   /* 5.27: today's answers survive a reload */
   const t = VST.tasks && VST.tasks.date === dayStr(new Date()) ? VST.tasks : {}; M.tasks = { quiz: !!t.quiz, stamp: !!t.stamp, pk: !!t.pk }; M.me.streakDays = weekOf(); }
@@ -3653,8 +3658,8 @@ function mTask(k) { if (M.tasks[k]) return; M.tasks[k] = true; const n = mDone()
   if (SITE && n === 3) { const t = dayStr(new Date()); if (!VST.days.includes(t)) VST.days = [...VST.days, t].slice(-60); M.me.streakDays = weekOf(); } stSave(); renderMob();
   if (n === 3) { if (!SITE) M.me.streakDays[6] = 1; const run = SITE ? dayRun() : 5; mToast(`${seal("日印")}<span>${ZH(`今日 3 个任务全部完成，盖一枚日印！${run > 1 ? `连续 ${run} 天` : ""}`, `All 3 done today: a day seal!${run > 1 ? ` ${run}-day streak` : ""}`)}</span>`, 3000); snd("win"); setTimeout(() => spatter($(".m-task"), 22, "#d9b25a", 90), 100); } else mToast(`${icon("i-flame", "")}<span>${ZH(`今日任务 ${n}/3`, `Today ${n}/3`)}</span>`); }
 /* ---------- renderers ---------- */
-function mTabsHTML() { const t = [["map", icon("i-map", ""), ZH("地图", "Map")], ["guess", icon("i-dice", ""), ZH("猜城", "Quiz"), (G6.done ? 0 : 5 - G6.res.length) + (GF.done ? 0 : 1)], ["pk", icon("i-versus", ""), "PK"], ["album", icon("i-cards", ""), ZH("打卡", "Stamps")], ["me", seal("吾乡"), ZH("我的", "Me")]];
-  return t.map(([id, ic, lab, dot]) => `<button data-mtab="${id}" aria-current="${M.tab === id}" aria-label="${lab}">${ic}<span>${lab}</span>${dot ? `<i class="dot">${dot}</i>` : ""}</button>`).join(""); }
+function mTabsHTML() { const t = [["map", icon("i-map", ""), ZH("地图", "Map")], ["guess", icon("i-dice", ""), ZH("猜城", "Quiz"), gfNudge() && !GF.done ? "" : 0], ["pk", icon("i-versus", ""), "PK"], ["album", icon("i-cards", ""), ZH("打卡", "Stamps")], ["me", seal("吾乡"), ZH("我的", "Me")]];
+  return t.map(([id, ic, lab, dot]) => `<button data-mtab="${id}" aria-current="${M.tab === id}" aria-label="${lab}">${ic}<span>${lab}</span>${dot ? `<i class="dot">${dot}</i>` : dot === "" ? `<i class="dot pip" aria-label="${ZH("今天有新的一位古人", "A new figure today")}"></i>` : ""}</button>`).join(""); }
 function mTopHTML() { const n = mDone(); return `<button class="m-search" data-m="search">${icon("i-search")}<span>${ZH("搜城市 / 区县", "City or county")}</span></button><button class="m-task" data-m="rank" aria-label="${ZH("榜单", "Rankings")}">${icon("i-trend")}${ZH("榜单", "Ranks")}</button><button class="m-task ${n === 3 ? "all" : ""}" data-m="tasks">${seal(n === 3 ? "日印" : "今日")}${ZH(`任务 ${n}/3`, `Today ${n}/3`)}</button>`; }
 function mPeekHTML() { const c = M.city && BYID.get(M.city);
   if (!c && M.prov) return mProvHTML();
@@ -3743,7 +3748,7 @@ function mOnboardHTML() { const q = M.q.trim().toLowerCase(), sub = new Map(), h
 const COACH = [
   { at: null, t: () => ZH("拖动地图，双指或 +/− 缩放", "Drag; pinch or +/− to zoom"), s: () => ZH("点任意城池，底部会弹出它的宝藏点", "Tap any town to see its hidden gems") },
   { at: '[data-m="tasks"]', t: () => ZH("每天 3 个小任务", "Three small tasks a day"), s: () => ZH(SITE ? "猜城、打卡、PK 都做完，盖一枚日印" : "猜城、打卡、PK 都做完，盖一枚日印；连着盖有惊喜", "Finish quiz, stamp and PK for a day seal") },
-  { at: "[data-mtabs]", t: () => ZH("玩法都在底部", "Everything is down here"), s: () => ZH("猜城有红点就是今天还没玩；打卡看你的足迹", "A red dot means today's quiz is waiting") }];
+  { at: "[data-mtabs]", t: () => ZH("玩法都在底部", "Everything is down here"), s: () => SITE ? ZH("想玩的时候点「猜城」；打卡看你的足迹", "Tap Quiz when you feel like a game; Stamps shows where you've been") : ZH("猜城有红点就是今天还没玩；打卡看你的足迹", "A red dot means today's quiz is waiting") }];
 function mCoachHTML() { if (!M.coach) return ""; const st = COACH[M.coach - 1]; if (!st) return "";
   return `<span class="ring"></span><div class="tip up" role="dialog" aria-live="polite"><b>${st.t()}</b><span>${st.s()}</span><div class="row-gap"><span class="note" style="color:#cdbf9a">${M.coach} / 3</span><button class="btn primary" data-m="coach-next">${M.coach === 3 ? ZH("开始玩", "Let's go") : ZH("下一步", "Next")}</button></div></div>`; }
 function placeCoach(box) { const st = COACH[M.coach - 1], ring = $(".ring", box), tip = $(".tip", box); if (!st || !ring || !tip || !box.offsetWidth) return;
