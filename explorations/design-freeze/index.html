@@ -654,6 +654,28 @@ kbd { font: 500 var(--fs-1)/1 var(--sans); border: 1px solid var(--rule-strong);
    第 5 版 · play and everyday numbers. Motion is the new ingredient: unroll, mist, boats, springy
    plaques, stamps that thud and spatter ink, numbers that roll. Everything honours reduced motion.
    ============================================================================================ */
+/* 5.29 · 点印入册: the card a seal on the map opens, and the atlas rows on the phone's Me page */
+.sitecard { position: fixed; z-index: 60; width: min(300px, calc(100vw - 16px)); padding: 14px 16px 12px; display: grid; gap: 8px; background: var(--leaf-raise); border: 1px solid var(--rule-strong); border-radius: 10px; box-shadow: var(--shadow); font-size: var(--fs-3); line-height: 1.5; animation: rise .22s var(--ease) both; }
+.sitecard .sc-x { all: unset; position: absolute; right: 6px; top: 4px; width: 32px; height: 32px; display: grid; place-items: center; font-size: 20px; color: var(--ink-3); cursor: pointer; border-radius: 6px; }
+.sitecard .sc-x:hover { color: var(--ink); background: var(--accent-soft); }
+.sitecard .sc-h { display: flex; gap: 12px; align-items: center; padding-right: 26px; }
+.sitecard .sc-h b { display: block; font: 600 var(--fs-4)/1.3 var(--serif); }
+.sitecard .sc-h span { font-size: var(--fs-2); color: var(--ink-3); }
+.sitecard .sc-seal { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 400 21px/1 var(--brush); font-style: normal; color: var(--accent-ink); background: var(--tg); }
+.sitecard .sc-seal.open { color: var(--tg); background: var(--leaf); box-shadow: inset 0 0 0 2px var(--tg); }
+.sitecard .sc-seal.got { background: var(--accent); box-shadow: 0 0 0 2px var(--leaf-raise), 0 0 0 3.5px var(--gold); }
+.sitecard .sc-seal.fresh { animation: stamp5 .42s var(--ease); }
+.sitecard .sc-src { margin: 0; font-size: var(--fs-2); color: var(--ink-2); }
+.sitecard .sc-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sitecard .sc-act .btn { min-height: 40px; }
+.sitecard .sc-got { font: 600 var(--fs-3) var(--sans); color: var(--accent); padding: 0 4px; }
+.sitecard .sc-n { font-size: var(--fs-2); color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 6px; }
+.sitecard .sc-n b { color: var(--accent); }
+.atlas-rows { display: grid; gap: 8px; }
+.atlas-rows > div { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 10px; align-items: center; font-size: var(--fs-3); }
+.atlas-rows .tg { width: 26px; height: 26px; }
+.atlas-rows em { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) var(--p), var(--rule) var(--p)); }
+@media (prefers-reduced-motion: reduce) { .sitecard, .sitecard .sc-seal.fresh { animation: none; } }
 @keyframes stamp5 { 0% { transform: scale(1.9) rotate(-10deg); opacity: 0; } 45% { transform: scale(.9) rotate(1.5deg); opacity: 1; } 68% { transform: scale(1.05) rotate(-.6deg); } 100% { transform: none; opacity: 1; } }
 .seal.stamp, .stamp5 { animation: stamp5 .42s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes thud { 0%, 100% { transform: none; } 25% { transform: translate(1px, 3px); } 50% { transform: translate(-1px, -1px); } 75% { transform: translate(1px, 1px); } }
@@ -2578,7 +2600,7 @@ function mapWheel(app, e, px, py, k) { e.preventDefault(); const now = performan
   on("gesturechange", e => { e.preventDefault(); const a = appAt(e), sc = e.scale || 1; if (a && a.view) { const r = a.canvas.getBoundingClientRect(), k = a.canvas.width / r.width; zoomAt(a, (e.clientX - r.left) * k, (e.clientY - r.top) * k, clamp(sc / g, .75, 1.33)); } g = sc; });
   on("gestureend", e => { e.preventDefault(); WHL.gesture = false; });
   on("wheel", e => { if (SITE && e.ctrlKey && !e.defaultPrevented && (Math.abs(e.deltaY) < 50 || !Number.isInteger(e.deltaY))) e.preventDefault(); }); })();
-function zoomAt(app, px, py, f) { const v = app.view, s = clamp(v.s * f, app.home.s * .85, app.home.s * 9), k = s / v.s; app.view = { s, ox: px - (px - v.ox) * k, oy: py - (py - v.oy) * k }; frame(app); settle(app); updateZoomLabel(); }
+function zoomAt(app, px, py, f) { siteCardClose(); const v = app.view, s = clamp(v.s * f, app.home.s * .85, app.home.s * 9), k = s / v.s; app.view = { s, ox: px - (px - v.ox) * k, oy: py - (py - v.oy) * k }; frame(app); settle(app); updateZoomLabel(); }
 let flying = null;
 /* the camera's path: van Wijk and Nuij's smooth zoom, as in map software. It pulls back while it crosses and pushes in on
    arrival; the point under the centre moves in a straight line, so the view never swerves off to one side (5.17) */
@@ -2764,7 +2786,7 @@ function bind() {
   const loc = e => { const r = a.root.getBoundingClientRect(), k = 1440 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
   const hitAt = (x, y) => { const X = x * a.u, Y = y * a.u; let best = null, bd = 1e9; for (const h of a.hits) { if (h.rect) { const [rx, ry, rw, rh] = h.rect; if (X >= rx && X <= rx + rw && Y >= ry && Y <= ry + rh) return h; continue; } const d = Math.hypot(h.x - X, h.y - Y); if (d < h.r && d < bd) { bd = d; best = h; } } return best; };
   let drag = null, moved = 0;
-  cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, v: { ...a.view } }; moved = 0; cv.setPointerCapture(e.pointerId); cv.classList.add("grabbing"); tip.hidden = true; });
+  cv.addEventListener("pointerdown", e => { siteCardClose(); drag = { x: e.clientX, y: e.clientY, v: { ...a.view } }; moved = 0; cv.setPointerCapture(e.pointerId); cv.classList.add("grabbing"); tip.hidden = true; });
   cv.addEventListener("pointermove", e => { const [x, y] = loc(e);
     if (drag) { const r = a.root.getBoundingClientRect(), k = 1440 / r.width * a.u, dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k; moved = Math.max(moved, Math.hypot(dx, dy));
       if (moved > 3) { a.view = clampView(a, { s: drag.v.s, ox: drag.v.ox + dx, oy: drag.v.oy + dy }); a.hoverPref = -1; frame(a); } return; }
@@ -2772,7 +2794,7 @@ function bind() {
     let pref = -1, hp = null; if (!h) pref = prefAt(a, x * a.u, y * a.u);
     if (S.lens === "none" && pref >= 0) { const pid = P.prefs[pref].id.slice(0, 2); if (!(selProv() === pid && PREF_CITY[pref])) { hp = pid === selProv() ? null : pid; pref = -2 - pref; } }
     const hv = pref >= 0 ? pref : -1; if (hv !== a.hoverPref || hp !== a.hoverProv) { a.hoverPref = hv; a.hoverProv = hp; frame(a); }
-    if (h && h.site) { const st = h.site, K = CVK[st.k]; tip.innerHTML = `<b>${escH(EN() && st.en ? st.en : st.zh)}</b><span class="sub">${ZH(K[2][0], K[2][1])} · ${cname(st.c)}</span><span class="sub">${ZH("点一下，看这座城", "Click to open the city")}</span>`; }
+    if (h && h.site) { const st = h.site, K = CVK[st.k]; tip.innerHTML = `<b>${escH(EN() && st.en ? st.en : st.zh)}</b><span class="sub">${ZH(K[2][0], K[2][1])} · ${cname(st.c)}</span><span class="sub">${COLLECT.includes(st.k) ? (gotSite(st) ? ZH("✓ 已在你的图鉴", "✓ In your atlas") : ZH("点一下，收进图鉴", "Click to collect it")) : ZH("点一下，看看是什么", "Click for details")}</span>`; }
     else if (h && h.city) { const c = h.city; tip.innerHTML = `<b>${cname(c)}</b><span class="sub">${EN() ? c.n : (c.en || "")}</span><div class="row num"><span>${medalSVG("pop", "sm")}${fmtPopShort(c.popAny)}</span><span>${medalSVG("gold", "sm")}${fmtYuan(c.gdp)}</span></div>`; }
     else if (h && h.wonder) { tip.innerHTML = `<b>${EN() ? h.wonder.en : h.wonder.zh}</b><span class="sub">${EN() ? "World Heritage" : "世界遗产"}</span>`; }
     else if (pref >= 0 && S.lens === "none") { const c = PREF_CITY[pref]; tip.innerHTML = `<b>${c ? cname(c) : P.prefs[pref].name}</b><span class="sub">${ZH("点一下，看这座城", "Click to open the city")}</span>`; }
@@ -3695,11 +3717,14 @@ function mInstallHTML() { if (!SITE || STANDALONE() || INST.done) return "";
   if (INST.ev) return `<button data-m="install">${icon("i-download")}${ZH("放到手机桌面", "Add to home screen")}<span>${ZH("像 App 一样打开", "opens like an app")}</span></button>`;
   if (IOS_SAFARI()) return `<div class="m-inst">${icon("i-download")}<span>${ZH("放到手机桌面：点 Safari 底部的分享按钮，再点「添加到主屏幕」", "Add to home screen: tap Safari's Share button, then \u201cAdd to Home Screen\u201d")}</span></div>`;
   return ""; }
+function atlasMeHTML() { const [n, of] = atlasCount(); if (!of) return "";
+  return `<div class="m-sec"><h4>${ZH("图鉴", "Atlas")}<small>${ZH(`已收 ${n} / ${of}`, `${n} of ${of} collected`)}</small></h4><div class="atlas-rows">${COLLECT.map(k => { const [a, b] = atlasCount(k), K = CVK[k]; return b ? `<div><i class="tg" style="background:${K[1]}">${K[0]}</i><span>${ZH(K[2][0], K[2][1])}</span><b class="num">${a} / ${b}</b><em style="--p:${(a / b * 100).toFixed(1)}%"></em></div>` : ""; }).join("")}</div><p class="note">${ZH("放大地图，点空心的印就能收进来", "Zoom in and tap a hollow seal to collect it")}</p></div>`; }
 function mMeHTML() { const h = M.home && BYID.get(M.home); const days = SITE ? lastDays().map(d => ZH(["日", "一", "二", "三", "四", "五", "六"], ["S", "M", "T", "W", "T", "F", "S"])[d.getDay()]) : ZH(["一", "二", "三", "四", "五", "六", "日"], ["M", "T", "W", "T", "F", "S", "S"]);
   return `<div class="m-title"><b>${ZH("我的", "Me")}</b><span>${ZH("只存在你的浏览器里", "Stored only in your browser")}</span></div>
     ${h ? `<div class="m-me-card">${seal("吾乡")}<div><b>${cname(h)}</b>${SITE ? "" : `<span>${ZH(`第 1,285 位为${h.n}盖章的老乡`, `No. 1,285 to stamp for ${h.en}`)} · ${ZH("示意", "illustrative")}</span>`}<div style="margin-top:6px">${prideOf(h).slice(0, 2).map(x => `<span class="m-chip" style="background:rgba(243,213,138,.25);color:#f3d58a;margin-right:4px">${rankBadge(x)}</span>`).join("")}</div></div></div>` : `<button class="btn primary" data-m="onboard" style="height:48px;justify-content:center">${ZH("先选你的家乡", "Pick your hometown first")}</button>`}
     <div class="m-sec"><h4>${ZH("今日任务", "Today")}<small>${ZH("每天 0 点刷新", "resets at midnight")}</small></h4><div class="m-tasks">${[["quiz", ZH("猜城 5 题", "5-question quiz"), ZH("每天一套新题", "New every day"), "guess"], ["stamp", ZH("打卡 1 座新城", "Stamp a new city"), ZH("去地图上点一座城", "Tap a city on the map"), "map"], ["pk", ZH("来一场 PK", "Play a PK"), (SITE ? ZH("挑两座城比一比", "Pick two cities and compare") : ZH("热门对局一键开打", "Hot rivalries in one tap")), "pk"]].map(([k, t, s, tab]) => `<div class="tk ${M.tasks[k] ? "ok" : ""}"><span class="ck">${M.tasks[k] ? "✓" : ""}</span><div><b>${t}</b><br><span>${s}</span></div>${M.tasks[k] ? `<span class="note">${ZH("完成", "Done")}</span>` : `<button class="btn" data-mtab="${tab}">${ZH("去完成", "Go")}</button>`}</div>`).join("")}</div></div>
     <div class="m-sec"><h4>${ZH("日印", "Day seals")}<small>${ZH("三个任务都完成就盖一枚", "finish all three for a seal")}</small></h4><div class="m-week">${days.map((d, i) => `<div><i class="${M.me.streakDays[i] ? "on" : i === 6 ? "today" : ""}">${M.me.streakDays[i] ? "印" : ""}</i>${d}</div>`).join("")}</div></div>
+    ${atlasMeHTML()}
     <div class="m-stats"><button data-m="dex" style="border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;display:grid;gap:2px;justify-items:center"><b class="num">${AL.got.length}</b><span>${ZH("打卡城市 ›", "stamped ›")}</span></button><div><b class="num">${G6.best}</b><span>${ZH("最佳连对", "best streak")}</span></div><div><b class="num">${AL.done.size}</b><span>${ZH("成就", "achievements")}</span></div></div>
     ${M.fav.length ? `<div class="m-sec"><h4>${ZH("我的收藏", "Favourites")}<small>${M.fav.length}</small></h4><div class="st-hits">${M.fav.map(id => BYID.get(id)).filter(Boolean).map(c => `<button class="chip" data-mgo="${c.id}">★ ${cname(c)}</button>`).join("")}</div></div>` : `<div class="m-sec"><h4>${ZH("我的收藏", "Favourites")}</h4><p class="note">${ZH("在城市页点 ☆ 收藏，方便下次对比", "Tap ☆ on a city to save it")}</p></div>`}
     ${M.recent.length ? `<div class="m-sec"><h4>${ZH("最近看过", "Recently viewed")}</h4><div class="st-hits">${M.recent.slice(0, 8).map(id => BYID.get(id)).filter(Boolean).map(c => `<button class="chip" data-mgo="${c.id}">${cname(c)}</button>`).join("")}</div></div>` : ""}
@@ -3784,6 +3809,7 @@ function bindMobMap(a) { const cv = a.canvas; let drag = null, moved = 0, pinch 
     for (const h of a.hits) { if (!h.city) continue; if (h.rect) { const [rx, ry, rw, rh] = h.rect; if (X >= rx && X <= rx + rw && Y >= ry && Y <= ry + rh) { best = h; break; } continue; } const d = Math.hypot(h.x - X, h.y - Y); if (d < Math.max(h.r, 16 * a.u) && d < bd) { bd = d; best = h; } }
     // at the whole-country view a fingertip covers several labels: a tap opens the province first, as anywhere else on land
     if (best && M.tab === "map" && !M.city && !M.prov && a.zoom() < 1.6) best = null;
+    siteCardClose(); if (best && best.site) { spatterAt(e.clientX, e.clientY, 10); siteCardOpen(a, best.site, e.clientX, e.clientY); return; }
     if (best) { spatterAt(e.clientX, e.clientY, 12); const id = best.city.id, bx = best.rect || [best.x - best.r, best.y - best.r, 2 * best.r, 2 * best.r];
       if (id === M.city) mSelect(id); else mMorph(cv, bx, () => mSelect(id)); } else if (M.tab === "map") mTapLand(a, X, Y); });
   cv.addEventListener("wheel", e => { const [x, y] = loc(e); mapWheel(a, e, x, y, cv.width / cv.getBoundingClientRect().width); }, { passive: false }); }
@@ -4191,10 +4217,14 @@ function siteLayer(app, ctx, u, v, z, Lb, tu, skip) { z -= zOff(app); if (z < 1.
   for (const s of sitesAll()) { const [z0, z1] = SITE_Z[s.k]; if (z < z0 || s.c.id === skip) continue; const [px, py] = toPx(v, s.x, s.y); if (px < -12 || py < -12 || px > W + 12 || py > H + 12) continue;
     const r = (z < z0 + .8 ? 5 : 6.5) * tu, dot = [px - r, py - r, r * 2, r * 2]; if (!Lb.free(dot)) continue;
     let nm = null; if (z >= z1) { const t = EN() && s.en ? cvShort(s.en) : s.zh; ctx.font = `600 ${10.5 * tu}px "Noto Serif SC", serif`; const box = [px - r, py - r, r * 2 + ctx.measureText(t).width + 6 * u, r * 2]; if (Lb.free(box)) { Lb.add(box); nm = t; } }
-    if (!nm) Lb.add(dot); ctx.globalAlpha = RM() ? 1 : clamp((z - z0) / .35, .15, 1); cvBadge(ctx, px, py, r, CVK[s.k], tu);
+    if (!nm) Lb.add(dot); ctx.globalAlpha = RM() ? 1 : clamp((z - z0) / .35, .15, 1); siteBadge(ctx, px, py, r, s, tu);
     if (nm) { ctx.textAlign = "left"; haloText(ctx, nm, px + r + 3 * u, py, "#2b231d", "rgba(246,239,224,.92)", 3 * tu); } ctx.globalAlpha = 1;
     app.hits.push({ x: px, y: py, r: Math.max(r, 7 * u), site: s, city: s.c }); }
   ctx.restore(); }
+function siteBadge(ctx, x, y, r, s, tu) { const K = CVK[s.k]; if (!COLLECT.includes(s.k)) { cvBadge(ctx, x, y, r * .9, K, tu); return; }
+  if (gotSite(s)) { ctx.save(); ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 1.6 * tu; ctx.beginPath(); ctx.arc(x, y, r + 1.8 * tu, 0, 7); ctx.stroke(); ctx.restore(); cvBadge(ctx, x, y, r, [K[0], "#b23a2b"], tu); return; }
+  ctx.save(); ctx.fillStyle = "rgba(251,246,234,.94)"; ctx.shadowColor = "rgba(0,0,0,.2)"; ctx.shadowBlur = 2 * tu; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = K[1]; ctx.lineWidth = 1.4 * tu; ctx.stroke(); ctx.fillStyle = K[1]; ctx.font = `${r * 1.15}px "Ma Shan Zheng", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(K[0], x, y + r * .06); ctx.restore(); }
 /* the closest zoom: every county's name, quieter than the treasures (the open city keeps its own, stronger ones) */
 function countyLayer(app, ctx, u, v, z, Lb, tu, skip) { z -= zOff(app); if (z < 5.4 || !CV) return; const W = app.canvas.width, H = app.canvas.height; ctx.save(); ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.font = `500 ${10 * tu}px "Noto Serif SC", serif`;
   for (const c of CITIES) { if (c.id === skip) continue; const [cx, cy] = toPx(v, c.x, c.y); if (cx < -300 || cy < -300 || cx > W + 300 || cy > H + 300) continue;
@@ -4202,6 +4232,35 @@ function countyLayer(app, ctx, u, v, z, Lb, tu, skip) { z -= zOff(app); if (z < 
       const t = EN() ? (en || nm) : nm, box = [px - 2.5 * u, py - 6 * tu, ctx.measureText(t).width + 8 * u, 12 * tu]; if (!Lb.free(box)) continue; Lb.add(box);
       ctx.fillStyle = "rgba(107,80,64,.8)"; ctx.beginPath(); ctx.arc(px, py, 1.8 * u, 0, 7); ctx.fill(); haloText(ctx, t, px + 4 * u, py, "rgba(74,54,40,.85)", "rgba(246,239,224,.85)", 2.6 * tu); } }
   ctx.restore(); }
+/* 5.29 · 点印入册 (owner 2026-12-08 picked it first, docs/plans/2026-12-08-game-design.md): the named treasures on the map
+   can be collected into your atlas. Hollow = not yet yours; solid cinnabar with a gold ring = in your atlas. Airports,
+   ports, universities, power plants and mines tell you what they are but are not collected (a coal mine is not a treasure).
+   Same store as the city panel's gems (M.gems, key city|Chinese name), so collecting in either place counts in both. */
+const COLLECT = ["whs", "park", "a5", "relic"];
+const siteKey = s => s.c.id + "|" + s.zh;
+const gotSite = s => (M.gems || []).includes(siteKey(s));
+const SITE_SRC = { whs: ["联合国教科文组织《世界遗产名录》", "UNESCO World Heritage List"], park: ["国家公园名单", "National park list"], a5: ["文化和旅游部 5A 级旅游景区名录", "5A list, Ministry of Culture and Tourism"],
+  relic: ["国务院公布的全国重点文物保护单位名单", "State Council list of national heritage sites"], air: ["民航机场生产统计公报 2025", "CAAC airport statistics 2025"], port: ["主要港口名录", "List of major ports"],
+  uni: ["双一流建设高校名单", "Double First-Class university list"], power: ["Global Energy Monitor 电厂库", "Global Energy Monitor plant tracker"], mine: ["Global Energy Monitor 矿山库", "Global Energy Monitor mine tracker"], oil: ["Global Energy Monitor 油气田库", "Global Energy Monitor oil & gas tracker"] };
+/* counted by name: the Great Wall crosses several cities but is one World Heritage site; collecting it anywhere counts it once */
+function atlasCount(k) { const by = new Map(); for (const s of sitesAll()) if (k ? s.k === k : COLLECT.includes(s.k)) by.set(s.k + s.zh, (by.get(s.k + s.zh) || false) || gotSite(s)); return [[...by.values()].filter(Boolean).length, by.size]; }
+function siteCardHTML(s) { const K = CVK[s.k], col = COLLECT.includes(s.k), got = col && gotSite(s), [n, of] = atlasCount(s.k), nm = EN() && s.en ? s.en : s.zh;
+  return `<button class="sc-x" data-sc="close" aria-label="${ZH("关闭", "Close")}">×</button><div class="sc-h"><i class="sc-seal${got ? " got" : col ? " open" : ""}" style="--tg:${K[1]}">${K[0]}</i><div><b>${escH(nm)}</b><span>${ZH(K[2][0], K[2][1])} · ${escH(cname(s.c))}</span></div></div>
+    <p class="sc-src">${ZH("出自", "From")}：${ZH(...SITE_SRC[s.k])}</p>
+    <div class="sc-act">${col ? (got ? `<span class="sc-got">✓ ${ZH("已在图鉴", "In your atlas")}</span>` : `<button class="btn primary" data-sc="take">${ZH("收进图鉴", "Collect")}</button>`) : ""}<button class="btn" data-sc="city">${ZH("去看这座城", "Open the city")} ›</button></div>
+    ${col ? `<div class="sc-n">${ZH(`${K[2][0]} · 已收 <b>${n}</b> / ${of}`, `${K[2][1]} · <b>${n}</b> of ${of} collected`)}</div>` : ""}`; }
+const SC = { el: null, s: null, app: null };
+function siteCardOpen(app, s, clientX, clientY) { if (!SC.el) { SC.el = document.createElement("div"); SC.el.className = "leaf sitecard"; SC.el.setAttribute("role", "dialog"); document.body.appendChild(SC.el); }
+  SC.s = s; SC.app = app; SC.el.innerHTML = siteCardHTML(s); SC.el.hidden = false; const w = SC.el.offsetWidth, h = SC.el.offsetHeight, W = innerWidth, H = innerHeight;
+  let x = clientX + 14, y = clientY - h / 2; if (x + w > W - 8) x = clientX - w - 14; x = clamp(x, 8, W - w - 8); y = clamp(y, 8, H - h - 8);
+  SC.el.style.left = x + "px"; SC.el.style.top = y + "px"; snd("tick"); }
+function siteCardClose() { if (SC.el && !SC.el.hidden) { SC.el.hidden = true; SC.s = null; } }
+document.addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (!b || !SC.s) return; const s = SC.s, a = SC.app;
+  if (b.dataset.sc === "close") { siteCardClose(); return; }
+  if (b.dataset.sc === "city") { siteCardClose(); if (a === MAPP) mSelect(s.c.id); else selectCity(s.c.id); return; }
+  if (b.dataset.sc === "take") { const k = siteKey(s); if (!(M.gems || []).includes(k)) { M.gems = [...(M.gems || []), k].slice(-2000); mSave(); }
+    spatter(b, 16); snd("stamp"); SC.el.innerHTML = siteCardHTML(s); const seal = SC.el.querySelector(".sc-seal"); if (seal) seal.classList.add("fresh"); for (const x of [APPS[0], MAPP]) if (x && x.view) frame(x); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") siteCardClose(); });
 /* a city's flag grows a line at closer zooms: people, output, and how many people of the past it holds (the panel's sources) */
 function bannerYields(c) { const pp = D16.people && D16.people.cities && D16.people.cities[c.id];
   return [fmtPopShort(c.popAny) + ZH("人", ""), c.gdp == null ? "—" : fmtYuan(c.gdp), pp ? ZH(`古人 ${pp.n}`, `${pp.n} people of the past`) : null].filter(Boolean).join(" · "); }
@@ -4510,6 +4569,7 @@ function prefAt(app, x, y) { const mx = (x - app.view.ox) / app.view.s, my = (y 
 const selProv = () => { const c = S.city && BYID.get(S.city); return c ? c.prov : D16.prov; };
 /* where a click lands: a town, then the city under the cursor inside the open province, then the province, else the sea */
 function deskClick(a, x, y, h, e) {
+  siteCardClose(); if (h && h.site) { spatterAt(e.clientX, e.clientY, 10); siteCardOpen(a, h.site, e.clientX, e.clientY); return; }
   if (h && h.city) { spatterAt(e.clientX, e.clientY, 18); selectCity(h.city.id); return; }
   const pref = prefAt(a, x * a.u, y * a.u); if (pref < 0) { if (S.city || D16.prov) deskNation(); return; }
   const pid = P.prefs[pref].id.slice(0, 2), c = PREF_CITY[pref];
