@@ -70,12 +70,13 @@
     page: { home: "首页（地图）", city: "城市页", province: "省页", cities: "城市目录", about: "关于", other: "其他" },
     ref: { direct: "直接打开 / 不明", search: "搜索引擎", social: "社交和社区", other: "其他网站", internal: "站内跳转" },
     dev: { m: "手机", d: "电脑", "": "不明" }, lang: { zh: "中文", en: "英文", "": "不明" },
-    step: { city: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home: "认家乡", share: "分享", person: "看古人", story: "翻故事书", map: "从城市页进地图" },
+    step: { city: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home: "认家乡", share: "分享", person: "看古人", story: "翻故事书", map: "从城市页进地图", seal: "收印进图鉴" },
+    ret: { d1: "第一次来的当天", d7: "第 2–7 天", d30: "第 8–30 天", d30p: "30 天以后" },
     tb: ["不到 10 秒", "10–30 秒", "30–60 秒", "1–3 分钟", "3–10 分钟", "10 分钟以上"]
   };
   var FNAME = { ref: "全部来源", page: "全部入口", country: "全部国家", dev: "手机和电脑", lang: "中英文" };
   var UNK = "∅";   // the filter value for "不明" (an empty value means "all")
-  var DEEP = ["archive", "pk", "guess", "cards", "person", "story", "stamp", "home"];
+  var DEEP = ["archive", "pk", "guess", "cards", "person", "story", "stamp", "home", "seal"];
   var ERR = { setup: "GitHub 登录还没设好：Vercel 里要有 GITHUB_CLIENT_ID 和 GITHUB_CLIENT_SECRET。", notowner: "这个 GitHub 账号不是负责人，进不来。", state: "登录过期或被打断了，再点一次。", github: "GitHub 那边没答应，过一会儿再试。", out: "已退出。" };
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -256,6 +257,16 @@
     h += card("s6", "功能使用率", "做过这件事的页面打开次数 ÷ 全部页面打开次数；后一列和上一段比。", "<table>" + use.map(function (u) {
       return "<tr><td class=l>" + N.step[u.k] + "</td><td class=b><i style='width:" + (100 * u.n / umax) + "%'></i></td><td class=n>" + u.n + " · " + fp(u.r) + "</td><td class=n>" + delta(u.r, u.pr, 1) + "</td></tr>";
     }).join("") + "</table>");
+    // return visits (2026-12-08): only page loads that said which day they are; Europe and older cached pages say nothing
+    var back = function (rs) { return pct(sum(rs, function (r) { return r.ret && r.ret !== "d1"; }), sum(rs, function (r) { return r.ret; })); };
+    var said = sum(cur, function (r) { return r.ret; }), rk = ["d1", "d7", "d30", "d30p"].map(function (k) { return { k: k, n: sum(cur, function (r) { return r.ret === k; }) }; });
+    var rmax = Math.max.apply(null, rk.map(function (t) { return t.n; }).concat([1]));
+    var sealed = function (yes) { return function (r) { return r.page === "home" && (r.steps.indexOf("seal") >= 0) === yes; }; };   // seals can only be collected on the map
+    h += card("s6", "回头客", "这台浏览器第一次来之后第几天又打开。数的是页面打开次数，不是人数：第一次来就连开几页，会多算几次「当天」，所以回访占比偏低。欧洲的访问和更新前缓存的页面不报，不算在内。", said ? "<table>" + rk.map(function (t) { return "<tr><td class=l>" + N.ret[t.k] + "</td><td class=b><i style='width:" + (100 * t.n / rmax) + "%'></i></td><td class=n>" + t.n + " · " + fp(pct(t.n, said)) + "</td></tr>"; }).join("") + "</table>" +
+      "<table style='margin-top:10px'><tr><td class=l>回访占比（不是第一天的打开）</td><td class=n>" + fp(back(cur)) + "</td><td class=n>" + delta(back(cur), back(prev), 1) + "</td></tr>" +
+      "<tr><td class=l>地图上这次收了印的打开，是回访的占比</td><td class=n>" + fp(back(cur.filter(sealed(true)))) + "</td><td></td></tr>" +
+      "<tr><td class=l>地图上这次没收印的打开，是回访的占比</td><td class=n>" + fp(back(cur.filter(sealed(false)))) + "</td><td></td></tr></table>" +
+      "<p class=hint>后两行只说明回访的人收不收印，不能证明收印让人回来。报了的 " + said + " 次 / 全部 " + c.loads + " 次打开。</p>" : "<p class=muted>这段时间还没有（12-08 之后上线的页面才报）</p>");
     var tb = [0, 1, 2, 3, 4, 5].map(function (i) { return { k: i, n: sum(cur, function (r) { return r.tb === i; }) }; }), tl = sum(timed(cur));
     var tmax = Math.max.apply(null, tb.map(function (t) { return t.n; }).concat([1]));
     var byEntry = group(ent, "page").map(function (g) { return "<tr><td class=l>" + esc(nm("page", g.k)) + "</td><td class=n>" + fm(median(ent.filter(function (r) { return r.page === g.k; }))) + "</td></tr>"; }).join("");
@@ -275,7 +286,7 @@
     h += card("s4", "省页和城市页，从站外直接落在哪", "搜索和外链最常把人带到哪一页；看哪些页值得先写好。", "<p class=hint>城市页</p>" + topItems(ic, ip, "c", 10, "city") + "<p class=hint style='margin-top:10px'>省页</p>" + topItems(ic, ip, "v", 10, "province"));
     h += card("s4", "手机还是电脑", "", bars(group(ent, "dev"), "dev", c.entries));
     h += card("s4", "语言", "", bars(group(ent, "lang"), "lang", c.entries));
-    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人，所以没有「回头客」和留存。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。爬虫和预览不算。看了哪座城、哪位古人只计数，不记成绩，也不和任何人挂钩；认的家乡不记（它只留在访客自己的浏览器里）；省只在省页上记，地图里点开的省不记；最后一次发送丢了，那次看过的城也会少记。2026-12 加上这一项之前的打开没有这份数。</p>");
+    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人。「回头客」只看浏览器报的「第一次来之后第几天」四档，欧洲不报。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。爬虫和预览不算。看了哪座城、哪位古人只计数，不记成绩，也不和任何人挂钩；认的家乡不记（它只留在访客自己的浏览器里）；省只在省页上记，地图里点开的省不记；最后一次发送丢了，那次看过的城也会少记。2026-12 加上这一项之前的打开没有这份数。</p>");
     $("#out").innerHTML = h;
     $$("[data-fun]").forEach(function (s) { s.addEventListener("change", function () { $("#fun").innerHTML = funnelHTML(cur); bindFun(cur); }); });
   }

@@ -4258,7 +4258,7 @@ function siteCardClose() { if (SC.el && !SC.el.hidden) { SC.el.hidden = true; SC
 document.addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (!b || !SC.s) return; const s = SC.s, a = SC.app;
   if (b.dataset.sc === "close") { siteCardClose(); return; }
   if (b.dataset.sc === "city") { siteCardClose(); if (a === MAPP) mSelect(s.c.id); else selectCity(s.c.id); return; }
-  if (b.dataset.sc === "take") { const k = siteKey(s); if (!(M.gems || []).includes(k)) { M.gems = [...(M.gems || []), k].slice(-2000); mSave(); }
+  if (b.dataset.sc === "take") { const k = siteKey(s); if (!(M.gems || []).includes(k)) { M.gems = [...(M.gems || []), k].slice(-2000); mSave(); window.jsCount && jsCount("seal"); }
     spatter(b, 16); snd("stamp"); SC.el.innerHTML = siteCardHTML(s); const seal = SC.el.querySelector(".sc-seal"); if (seal) seal.classList.add("fresh"); for (const x of [APPS[0], MAPP]) if (x && x.view) frame(x); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape") siteCardClose(); });
 /* a city's flag grows a line at closer zooms: people, output, and how many people of the past it holds (the panel's sources) */
@@ -4452,7 +4452,7 @@ document.addEventListener("click", e => { const r = mRoot(); if (!r || !r.contai
     else if (k === "install" && INST.ev) { const ev = INST.ev; INST.ev = null; ev.prompt(); ev.userChoice.then(c => { if (c.outcome === "accepted") INST.done = true; renderMob(); }, () => renderMob()); }
   else if (k === "clear-data") { M.confirmClear = true; renderMob(); }
   else if (k === "clear-no") { M.confirmClear = false; renderMob(); }
-  else if (k === "clear-yes") { M.confirmClear = false; M.fav = []; M.recent = []; M.searches = []; M.home = null; try { localStorage.removeItem(MKEY); localStorage.removeItem(SKEY); } catch (x) { }
+  else if (k === "clear-yes") { M.confirmClear = false; M.fav = []; M.recent = []; M.searches = []; M.home = null; try { localStorage.removeItem(MKEY); localStorage.removeItem(SKEY); localStorage.removeItem("jsatlas-first"); } catch (x) { }
     if (SITE) { Object.assign(VST, { got: [], done: [], streak: 0, best: 0, days: [], tasks: null }); AL.got = []; AL.done = new Set(); M.eds = {}; M.seen = {}; M.draw = null; for (const g of [G5, G6]) { g.streak = 0; g.best = 0; } M.tasks = { quiz: false, stamp: false, pk: false }; M.me.streakDays = weekOf(); } mToast(`<span>${ZH("已清除本机数据", "Cleared")}</span>`); renderMob(); }
   else if (k === "copy-link") { const url = location.href.split("#")[0] + mHash(); try { navigator.clipboard && navigator.clipboard.writeText(url); } catch (x) { } mToast(`${icon("i-link", "")}<span>${ZH("链接已复制，打开就是这一页", "Link copied: it opens this exact view")}</span>`); } }, true);
 document.addEventListener("input", e => { if (e.target.matches && e.target.matches("[data-mq2]")) { M.q = e.target.value; const pos = e.target.selectionStart; renderMob(); const i = $("[data-mq2]"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } });

@@ -84,7 +84,9 @@ def test_every_page_counts_visits_once_and_only_on_chinamap_app(site):
     assert 'data-disable-auto-track", "1"' in v and v.count('w.va("pageview"') == 1     # views after "#" are not page views
     assert "split(/[?#]/)[0]" in v                       # no ?city=… or #… travels with any count
     assert v.count('w.va("event"') == 1 and 'w.va("event", { name: n })' in v           # an action is a bare name
-    assert not re.search(r"cookie|localStorage|sessionStorage|indexedDB|data:", v)       # nothing read or stored for counting
+    # nothing read or stored for counting, except the first-visit date outside Europe (owner, 2026-12-08)
+    assert not re.search(r"cookie|sessionStorage|indexedDB|data:", v)
+    assert re.findall(r"localStorage\.\w+\(\"[\w-]+\"", v) == ['localStorage.getItem("jsatlas-first"', 'localStorage.setItem("jsatlas-first"']
     assert "/_vercel/insights/script.js" in v and "http" not in v                         # loaded from the site itself
     assert v.count('sendBeacon("/api/v"') == 1                                           # our own count goes to the site itself
     assert "Math.random()" in v and "crypto" not in v                                     # the record's id lives in the page only
@@ -125,7 +127,8 @@ def test_the_site_can_be_added_to_a_home_screen_and_opens_without_a_network(site
 COUNTED = {"city": ("点开城市", "opens a city"), "archive": ("看档案", "the archive"), "pk": ("PK", "PK"),
            "guess": ("猜城", "the quiz"), "cards": ("抽卡", "the cards"), "stamp": ("打卡", "collects a stamp"),
            "home": ("认家乡", "picks a hometown"), "share": ("分享", "shares"), "person": ("看古人", "looks at a person"),
-           "story": ("翻故事书", "turns a page of a life story"), "map": ("从城市页进地图", "goes from a city page to the map")}
+           "story": ("翻故事书", "turns a page of a life story"), "map": ("从城市页进地图", "goes from a city page to the map"),
+           "seal": ("收印进图鉴", "collects a seal for the atlas")}
 
 
 def test_the_about_page_says_what_is_counted_in_both_languages(site):
@@ -134,6 +137,8 @@ def test_the_about_page_says_what_is_counted_in_both_languages(site):
     zh = re.search(r"<p>本站数访问用两样东西.*?</p>", about).group(0)
     en = re.search(r"Visits are counted anonymously.*?No ads\.", about).group(0)
     assert "不用 cookie" in zh and "no cookies" in en
+    # the one thing kept in the browser for counting (owner, 2026-12-08): said in both languages, with how to delete it
+    assert "第一次来的日期" in zh and "欧洲" in zh and "清除本机数据" in zh and "date you first came" in en and "European" in en
     for z, e in COUNTED.values():
         assert z in zh and e in en, (z, e)
     for z, e in (("哪个国家或地区", "country or region"), ("手机还是电脑", "phone or computer"), ("浏览器", "browser")):
