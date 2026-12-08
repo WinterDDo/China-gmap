@@ -2514,6 +2514,7 @@ function drawOverlays(app) {
   const pills = new Map(); if (z - zOff(app) >= 3.2 && app.cfg.cityView && !L.key) { if (!D16.peopleP) peopleLoad().then(() => full(app));
     for (const [c, x, by] of banners) { const txt = bannerYields(c); ctx.font = `600 ${10 * tu}px "Noto Serif SC", serif`; const w = ctx.measureText(txt).width + 10 * tu, [, y] = toPx(v, c.x, c.y), pb = [x - w / 2, y + 5 * u, w, 15 * tu];
       if (Lb.free(pb)) { Lb.add(pb); pills.set(c.id, [txt, x, y + 5 * u]); } } }
+  if (app.cfg.cityView && !L.key) drawNear(app, ctx, u, v, z - zOff(app));   // 5.31 sample: the close-up, painted
   // wonders (drawn under towns and banners; they never block a banner)
   for (const wd of (app.cfg.noWonders ? [] : WONDERS)) { const [x, y] = toPx(v, wd.x, wd.y); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const kk = k * 1.15;
     drawWonder(ctx, wd.draw, x, y, kk); Lb.add([x - 11 * kk, y - 14 * kk, 22 * kk, 15 * kk]); app.hits.push({ x, y: y - 5 * kk, r: 11 * kk, wonder: wd });
@@ -2542,6 +2543,53 @@ function drawOverlays(app) {
   if (app.cfg.cityView && !L.key) { drawWaterNames(app, ctx, v, u, z - zOff(app), Lb); siteLayer(app, ctx, u, v, z, Lb, tu, cvOn ? SEL : null); countyLayer(app, ctx, u, v, z, Lb, tu, cvOn ? SEL : null); }
   if (app.cfg.over) app.cfg.over(app, ctx, u, v); if (app.cfg.person && app.cfg.person()) drawLife(app, ctx, u, v, app.cfg.person()); drawInset(app, ctx, u); drawScale(ctx, v, u, app);
 }
+/* 5.31 近景样稿 (a sample, Sichuan only): zoomed in past ~4.5×, the stretched terrain gets small painted marks in the
+   Qianli Jiangshan manner, chosen per 4 km cell from what is already loaded: elevation and local relief (DEM) and
+   land cover (ESA WorldCover): azurite-and-malachite peaks with snow above ~4,500 m, tree clumps, field strips, roofs,
+   grass tufts. Deterministic per cell, so the picture does not shimmer while panning. Nothing here is a fact on the map. */
+const NEAR_PROV = "51";
+function nearHash(i) { let h = i * 2654435761 >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+function drawNear(app, ctx, u, v, z) { if (z < 4.4 || !LC || !PREF || !DEM) return; const a0 = clamp((z - 4.4) / 1.2, 0, 1); if (!a0) return;
+  const W = app.canvas.width, H = app.canvas.height, km = DEM.km, cell = km * v.s, gw = DEM.w, gh = DEM.h, Z = DEM.z;
+  const step = Math.max(1, Math.round(26 * u / cell)), g = cell * step, R = Math.max(2, step);   // one mark per ~26 px at most
+  const x0 = Math.max(R, Math.floor((-v.ox / v.s) / km) - step), x1 = Math.min(gw - 1 - R, Math.ceil(((W - v.ox) / v.s) / km) + step);
+  const y0 = Math.max(R, Math.floor((-v.oy / v.s) / km) - step), y1 = Math.min(gh - 1 - R, Math.ceil(((H - v.oy) / v.s) / km) + step);
+  ctx.save(); ctx.globalAlpha = a0; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const peaks = [];
+  for (let gy = y0 - (y0 % step); gy <= y1; gy += step) for (let gx = x0 - (x0 % step); gx <= x1; gx += step) {
+    // the most telling cell in this block: its highest point, so a peak sits on a real summit
+    let i = gy * gw + gx, best = -1e9; for (let dy = 0; dy < step; dy++) for (let dx = 0; dx < step; dx++) { const k = (gy + dy) * gw + gx + dx; if (Z[k] > best) { best = Z[k]; i = k; } }
+    const pi = PREF[i]; if (pi < 0) continue; const c = PREF_CITY[pi]; if (!c || c.id.slice(0, 2) !== NEAR_PROV) continue;
+    const r = nearHash(i), r2 = nearHash(i + 7919), e = Z[i], lc = LC[i], cx = i % gw, cy = (i / gw) | 0;
+    let lo = 1e9, top = true; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const k = (cy + dy) * gw + cx + dx, zk = Z[k]; if (zk < lo) lo = zk; if (zk > e) top = false; }
+    const rel = e - lo, px = (cx + .5) * cell + v.ox + (r - .5) * cell * .5, py = (cy + .5) * cell + v.oy + (r2 - .5) * cell * .5;
+    if (lc === 80 || lc === 90) continue;
+    if (top && rel > 500) peaks.push([py, px, Math.min(g * 1.3, (16 + rel / 60) * u), e > 4600 || lc === 70, r2]);
+    else if (rel > 700 && r < .5) peaks.push([py, px, Math.min(g * .9, (12 + rel / 90) * u), e > 4800, r2]);
+    else if (lc === 10 && r < .55) nearTrees(ctx, px, py, Math.min(g * .4, 11 * u), r);
+    else if (lc === 40 && r < .4) nearFields(ctx, px, py, Math.min(g * .42, 11 * u), r);
+    else if (lc === 50 && r < .6) nearRoofs(ctx, px, py, Math.min(g * .32, 9 * u), r); }
+  peaks.sort((a, b) => a[0] - b[0]); for (const [py, px, sz, snow, r] of peaks) nearPeak(ctx, px, py, sz, snow, r);
+  ctx.restore(); }
+function nearPeak(ctx, x, y, s, snow, r) {   // a main peak with a lower shoulder behind it, banded like the scroll: malachite crown, azurite flanks, ochre foot
+  const one = (x, y, h, w, lean, main) => {
+    ctx.beginPath(); ctx.moveTo(x - w, y); ctx.bezierCurveTo(x - w * .7, y - h * .35, x - w * .25 + lean, y - h * .9, x + lean, y - h); ctx.bezierCurveTo(x + w * .3 + lean, y - h * .9, x + w * .65, y - h * .4, x + w, y); ctx.closePath();
+    const gr = ctx.createLinearGradient(0, y - h, 0, y); gr.addColorStop(0, main ? "#3f8f73" : "#4f9a80"); gr.addColorStop(.42, "#2d6e86"); gr.addColorStop(.8, "#7fa68a"); gr.addColorStop(1, "#d3b77c"); ctx.fillStyle = gr; ctx.fill();
+    ctx.strokeStyle = "rgba(43,35,29,.5)"; ctx.lineWidth = Math.max(.6, s * .035); ctx.stroke();
+    ctx.strokeStyle = "rgba(25,55,65,.4)"; ctx.lineWidth = Math.max(.5, s * .03); ctx.beginPath();   // two ridge strokes, texture-stroke style
+    ctx.moveTo(x + lean, y - h * .96); ctx.quadraticCurveTo(x + lean * .4 - w * .1, y - h * .55, x - w * .35, y - h * .12); ctx.moveTo(x + lean + w * .05, y - h * .8); ctx.quadraticCurveTo(x + w * .3, y - h * .45, x + w * .45, y - h * .12); ctx.stroke();
+    if (snow && main) { ctx.beginPath(); ctx.moveTo(x + lean, y - h); ctx.bezierCurveTo(x - w * .12 + lean, y - h * .93, x - w * .28, y - h * .78, x - w * .3, y - h * .7); ctx.lineTo(x - w * .1, y - h * .76); ctx.lineTo(x + w * .05, y - h * .68); ctx.lineTo(x + w * .22, y - h * .74); ctx.bezierCurveTo(x + w * .2, y - h * .85, x + lean + w * .1, y - h * .95, x + lean, y - h); ctx.fillStyle = "rgba(250,248,240,.96)"; ctx.fill(); } };
+  const h = s * (.8 + r * .3), w = s * .58, lean = (r - .5) * w * .3, side = r < .5 ? -1 : 1;
+  one(x + side * w * .7, y - s * .02, h * .62, w * .7, -lean * .5, false); one(x, y, h, w, lean, true); }
+function nearTrees(ctx, x, y, s, r) { const n = 2 + (r * 2 | 0); for (let k = 0; k < n; k++) { const dx = (k - (n - 1) / 2) * s * .55, dy = (k % 2) * s * .18, tx = x + dx, ty = y + dy;
+  ctx.strokeStyle = "rgba(70,50,30,.6)"; ctx.lineWidth = Math.max(.5, s * .08); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, ty - s * .45); ctx.stroke();
+  ctx.fillStyle = k % 2 ? "#2f6a4e" : "#3d7d58"; ctx.beginPath(); ctx.ellipse(tx, ty - s * .62, s * .26, s * .34, 0, 0, 7); ctx.fill(); } }
+function nearFields(ctx, x, y, s, r) { ctx.save(); ctx.translate(x, y); ctx.rotate((r - .5) * .5); ctx.lineWidth = Math.max(.6, s * .11);
+  for (let k = 0; k < 3; k++) { ctx.strokeStyle = k === 1 ? "rgba(176,150,70,.75)" : "rgba(120,150,80,.7)"; ctx.beginPath(); ctx.moveTo(-s, (k - 1) * s * .32); ctx.lineTo(s, (k - 1) * s * .32 - s * .1); ctx.stroke(); } ctx.restore(); }
+function nearRoofs(ctx, x, y, s, r) { for (let k = 0; k < 2; k++) { const rx = x + (k ? s * .7 : -s * .2), ry = y + (k ? s * .25 : 0), w = s * (k ? .7 : .9);
+  ctx.fillStyle = "#e8dcc0"; ctx.fillRect(rx - w * .6, ry - w * .45, w * 1.2, w * .45); ctx.strokeStyle = "rgba(43,35,29,.5)"; ctx.lineWidth = Math.max(.5, s * .06); ctx.strokeRect(rx - w * .6, ry - w * .45, w * 1.2, w * .45);
+  ctx.fillStyle = "#3a4a55"; ctx.beginPath(); ctx.moveTo(rx - w * .85, ry - w * .42); ctx.quadraticCurveTo(rx, ry - w * .62, rx, ry - w * .95); ctx.quadraticCurveTo(rx, ry - w * .62, rx + w * .85, ry - w * .42); ctx.closePath(); ctx.fill(); } }
+function nearTufts(ctx, x, y, s, r) { ctx.strokeStyle = "rgba(90,120,70,.6)"; ctx.lineWidth = Math.max(.5, s * .1); ctx.beginPath(); for (let k = -1; k <= 1; k++) { ctx.moveTo(x + k * s * .35, y); ctx.lineTo(x + k * s * .5 + (r - .5) * s * .3, y - s * (.6 + (k === 0) * .3)); } ctx.stroke(); }
 function drawInset(app, ctx, u) {
   if (!app.inset) return; const bb = bboxLL(106.5, 3.2, 122.8, 23.8), asp = (bb[3] - bb[1]) / (bb[2] - bb[0]);
   const iw = app.inset.w * u, ih = iw * asp, x = app.inset.x * u - iw, y = app.inset.y * u - ih, s = iw / (bb[2] - bb[0]), v = { s, ox: x - bb[0] * s, oy: y - bb[1] * s };
