@@ -505,6 +505,11 @@ def build(out, with_fonts=True):
             shutil.copy2(p, os.path.join(out, "data", f))
     for f in sorted(os.listdir(os.path.join(SRC, "data", "counties"))):
         shutil.copy2(os.path.join(SRC, "data", "counties", f), os.path.join(out, "data", "counties", f))
+    uf = os.path.join(SRC, "data", "underfoot")       # 就在你脚下: one file per city; without them the city page shows no door
+    if os.path.isdir(uf):
+        os.makedirs(os.path.join(out, "data", "underfoot"), exist_ok=True)
+        for f in sorted(os.listdir(uf)):
+            shutil.copy2(os.path.join(uf, f), os.path.join(out, "data", "underfoot", f))
     about = open(os.path.join(ROOT, "tools", "site", "about.html"), encoding="utf-8").read()       # sources, licences, privacy
     open(os.path.join(out, "about.html"), "w", encoding="utf-8").write(about.replace("</head>", city_pages.VISIT_COUNT + "</head>", 1))
     if with_fonts:
