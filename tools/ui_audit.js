@@ -57,6 +57,7 @@ const PHONE_STATES = [
   { key: 'city-sites', label: '城里有什么（和田）', hash: '#m/map/653200/full', act: toSites },
   { key: 'city-sites-big', label: '城里有什么（北京）', hash: '#m/map/110000/full', act: toSites },
   { key: 'city-end', label: '城市页拉到底', hash: '#m/map/110000/full', act: toEnd },
+  { key: 'underfoot', label: '就在你脚下（杭州）', hash: '#m/map/330100/full', act: async p => { await p.waitForSelector('[data-muf="open"]', { timeout: 8000 }); await p.click('[data-muf="open"]'); await p.waitForTimeout(400); } },
   { key: 'search', label: '搜索', hash: '#m/map/v-search' },
   { key: 'rank', label: '榜单', hash: '#m/map/v-rank' },
   { key: 'guess', label: '猜城', hash: '#m/guess' },
@@ -77,6 +78,7 @@ const DESK_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
   { key: 'city', label: '选中一座城', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '653200')); await p.waitForTimeout(1200); } },
   ...WORLD_STATES,
+  { key: 'underfoot', label: '就在你脚下（杭州）', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '330100')); await p.waitForSelector('[data-uf="open"]', { timeout: 8000 }); await p.click('[data-uf="open"]'); await p.waitForTimeout(500); } },
   ...PAGE_STATES,
 ];
 

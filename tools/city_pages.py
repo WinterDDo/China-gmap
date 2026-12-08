@@ -32,7 +32,8 @@ SRC = os.path.join(ROOT, "explorations", "design-freeze", "data")
 SITE = "https://www.chinamap.app"
 # Anonymous visit counts. Two counters, both only on chinamap.app, so previews, the GitHub Pages copy and local checks
 # count nothing; neither uses cookies or stores or reads anything in the visitor's browser (that would need a consent
-# banner in Europe), so return visits are not counted.
+# banner in Europe). Since 2026-12-08 (owner) one exception: outside European time zones the browser keeps the day it
+# first came, so each page load can say how many days later it is (four buckets; see below and the about page).
 # 1. Vercel Web Analytics (owner, 2026-12-02): one page view per page load, sent by hand (the app keeps its views after "#",
 #    and automatic tracking would count every city opened as another view); the address goes without "?" and "#".
 #    Its free plan drops the actions (jsCount), which is why there is a second counter.
@@ -55,6 +56,18 @@ VISIT_COUNT = """<script>
     : /(^|\\.)(t\\.co|x\\.com|twitter\\.com|facebook\\.com|reddit\\.com|news\\.ycombinator\\.com|weibo\\.(com|cn)|zhihu\\.com|xiaohongshu\\.com|douban\\.com|v2ex\\.com|weixin\\.qq\\.com|linkedin\\.com|bilibili\\.com|threads\\.net|bsky\\.app|lobste\\.rs)$/.test(h) ? "social" : "other";
   try { var nav = performance.getEntriesByType("navigation")[0]; if (nav && nav.type !== "navigate") V.ref = "internal"; } catch (x) { }   // a reload or back/forward is not a new arrival
   if (V.ref !== "internal") V.host = h;
+  // return visits (owner, 2026-12-08): this browser keeps the day it first came ("jsatlas-first", a date and nothing else)
+  // and each page load says only which of four buckets it falls in. Nothing is kept or read in a European time zone
+  // (EU regions elsewhere and old zone aliases included).
+  try {
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "", t = new Date(), td = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+    if (tz && !/^(Europe|Atlantic|Arctic)\\/|^(Asia\\/(Nicosia|Famagusta)|Africa\\/Ceuta|Indian\\/(Reunion|Mayotte)|America\\/(Cayenne|Guadeloupe|Martinique|Marigot|St_Barthelemy)|CET|WET|EET|MET|GB|GB-Eire|Eire|Poland|Portugal|Iceland)$/.test(tz)) {
+      var f0 = localStorage.getItem("jsatlas-first");
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(f0 || "") || isNaN(Date.parse(f0))) { f0 = td; localStorage.setItem("jsatlas-first", td); }
+      var ago = Math.round((Date.parse(td) - Date.parse(f0)) / 864e5);
+      V.ret = ago < 1 ? "d1" : ago < 7 ? "d7" : ago < 30 ? "d30" : "d30p";
+    }
+  } catch (x) { }
   var on = 0, t0 = 0;                    // milliseconds the page has been on screen
   function send() {
     if (!seen || !navigator.sendBeacon) return;
