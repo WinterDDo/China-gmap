@@ -676,6 +676,15 @@ kbd { font: 500 var(--fs-1)/1 var(--sans); border: 1px solid var(--rule-strong);
 .atlas-rows .tg { width: 26px; height: 26px; }
 .atlas-rows em { grid-column: 2 / 4; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) var(--p), var(--rule) var(--p)); }
 @media (prefers-reduced-motion: reduce) { .sitecard, .sitecard .sc-seal.fresh { animation: none; } }
+/* 5.30 我的江山 */
+.mine-btn { width: 100%; height: 44px; justify-content: center; border-radius: 10px; margin-top: 8px; gap: 8px; }
+.mine-btn[disabled] { opacity: .6; cursor: default; }
+.minepop { position: fixed; z-index: 1000; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 12px 14px 14px; display: grid; gap: 10px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.55); animation: unroll .28s var(--ease); }
+.minepop .mp-h { display: flex; align-items: center; justify-content: space-between; } .minepop .mp-h b { font: 400 24px/1.1 var(--brush); }
+.minepop .mp-prev { min-height: 160px; display: grid; place-items: center; background: var(--leaf-sunk); border-radius: 6px; }
+.minepop .mp-acts { display: flex; flex-wrap: wrap; gap: 8px; } .minepop .mp-acts .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+.minepop .note { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .minepop { animation: none; } }
 @keyframes stamp5 { 0% { transform: scale(1.9) rotate(-10deg); opacity: 0; } 45% { transform: scale(.9) rotate(1.5deg); opacity: 1; } 68% { transform: scale(1.05) rotate(-.6deg); } 100% { transform: none; opacity: 1; } }
 .seal.stamp, .stamp5 { animation: stamp5 .42s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes thud { 0%, 100% { transform: none; } 25% { transform: translate(1px, 3px); } 50% { transform: translate(-1px, -1px); } 75% { transform: translate(1px, 1px); } }
@@ -3467,7 +3476,7 @@ function achs() { if (ACHS) return ACHS; const ex = ids => ids.filter(id => BYID
     { id: "gr", seal: "青绿", zh: "最绿十二城", en: "Twelve greenest", ids: green }];
   for (const a of ACHS) if (a.ids.length && a.ids.every(id => AL.got.includes(id))) AL.done.add(a.id); return ACHS; }
 function renderAlbum(anim) { const box = $("[data-al-card]"); if (!box || !CITIES) return; const c = BYID.get(AL.cur), got = AL.got.includes(AL.cur), provs = new Set(AL.got.map(id => id.slice(0, 2)));
-  $("[data-al-prog]").innerHTML = `<div class="t"><b>${ZH("打卡地图", "Travel map")}</b><span class="num"${anim === "stamp" ? ` data-cu="${AL.got.length}" data-cuf="int"` : ""}>${AL.got.length}</span><small>/ ${CITIES.length} ${ZH("城", "cities")}</small></div><div class="pb"><i style="width:${AL.got.length / CITIES.length * 100}%"></i></div><span class="note">${ZH(`走过 ${provs.size} 个省份`, `${provs.size} provinces`)}${(() => { const h = dHome() && BYID.get(dHome()); return h ? ZH(` · 吾乡 ${h.n}`, ` · hometown ${h.en}`) : ""; })()}${SITE ? "" : " " + SHI()}</span>`;   // 5.20: the visitor's own hometown, never a sample
+  $("[data-al-prog]").innerHTML = `<div class="t"><b>${ZH("打卡地图", "Travel map")}</b><span class="num"${anim === "stamp" ? ` data-cu="${AL.got.length}" data-cuf="int"` : ""}>${AL.got.length}</span><small>/ ${CITIES.length} ${ZH("城", "cities")}</small></div><div class="pb"><i style="width:${AL.got.length / CITIES.length * 100}%"></i></div><span class="note">${ZH(`走过 ${provs.size} 个省份`, `${provs.size} provinces`)}${(() => { const h = dHome() && BYID.get(dHome()); return h ? ZH(` · 吾乡 ${h.n}`, ` · hometown ${h.en}`) : ""; })()}${SITE ? "" : " " + SHI()}</span>${mineBtnHTML()}`;   // 5.20: the visitor's own hometown, never a sample
   box.innerHTML = cardHTML(c, { cls: (anim === "deal" ? "deal " : "") + (AL.flipped ? "flipped" : "") });
   $("[data-al-ctl]").innerHTML = `<button class="btn primary" data-v5="al-draw">${icon("i-dice")}${ZH("抽一张", "Draw a card")}</button>
     <button class="btn ${!got && AL.drawn ? "pulse" : ""}" data-v5="al-stamp" ${got ? "disabled" : ""}>${seal("打卡", 22)}${got ? ZH("已打卡", "On your map") : ZH("打卡", "Stamp onto map")}</button>
@@ -3487,7 +3496,15 @@ function alStamp() { if (AL.got.includes(AL.cur)) return; AL.got.push(AL.cur); w
   const card = $("[data-al-card] .card5"); if (card) { card.insertAdjacentHTML("beforeend", `<span class="stampmark"><span class="seal stamp"><span>打卡</span></span></span>`); card.classList.add("thud"); spatter(card.querySelector(".stampmark"), 18); }
   snd("stamp"); const a = V4APPS.album; if (a) { const t0 = performance.now(), step = now => { frame(a); if (now - t0 < 760) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   if (unlocked.length) { const A = achs().find(x => x.id === unlocked[0]); setTimeout(() => { const host = $("[data-al-toast]"); host.innerHTML = `<div class="toast5">${seal(A.seal)}<span>${ZH("成就达成 · ", "Achievement · ")}${ZH(A.zh, A.en)}</span></div>`; spatter($(".toast5", host), 26, "#d9b25a", 120); snd("win"); setTimeout(() => host.innerHTML = "", 2600); }, 450); } }
-function drawAlbum(app, ctx, u, v) { const pts = AL.got.map(id => BYID.get(id)).filter(Boolean); ctx.save();
+/* 5.30 我的江山: the cities you stamped, plus the ones you marked as been-to under 「古人与我」 (jsatlas-been), are
+   washed in cinnabar on your own stamp map and on a card you can share. Both lists stay in this browser. */
+const BEEN_KEY = "jsatlas-been";
+function beenIds() { try { const a = JSON.parse(localStorage.getItem(BEEN_KEY) || "[]"); return Array.isArray(a) ? a.filter(id => BYID.has(id)) : []; } catch (e) { return []; } }
+function mineIds() { return [...new Set([...AL.got.filter(id => BYID.has(id)), ...beenIds()])]; }
+function mineHome() { const h = M.home || dHome(); return h && BYID.has(h) ? h : null; }
+function drawMine(ctx, v, u, ids, home, card) { if (card) { const pv = new Set(ids.map(id => id.slice(0, 2))); for (const p of P.provs) if (pv.has(p.id.slice(0, 2))) fillMap(ctx, v, p.path, "rgba(178,58,43,.13)"); }
+  for (const id of ids) { const pa = CVPATH.get(id); if (!pa) continue; fillMap(ctx, v, pa, id === home ? (card ? "#c9a24a" : "rgba(201,162,74,.55)") : (card ? "#b23a2b" : "rgba(178,58,43,.38)")); strokeMap(ctx, v, pa, id === home ? "rgba(150,110,30,.85)" : "rgba(178,58,43,.6)", 1.1 * u); } }
+function drawAlbum(app, ctx, u, v) { const pts = AL.got.map(id => BYID.get(id)).filter(Boolean); drawMine(ctx, v, u, mineIds(), mineHome()); ctx.save();
   ctx.strokeStyle = "rgba(178,58,43,.38)"; ctx.lineWidth = 1.3 * u; ctx.setLineDash([3 * u, 4 * u]); ctx.beginPath(); pts.forEach((c, i) => { const [x, y] = toPx(v, c.x, c.y); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
   for (const c of pts) { const [x, y] = toPx(v, c.x, c.y); let s = 18 * u; ctx.globalAlpha = 1; if (c.id === AL.newest) { const dt = performance.now() - AL.t0; if (dt < 760) { const p = dt / 760; s *= 1 + 1.8 * Math.pow(1 - p, 3); ctx.globalAlpha = Math.min(1, p * 2.5); } } drawSeal(ctx, x, y - 10 * u, s, c.n.slice(0, 2), u, c.id.charCodeAt(3)); }
   ctx.globalAlpha = 1; const f = BYID.get(AL.cur); if (f && !AL.got.includes(f.id)) { const [x, y] = toPx(v, f.x, f.y); ctx.strokeStyle = DAY.seal; ctx.lineWidth = 2 * u; ctx.setLineDash([4 * u, 3 * u]); ctx.beginPath(); ctx.arc(x, y - 6 * u, 16 * u, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.font = `${13 * u}px "Ma Shan Zheng", serif`; ctx.textAlign = "center"; haloText(ctx, ZH("待打卡", "new"), x, y - 26 * u, DAY.seal, "rgba(246,239,224,.9)", 3 * u); }
@@ -3680,6 +3697,7 @@ function mFullHTML() { const c = BYID.get(M.city); if (!c) return ""; const rr =
 function mAlbumSheetHTML() { const provs = new Set(AL.got.map(id => id.slice(0, 2))), p = AL.got.length / CITIES.length;
   return `<div class="m-handle"></div><div class="m-sc"><div style="display:flex;gap:14px;align-items:center"><span class="m-ring" style="--p:${Math.max(3, p * 100)}%"><b class="num">${AL.got.length}</b></span><div><b style="font:400 24px/1.1 var(--brush)">${ZH("打卡地图", "Stamp map")}</b><div class="note">${ZH(`已打卡 ${AL.got.length} / ${CITIES.length} 城 · 走过 ${provs.size} 个省`, `${AL.got.length} of ${CITIES.length} cities · ${provs.size} provinces`)}</div></div></div>
     <div style="display:grid;grid-template-columns:1fr auto;gap:8px"><button class="btn primary" data-m="draw" style="height:44px;justify-content:center;border-radius:10px">${icon("i-dice")}${ZH("抽一张城市卡", "Draw a city card")}</button><button class="btn" data-m="dex" style="height:44px;border-radius:10px">${icon("i-cards")}${ZH("全部图鉴", "Collection")}</button></div>
+    ${mineBtnHTML()}
     <div class="m-sec"><h4>${ZH("成就", "Achievements")}<small>${ZH("凑齐一组解锁", "complete a set")}</small></h4><div class="m-achs">${achs().map(a => { const have = a.ids.filter(id => AL.got.includes(id)).length, done = AL.done.has(a.id); return `<div class="ach ${done ? "done" : ""}">${seal(a.seal)}<b>${ZH(a.zh, a.en)}</b><div style="display:grid;gap:3px"><div class="hbar"><i style="width:${have / a.ids.length * 100}%"></i></div><span class="n num">${have} / ${a.ids.length}${done ? ZH(" · 已成就", " · done") : ""}</span></div></div>`; }).join("")}</div></div>
     <div class="m-sec"><h4>${ZH("最近打卡", "Recent")}<small><button class="btn m-dex-more" data-m="dex">${ZH(`全部图鉴 ${AL.got.length}/${CITIES.length} ›`, `Full collection ›`)}</button></small></h4><div class="m-hand">${AL.got.slice(-8).reverse().map(id => `<div data-mgo="${id}" role="button" tabindex="0">${cardHTML(BYID.get(id), {})}</div>`).join("")}</div></div></div>`; }
 function mGuessHTML() { if (!G6.qs) G6.qs = makeQs(dailySeed()); const q = G6.qs[G6.i], m = q.m, st = G6.picked != null, f = gqFmt(m), win = gwin(q), ok = G6.res[G6.i]; FMTS.gq6 = f;
@@ -4493,17 +4511,64 @@ async function shareCanvas(c) { const W = 1080, H = 1440, cv = document.createEl
   x.fillStyle = K.dim; x.font = `400 20px "Noto Sans SC", sans-serif`; x.fillText(ZH("数据：各地统计公报、七普、ESA WorldCover", "Data: city communiqués, 2020 census, ESA WorldCover"), P, fy + 224);
   const qs = 178, qx = W - P - qs, qy = fy + 22; await qrDraw(x, shrUrl(c), qx, qy, qs); x.fillStyle = K.sub; x.font = `500 22px "Noto Sans SC", sans-serif`; x.textAlign = "center"; x.fillText(ZH("扫码看它排第几", "Scan to see the ranks"), qx + qs / 2, qy + qs + 30); x.textAlign = "left";
   return cv; }
+/* 5.30 the 我的江山 card: 1080 × 1440 like the city card, your cities washed in cinnabar on the whole map (with the
+   South China Sea inset, as on every map here), three numbers, a QR code to the site */
+function mineStats() { const ids = mineIds(), [g, of] = atlasCount(); return { ids, home: mineHome(), n: ids.length, p: new Set(ids.map(id => id.slice(0, 2))).size, g, of }; }
+async function mineCanvas() { const W = 1080, H = 1440, PD = 84, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d"), st = mineStats();
+  const g = x.createLinearGradient(0, 0, W * .25, H); g.addColorStop(0, "#fbf3dc"); g.addColorStop(1, "#efe2c2"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = .3; x.globalCompositeOperation = "multiply"; x.fillStyle = paperPattern(x); x.fillRect(0, 0, W, H); x.restore();
+  x.strokeStyle = "rgba(43,35,29,.3)"; x.lineWidth = 3; x.strokeRect(26, 26, W - 52, H - 52); x.lineWidth = 1; x.strokeRect(38, 38, W - 76, H - 76);
+  x.textBaseline = "alphabetic"; x.fillStyle = "#2b231d"; x.font = EN() ? `800 96px "Noto Serif SC", serif` : `400 150px "Ma Shan Zheng", serif`; x.fillText(ZH("我的江山", "My China"), PD, 214); drawSeal(x, W - PD - 46, 132, 92, "图鉴", 4, 7);
+  x.fillStyle = "#4a3b2f"; x.font = `500 40px "Noto Serif SC", serif`; x.fillText(ZH(`走过 ${st.p} 个省 · ${st.n} / ${CITIES.length} 座城`, `${st.n} of ${CITIES.length} cities · ${st.p} provinces`), PD, 290);
+  // the map: mainland in a box, the South China Sea inset in its lower right corner
+  const mx = PD, my = 330, mw = W - 2 * PD, mh = 700, bb = bboxLL(73.4, 17.6, 135.2, 53.7), s = Math.min(mw / (bb[2] - bb[0]), mh / (bb[3] - bb[1])), v = { s, ox: mx + (mw - (bb[2] - bb[0]) * s) / 2 - bb[0] * s, oy: my + (mh - (bb[3] - bb[1]) * s) / 2 - bb[1] * s };
+  x.save(); rrect(x, mx, my, mw, mh, 18); x.clip(); x.fillStyle = "#d9e3d4"; x.fillRect(mx, my, mw, mh); x.fillStyle = wavePattern(x, 1.2, "rgba(52,96,104,0.14)"); x.fillRect(mx, my, mw, mh);
+  fillMap(x, v, P.nbr, "#ece2c8"); fillMap(x, v, P.provAll, "#f5ecd6"); drawMine(x, v, 1.6, st.ids, st.home, true); strokeMap(x, v, P.provAll, "rgba(70,50,38,.45)", 1.4); if (P.border) strokeMap(x, v, P.border, "#3a2e26", 2.6); if (P.coast) strokeMap(x, v, P.coast, "rgba(52,96,104,.7)", 1.6);
+  { const ib = bboxLL(106.5, 3.2, 122.8, 23.8), iw = 150, ih = iw * (ib[3] - ib[1]) / (ib[2] - ib[0]), ix = mx + mw - iw - 16, iy = my + mh - ih - 16, is = iw / (ib[2] - ib[0]), iv = { s: is, ox: ix - ib[0] * is, oy: iy - ib[1] * is };
+    x.fillStyle = "#d3dfd2"; x.fillRect(ix, iy, iw, ih); x.save(); x.beginPath(); x.rect(ix, iy, iw, ih); x.clip(); fillMap(x, iv, P.nbr, "#ece2c8"); fillMap(x, iv, P.provAll, "#e3d6b4"); fillMap(x, iv, P.islands, "#3a2e26"); fillMap(x, iv, P.jd, "#3a2e26"); x.restore();
+    x.strokeStyle = "rgba(58,46,38,.6)"; x.lineWidth = 1.5; x.strokeRect(ix, iy, iw, ih); x.font = EN() ? `600 13px "Noto Serif SC", serif` : `18px "Ma Shan Zheng", serif`; x.fillStyle = "#3a2e26"; x.textAlign = "right"; x.fillText(t("inset"), ix + iw - 8, iy + ih - 8); x.textAlign = "left"; }
+  x.restore(); x.strokeStyle = "rgba(43,35,29,.25)"; x.lineWidth = 2; rrect(x, mx, my, mw, mh, 18); x.stroke();
+  // three numbers
+  const cells = [[st.n, ZH("座城", "cities")], [st.p, ZH("个省", "provinces")], [st.of ? st.g : "—", ZH("枚印入册", "seals collected")]], cw = (W - 2 * PD - 32) / 3;
+  cells.forEach(([n, l], i) => { const cx0 = PD + i * (cw + 16), cy = 1060; rrect(x, cx0, cy, cw, 120, 16); x.fillStyle = "rgba(251,246,234,.9)"; x.fill(); x.strokeStyle = "rgba(43,35,29,.14)"; x.lineWidth = 2; x.stroke();
+    x.textAlign = "center"; x.fillStyle = "#b23a2b"; x.font = `800 54px "Noto Serif SC", serif`; x.fillText(String(n), cx0 + cw / 2, cy + 62); x.fillStyle = "#4a3b2f"; x.font = `500 26px "Noto Sans SC", sans-serif`; x.fillText(l, cx0 + cw / 2, cy + 100); x.textAlign = "left"; });
+  const fy = H - 230; x.strokeStyle = "rgba(43,35,29,.2)"; x.lineWidth = 2; x.beginPath(); x.moveTo(PD, fy); x.lineTo(W - PD, fy); x.stroke();
+  x.fillStyle = "#2b231d"; x.font = `400 64px "Ma Shan Zheng", serif`; x.fillText("江山图鉴", PD, fy + 96); x.fillStyle = "#8a7a68"; x.font = `600 20px "Noto Serif SC", serif`; x.fillText("J I A N G S H A N   A T L A S", PD, fy + 132);
+  x.fillStyle = "#b23a2b"; x.font = `500 30px "Noto Sans SC", sans-serif`; x.fillText(ZH("#我的江山  你走过几座城？", "#MyChina  how many have you been to?"), PD, fy + 186);
+  const qs = 140, qx = W - PD - qs, qy = fy + 14; await qrDraw(x, mineUrl(), qx, qy, qs); x.fillStyle = "#4a3b2f"; x.font = `500 22px "Noto Sans SC", sans-serif`; x.textAlign = "center"; x.fillText(ZH("扫码画你的江山", "Scan to map yours"), qx + qs / 2, qy + qs + 28); x.textAlign = "left";
+  return cv; }
+function mineBtnHTML() { const n = mineIds().length; return `<button class="btn mine-btn" data-mine ${n ? "" : "disabled"}>${seal("江山", 20)}${n ? ZH(`分享我的江山 · ${n} 城`, `Share my China · ${n} cities`) : ZH("先打卡几座城，再来分享你的江山", "Stamp a few cities to share your map")}</button>`; }
+function mineUrl() { return location.href.split("#")[0]; }
+function mineShare(kind, ui) { const st = mineStats();
+  return shareGo(kind, { url: mineUrl(), fn: "jiangshan-mine.png", blob: async () => { const cv = await mineCanvas(); return await new Promise(r => cv.toBlob(r, "image/png")); }, linkNote: ZH("链接已复制，朋友打开就能画自己的江山", "Link copied: friends can map their own"),
+    title: ZH(`我的江山：走过 ${st.n} 座城`, `My China: ${st.n} cities`), text: ZH("你走过几座城？来画你的江山", "How many have you been to? Map yours") }, ui); }
+const MP = { el: null };
+function mineOpen() { mineClose(); const st = mineStats(), el = document.createElement("div"); el.className = "leaf minepop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", ZH("我的江山", "My China"));
+  el.innerHTML = `<div class="mp-h"><b>${ZH("我的江山", "My China")}</b><button class="btn icon ghost" data-mp="close" aria-label="${ZH("关闭", "Close")}">${icon("i-close")}</button></div>
+    <div class="mp-prev" data-mpprev><span class="note">${ZH("正在出图…", "Rendering…")}</span></div>
+    <div class="mp-acts"><button class="btn primary" data-mp="save">${icon("i-download")}${ZH("保存图片", "Save image")}</button>${navigator.share ? `<button class="btn" data-mp="send">${icon("i-share")}${ZH("系统分享", "Share…")}</button>` : ""}<button class="btn" data-mp="link">${icon("i-link")}${ZH("复制链接", "Copy link")}</button></div>
+    <p class="note">${ZH(`你打卡过的城和在「古人与我」里标过去过的城，一共 ${st.n} 座。图上只有城，没有日期；这些记录只存在你的浏览器里。`, `The ${st.n} cities you stamped or marked as visited. The image shows cities only; your lists stay in this browser.`)}</p>`;
+  document.body.appendChild(el); MP.el = el; snd("tick");
+  mineCanvas().then(cv => { const pv = el.querySelector("[data-mpprev]"); if (pv && MP.el === el) { pv.innerHTML = ""; cv.style.cssText = "width:100%;height:auto;display:block;border-radius:6px"; pv.appendChild(cv); } }); }
+function mineClose() { if (MP.el) MP.el.remove(); MP.el = null; }
+function mineToast(h, ms) { (SITE && innerWidth < 768 ? mToast : $("#desk .app") ? dToast : pageToast)(h, ms); }
+document.addEventListener("click", e => { const t = e.target.closest("[data-mp],[data-mine]"); if (!t) { if (MP.el && e.isTrusted && !e.target.closest(".minepop")) mineClose(); return; }
+  e.stopPropagation(); if (t.hasAttribute("data-mine")) { mineOpen(); return; } const k = t.dataset.mp; if (k === "close") { mineClose(); return; } mineShare(k, { toast: mineToast }); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && MP.el) mineClose(); });
 const shareBlob = async c => { const cv = await shareCanvas(c); return await new Promise(r => cv.toBlob(r, "image/png")); };
 /* one place for every share button: send / moments / link / save */
-async function shareAct(kind, c, ui) { if (!c || SHR.busy) return; window.jsCount && jsCount("share"); const url = shrUrl(c), small = (c.popAny || 0) < 4e6, title = ZH(`${cname(c)}：${small ? "被低估的宝藏小城" : "隐藏实力有多强"}`, `${c.en || c.n}: ${small ? "an underrated gem" : "hidden strengths"}`), text = ZH(`看看${cname(c)}在全国排第几`, `See where ${c.en || c.n} ranks`);
+async function shareAct(kind, c, ui) { if (!c) return; const small = (c.popAny || 0) < 4e6;
+  return shareGo(kind, { url: shrUrl(c), fn: `jiangshan-${c.id}.png`, blob: () => shareBlob(c), linkNote: ZH("链接已复制，打开就是这座城", "Link copied: it opens this city"),
+    title: ZH(`${cname(c)}：${small ? "被低估的宝藏小城" : "隐藏实力有多强"}`, `${c.en || c.n}: ${small ? "an underrated gem" : "hidden strengths"}`), text: ZH(`看看${cname(c)}在全国排第几`, `See where ${c.en || c.n} ranks`) }, ui); }
+async function shareGo(kind, sp, ui) { if (SHR.busy) return; window.jsCount && jsCount("share"); const { url, title, text } = sp;
   const toast = ui.toast || (() => { });
-  if (kind === "link") { mCopy(`${title} ${url}`); toast(`${icon("i-link", "")}<span>${ZH("链接已复制，打开就是这座城", "Link copied: it opens this city")}</span>`); snd("tick"); return; }
+  if (kind === "link") { mCopy(`${title} ${url}`); toast(`${icon("i-link", "")}<span>${sp.linkNote}</span>`); snd("tick"); return; }
   if ((kind === "send" || kind === "moments") && ui.inWx) { ui.inWx(); return; }
-  if (kind === "send") { if (navigator.share) { SHR.busy = true; try { let data = { title, text, url }; try { const b = await shareBlob(c), f = new File([b], `jiangshan-${c.id}.png`, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) data = { files: [f], title, text, url }; } catch (e) { }
+  if (kind === "send") { if (navigator.share) { SHR.busy = true; try { let data = { title, text, url }; try { const b = await sp.blob(), f = new File([b], sp.fn, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) data = { files: [f], title, text, url }; } catch (e) { }
         await navigator.share(data); toast(`<span>${ZH("已打开系统分享", "Share sheet opened")}</span>`); return; } catch (e) { if (e && e.name === "AbortError") return; } finally { SHR.busy = false; } }
     mCopy(`${title} ${url}`); toast(`<span>${ZH("这里打不开系统分享：链接已复制，粘贴给朋友就行", "No share sheet here: link copied, paste it to a friend")}</span>`); return; }
   SHR.busy = true; toast(`<span>${ZH("正在出图…", "Rendering…")}</span>`, 1200);
-  try { const blob = await shareBlob(c), fn = `jiangshan-${c.id}.png`, imgUrl = URL.createObjectURL(blob); if (ui.preview) ui.preview(imgUrl); let saved = false, declined = false;
+  try { const blob = await sp.blob(), fn = sp.fn, imgUrl = URL.createObjectURL(blob); if (ui.preview) ui.preview(imgUrl); let saved = false, declined = false;
     if (DLS) { try { await DLS.save({ filename: fn, data: blob }); saved = true; } catch (e) { declined = e && e.code === "declined"; } }
     else if (!(window.claude && window.claude.use)) { try { const a = document.createElement("a"); a.href = imgUrl; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); saved = true; } catch (e) { } }
     toast(`<span>${declined ? ZH("已取消保存；也可以长按上面的图保存", "Cancelled; you can also long-press the image") : saved ? (kind === "moments" ? ZH("图片已保存（1080×1440），去朋友圈发图吧", "Saved (1080×1440); post it to Moments") : ZH("图片已保存（1080×1440，带二维码）", "Saved (1080×1440, with QR code)")) : ZH("长按上面的图片即可保存", "Long-press the image above to save it")}</span>`, 2600); }
