@@ -1,5 +1,5 @@
-"""今日古人 (5.27): the daily puzzle runs the page's own code (cut out of index.html) against the real people file, so a
-change to the pool rule, the day boundary or the choices is checked here, not in a copy of them."""
+"""今日古人 (5.27; a browse card since 2026-12-09): the page's own code (cut out of index.html) runs against the real
+data/daily.json, so the day boundary, the card and the puzzle are checked here, not in a copy of them."""
 import json
 import re
 import shutil
@@ -23,19 +23,18 @@ def one_line(prefix):
 
 
 JS = "\n".join([one_line("function rng("), one_line("const bjNow"), one_line("function dailySeed()"),
-                one_line("function lifeStops("), one_line("function lifeYears("),
                 cut("/* ---------- 5.27 · 今日古人", "const gqLab")])
 
 RUN = r"""
 const fs = require("fs"), dir = process.argv[1];
-global.D16 = { people: JSON.parse(fs.readFileSync(dir + "/data/people.json", "utf8")) };
 const CITIES = JSON.parse(fs.readFileSync(dir + "/data/cities.json", "utf8")), BYID = new Map(CITIES.map(c => [c.id, c]));
 const EN = () => false, ZH = (a, b) => a, snd = () => {}, dayResSave = () => {};
 %s
 const out = [], real = Date.now;
-for (const t of JSON.parse(process.argv[2])) { Date.now = () => t; GF.n = 0; gfToday(); const P = D16.people.people;
-  out.push({ t, n: gfDay(), seed: dailySeed(), ans: GF.ans, opts: GF.opts, dyn: GF.opts.map(id => P[id][4]),
-             stops: new Set(gfMain(P[GF.ans]).map(s => s.id)).size, pool: GF.pool.length }); }
+const d = JSON.parse(fs.readFileSync(dir + "/data/daily.json", "utf8")); GF.daily = { ...d, by: new Map(d.pool.map(r => [r[0], r])) };
+for (const t of JSON.parse(process.argv[2])) { Date.now = () => t; GF.n = 0; gfToday();
+  out.push({ t, n: gfDay(), seed: dailySeed(), ans: GF.ans, opts: GF.opts, dyn: GF.opts.map(id => gfRow(id)[3]), card: gfCardRow()[0],
+             stops: gfCities(gfRow(GF.ans)).length, pool: d.pool.length }); }
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -74,9 +73,21 @@ def test_a_figure_does_not_come_back_until_the_pool_is_used_up_and_the_choices_a
     run = days([T0 + DAY * k for k in range(120)])
     pool = run[0]["pool"]
     assert pool >= 60, "fewer than two months of figures"
-    seen = [d["ans"] for d in run[:pool]]
-    assert len(seen) == len(set(seen))
+    for key in ("ans", "card"):
+        seen = [d[key] for d in run[:pool]]
+        assert len(seen) == len(set(seen))
     for d in run:
+        assert d["card"] != d["ans"], f"day {d['n']}: the map's card gives the puzzle away"
         assert len(set(d["opts"])) == 4 and d["ans"] in d["opts"]
         assert len(set(d["dyn"])) == 1, f"a choice from another dynasty gives day {d['n']} away: {d['dyn']}"
         assert d["stops"] >= 3
+
+
+def test_the_daily_file_is_what_build_daily_makes_from_the_people_file():
+    import sys
+    sys.path.insert(0, str(DF))
+    import build_daily
+    people = json.loads((DF / "data" / "people.json").read_text(encoding="utf-8"))
+    cities = json.loads((DF / "data" / "cities.json").read_text(encoding="utf-8"))
+    assert json.loads((DF / "data" / "daily.json").read_text(encoding="utf-8")) == build_daily.build(people, cities), \
+        "people.json changed: run python3 explorations/design-freeze/build_daily.py"

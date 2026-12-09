@@ -89,3 +89,9 @@ python3 build_pride.py <维基数据查询结果目录> data   # 写 data/pride.
 python3 build_a5.py <从名录页面逐页读下来的表> data   # 写 sources/a5_mct.tsv
 ```
 
+
+`data/daily.json`（今日古人：地图第一屏的「今日古人」卡和猜城页的「猜古人」用的人选和顺序，约 16 KB）由 `build_daily.py` 从 `data/people.json` 生成；people.json 一变就要重跑，测试会提醒。
+
+```bash
+python3 build_daily.py
+```

@@ -1164,6 +1164,14 @@ html[data-site] .m-sheet.peek .m-sc { -webkit-mask-image: linear-gradient(#000 c
 .m-duo .card5 .cd-foot, .m-duo .card5 .cd-sub { display: none; }
 .m-duo .gs-pick .stampmark .seal { --s: 70px !important; }
 /* 5.27 · 今日古人 */
+.gf-card { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 6px 8px 6px 6px; border: 1px solid var(--rule-strong); border-radius: 12px; background: var(--leaf-raise); text-align: left; color: var(--ink); cursor: pointer; font: inherit; min-height: 64px; }
+.gf-card .gf-thumb .gf-map, .gf-card > canvas { width: 52px; height: 52px; border-radius: 8px; display: block; }
+.m-today { gap: 8px; }
+.gf-card .gf-ct { display: grid; gap: 1px; min-width: 0; }
+.gf-card .e { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: .1em; }
+.gf-card b { font: 900 17px/1.15 var(--serif); }
+.gf-card .gf-ct > span:last-child { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gf-card > i { font-style: normal; font-size: 22px; color: var(--accent); padding-right: 4px; }
 .gf-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 22px; background: var(--leaf-raise); border: 1px solid var(--rule-strong); justify-self: center; margin: 0 auto; }
 .gf-seg button { position: relative; min-height: 38px; padding: 0 16px; border: 0; border-radius: 19px; background: transparent; font: 600 14px/1 var(--serif); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .gf-seg button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -3542,73 +3550,79 @@ function makeQs(seed) { const r = rng(seed), pool = CITIES.filter(c => c.tier >=
     const va = a[m.k], vb = b[m.k]; if (va == null || vb == null) continue;
     if (m.k === "dpop") { if (Math.abs(va - vb) < 1e5) continue; } else if (m.k === "coastKm") { if (Math.abs(va - vb) < 120 || Math.min(va, vb) < 30) continue; } else { const lo = Math.min(va, vb), hi = Math.max(va, vb); if (lo <= 0 || hi / lo < 1.12 || hi / lo > 2.4) continue; }
     used.add(m.k); out.push({ m, a, b }); } return out; }
-/* ---------- 5.27 · 今日古人: one famous person a day, guessed from the cities of their life. The same person for everyone
-   on earth: the day is the Beijing date (dailySeed too), so a score pasted in a chat in London and in Chengdu is the same puzzle.
-   Pool: CBDB people of Tang to Qing with a Wikipedia in 12+ languages and 3+ dated cities; the 30 best known come first. ---------- */
+/* ---------- 5.27 · 今日古人 (a browse card on the map since 2026-12-09; the guessing game stays inside 猜城 for whoever
+   wants it). The same figures for everyone on earth: the day is the Beijing date (dailySeed too). The pool and its order
+   come from data/daily.json (build_daily.py, 16 KB), so the first screen never loads the 1.3 MB people file. The card
+   shows day n's figure; the puzzle takes the one half a pool further on, so the card never gives the puzzle away. ---------- */
 const GF_EPOCH = Date.UTC(2026, 11, 1);   // 期号从公测日 2026-12-01 算起
 const GF_DYN = { 唐: "Tang", 宋: "Song", 元: "Yuan", 明: "Ming", 清: "Qing" };
-const GF = { pool: null, n: 0, ans: null, opts: [], tries: [], done: false, won: false, paths: null };
+const GF = { daily: null, dailyP: null, n: 0, ans: null, opts: [], tries: [], done: false, won: false, paths: null };
 const gfDay = () => { const d = bjNow(); return Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - GF_EPOCH) / 864e5) + 1; };
-const gfName = id => { const p = D16.people.people[id]; return EN() && p[1] ? p[1].replace(/\s*\(\d+\)$/, "") : p[0]; };   /* CBDB tells namesakes apart with "(4)" */
-const gfMain = p => lifeStops(p).filter(s => !s.u);
-function gfPool() { if (GF.pool) return GF.pool; const ok = [];
-  for (const [id, p] of Object.entries(D16.people.people)) { if (!GF_DYN[p[4]] || (p[5] || 0) < 12) continue; if (new Set(gfMain(p).map(s => s.id)).size < 3) continue; ok.push([id, p[5]]); }
-  const per = {}; for (const [id] of ok) { const d = D16.people.people[id][4]; per[d] = (per[d] || 0) + 1; }
-  ok.splice(0, ok.length, ...ok.filter(([id]) => per[D16.people.people[id][4]] >= 4));   /* three others of the same dynasty, always */
-  ok.sort((a, b) => b[1] - a[1] || (+a[0]) - (+b[0])); const r = rng(20261201), shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  return GF.pool = [...shuf(ok.slice(0, 30)), ...shuf(ok.slice(30))].map(x => x[0]); }
-/* today's answer and three others of the same dynasty, so the dynasty alone never gives it away */
-function gfToday() { const n = gfDay(); if (GF.n === n && GF.ans) return true; if (!D16.people) return false; const pool = gfPool(); if (!pool.length) return false;
-  const P = D16.people.people, ans = pool[((n - 1) % pool.length + pool.length) % pool.length], r = rng(dailySeed() ^ 0x5bd1e995);
-  const same = pool.filter(id => id !== ans && P[id][4] === P[ans][4]), rest = pool.filter(id => id !== ans && P[id][4] !== P[ans][4]), pick = [];
-  for (const src of [same, rest]) { const a = [...src]; while (pick.length < 3 && a.length) pick.push(a.splice(Math.floor(r() * a.length), 1)[0]); }
-  const opts = [ans, ...pick]; for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+function dailyLoad() { if (GF.dailyP) return GF.dailyP; return GF.dailyP = fetch("data/daily.json").then(r => r.ok ? r.json() : null).catch(() => null)
+  .then(d => { GF.daily = d && d.pool && d.pool.length >= 4 ? { ...d, by: new Map(d.pool.map(r => [r[0], r])) } : false; return GF.daily; }); }
+const gfRow = id => GF.daily && GF.daily.by.get(id);
+const gfName = id => { const r = gfRow(id); return r ? (EN() && r[2] ? r[2] : r[1]) : ""; };
+const gfYears = r => r[4] != null || r[5] != null ? `${r[4] ?? "?"}–${r[5] ?? "?"}` : "";
+const gfCities = r => [...new Set(r[6])].filter(id => BYID.has(id));
+const gfAt = k => { const P = GF.daily.pool, L = P.length; return P[((gfDay() - 1 + k) % L + L) % L]; };
+const gfCardRow = () => GF.daily ? gfAt(0) : null;
+/* the puzzle: the figure half a pool on, and three others of the same dynasty (build_daily keeps only dynasties with 4+) */
+function gfToday() { const n = gfDay(); if (GF.n === n && GF.ans) return true; if (!GF.daily) return false;
+  const P = GF.daily.pool, ans = gfAt(Math.floor(P.length / 2)), r = rng(dailySeed() ^ 0x5bd1e995);
+  const same = P.filter(x => x[0] !== ans[0] && x[3] === ans[3]).map(x => x[0]), pick = [];
+  while (pick.length < 3 && same.length) pick.push(same.splice(Math.floor(r() * same.length), 1)[0]);
+  const opts = [ans[0], ...pick]; for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
   const keep = GF.n === n ? GF.tries : (GF.saved && GF.saved.n === n ? GF.saved.f || [] : []);
-  Object.assign(GF, { n, ans, opts, tries: keep.filter(id => opts.includes(id)) }); gfCheck(); return true; }
+  Object.assign(GF, { n, ans: ans[0], opts, tries: keep.filter(id => opts.includes(id)) }); gfCheck(); return true; }
 function gfCheck() { GF.won = GF.tries.includes(GF.ans); GF.done = GF.won || GF.tries.length >= 3; }
 function gfGuess(id) { if (GF.done || GF.tries.includes(id) || !GF.opts.includes(id)) return; GF.tries.push(id); gfCheck(); dayResSave(); snd(id === GF.ans ? "ok" : "no"); }
-/* the stops as a cropped map of provinces: only the part of the country his life crossed, no national outline (that
-   is drawn, with the islands and the ten dashes, only on the main map) */
-function gfMapSVG(p, w, h) { if (!GF.paths) { const d = rs => rs.map(poly => poly.map(r => "M" + r.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join("L") + "Z").join("")).join("");
+/* the stops as a cropped map of provinces: only the part of the country the life crossed, no national outline (that
+   is drawn, with the islands and the ten dashes, only on the main map). small = the card's thumbnail: no names, no numbers */
+function gfMapSVG(r, w, h, small) { if (!GF.paths) { const d = rs => rs.map(poly => poly.map(q => "M" + q.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join("L") + "Z").join("")).join("");
     GF.paths = { pv: G.provinces.map(v => d(v.rings)).join(""), rv: (G.rivers || []).filter(v => v.rank <= 1).map(v => v.lines.map(l => "M" + l.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join("L")).join("")).join("") }; }
-  const st = gfMain(p), pts = st.map(s => BYID.get(s.id)), xs = pts.map(c => c.x), ys = pts.map(c => c.y);
+  const pts = r[6].map(id => BYID.get(id)).filter(Boolean), xs = pts.map(c => c.x), ys = pts.map(c => c.y);
   let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  let sw = Math.max(x1 - x0, 700) * 1.3, sh = Math.max(y1 - y0, 500) * 1.3; if (sw / sh > w / h) sh = sw * h / w; else sw = sh * w / h; const k = sw / w;
-  const lab = PROVS.filter(v => v.lc && Math.abs(v.lc[0] - cx) < sw / 2 - 30 * k && Math.abs(v.lc[1] - cy) < sh / 2 - 12 * k).map(v => `<text x="${v.lc[0]}" y="${v.lc[1]}" class="pl" font-size="${11 * k}">${escH(EN() ? v.en : v.zh)}</text>`).join("");
+  let sw = Math.max(x1 - x0, small ? 400 : 700) * (small ? 1.25 : 1.3), sh = Math.max(y1 - y0, small ? 400 : 500) * (small ? 1.25 : 1.3); if (sw / sh > w / h) sh = sw * h / w; else sw = sh * w / h; const k = sw / w;
+  const lab = small ? "" : PROVS.filter(v => v.lc && Math.abs(v.lc[0] - cx) < sw / 2 - 30 * k && Math.abs(v.lc[1] - cy) < sh / 2 - 12 * k).map(v => `<text x="${v.lc[0]}" y="${v.lc[1]}" class="pl" font-size="${11 * k}">${escH(EN() ? v.en : v.zh)}</text>`).join("");
   const line = pts.map((c, i) => `${i ? "L" : "M"}${c.x} ${c.y}`).join(""), seen = new Set();
-  const dots = pts.filter(c => !seen.has(c.id) && seen.add(c.id)).map((c, i) => `<g class="st"><circle cx="${c.x}" cy="${c.y}" r="${8.5 * k}" stroke-width="${1.6 * k}"/><text x="${c.x}" y="${c.y + 3.6 * k}" font-size="${10 * k}">${i + 1}</text></g>`).reverse().join("");   /* each city once, numbered by first visit; the first stop drawn on top */
-  return `<svg class="gf-map" viewBox="${cx - sw / 2} ${cy - sh / 2} ${sw} ${sh}" role="img" aria-label="${ZH(`一生的 ${pts.length} 站`, `${pts.length} stops of a life`)}"><path class="pv" d="${GF.paths.pv}" stroke-width="${1 * k}"/><path class="rv" d="${GF.paths.rv}" stroke-width="${1.4 * k}"/>${lab}<path class="rt" d="${line}" stroke-width="${2 * k}" stroke-dasharray="${6 * k} ${4 * k}"/>${dots}</svg>`; }
-function gfBirth(p) { const e = p[7].find(e => e[1] === "籍" && BYID.has(e[0])) || null; if (!e) return null; const c = BYID.get(e[0]), old = e[4] && e[4] !== c.n && e[4] !== c.full ? e[4] : null;
-  return old ? ZH(`${old}（今${cname(c)}）`, `${old} (today's ${cname(c)})`) : cname(c); }
-function gfClues(p) { const st = gfMain(p), n = new Set(st.map(s => s.id)).size, shown = GF.done ? 3 : GF.tries.length + 1, b = gfBirth(p);
-  const cl = [[ZH("朝代", "Dynasty"), `${ZH(p[4], GF_DYN[p[4]])} · ${ZH(`一生到过 ${n} 座城，地图上按先后编号`, `${n} cities in a life, numbered in order`)}`],
-    b ? [ZH("籍贯", "Home"), b] : [ZH("第一站", "First stop"), cname(BYID.get(st[0].id))],
-    [ZH("生卒", "Lived"), `${lifeYears(p) || ZH("不详", "unknown")} · ${(u => u.slice(0, 8).map(id => cname(BYID.get(id))).join(ZH("、", ", ")) + (u.length > 8 ? ZH(` 等 ${u.length} 座`, ` and ${u.length - 8} more`) : ""))([...new Set(st.map(s => s.id))])}`]];
+  const dots = pts.filter(c => !seen.has(c.id) && seen.add(c.id)).map((c, i) => small ? `<g class="st"><circle cx="${c.x}" cy="${c.y}" r="${3.2 * k}" stroke-width="${1 * k}"/></g>` : `<g class="st"><circle cx="${c.x}" cy="${c.y}" r="${8.5 * k}" stroke-width="${1.6 * k}"/><text x="${c.x}" y="${c.y + 3.6 * k}" font-size="${10 * k}">${i + 1}</text></g>`).reverse().join("");   /* each city once, numbered by first visit; the first stop on top */
+  return `<svg class="gf-map" viewBox="${cx - sw / 2} ${cy - sh / 2} ${sw} ${sh}" role="img" aria-label="${ZH(`一生的 ${seen.size} 座城`, `${seen.size} cities of a life`)}"><path class="pv" d="${GF.paths.pv}" stroke-width="${1 * k}"/><path class="rv" d="${GF.paths.rv}" stroke-width="${1.4 * k}"/>${lab}<path class="rt" d="${line}" stroke-width="${(small ? 1.4 : 2) * k}" stroke-dasharray="${(small ? 3 : 6) * k} ${(small ? 2 : 4) * k}"/>${dots}</svg>`; }
+function gfBirth(r) { const b = r[7], c = b && BYID.get(b[0]); if (!c) return null; return b[1] ? ZH(`${b[1]}（今${cname(c)}）`, `${b[1]} (today's ${cname(c)})`) : cname(c); }
+const gfList = (r, n = 8) => { const u = gfCities(r); return u.slice(0, n).map(id => cname(BYID.get(id))).join(ZH("、", ", ")) + (u.length > n ? ZH(` 等 ${u.length} 座`, ` and ${u.length - n} more`) : ""); };
+function gfClues(r) { const n = gfCities(r).length, shown = GF.done ? 3 : GF.tries.length + 1, b = gfBirth(r);
+  const cl = [[ZH("朝代", "Dynasty"), `${ZH(r[3], GF_DYN[r[3]])} · ${ZH(`一生到过 ${n} 座城，地图上按先后编号`, `${n} cities in a life, numbered in order`)}`],
+    b ? [ZH("籍贯", "Home"), b] : [ZH("第一站", "First stop"), cname(BYID.get(r[6][0]))],
+    [ZH("生卒", "Lived"), `${gfYears(r) || ZH("不详", "unknown")} · ${gfList(r)}`]];
   return `<ol class="gf-clues">${cl.map(([t, v], i) => i < shown ? `<li class="rise"><b>${ZH(`线索${"一二三"[i]}`, `Clue ${i + 1}`)} · ${t}</b><span>${escH(v)}</span></li>` : `<li class="lock"><b>${ZH(`线索${"一二三"[i]}`, `Clue ${i + 1}`)}</b><span>${ZH("猜错一次就揭开", "Opens after a wrong guess")}</span></li>`).join("")}</ol>`; }
 const gfGrid = () => GF.tries.map(id => id === GF.ans ? "🟩" : "🟥").join("");
+/* the card under 今日宝藏城: today's figure, the line of their life, one tap to walk it. Nothing to answer. */
+function gfCardHTML() { if (GF.daily == null) { dailyLoad().then(d => d && renderMob()); return ""; } const r = gfCardRow(); if (!r) return "";
+  return `<button class="gf-card" data-gf="walk" data-id="${r[0]}"><span class="gf-thumb">${gfMapSVG(r, 52, 52, true)}</span><span class="gf-ct"><span class="e">${ZH("今日古人", "TODAY'S FIGURE")}</span><b>${escH(gfName(r[0]))}</b><span>${escH([ZH(r[3], GF_DYN[r[3]]), gfYears(r)].filter(Boolean).join(" · "))} · ${ZH(`一生走过 ${gfCities(r).length} 座城`, `${gfCities(r).length} cities in a life`)}</span></span><i aria-hidden="true">›</i></button>`; }
 /* the puzzle for the phone (big = false) and the desk (big = true) */
-function gfHTML(big) { if (D16.people === null) { peopleLoad().then(() => { renderMob(); renderGuess(); }); return `<div class="gf-wait note">${ZH("正在请出今天的古人…", "Bringing out today's figure…")}</div>`; }
-  if (!D16.people || !gfToday()) return `<div class="gf-wait note">${ZH("古人的数据这次没取到，过一会儿再试。", "Couldn't load the figures. Try again in a moment.")}</div>`;
-  const P = D16.people.people, p = P[GF.ans], w = big ? 520 : 340, h = big ? 400 : 210;
+function gfHTML(big) { if (GF.daily == null) { dailyLoad().then(() => { renderMob(); renderGuess(); }); return `<div class="gf-wait note">${ZH("正在请出今天的古人…", "Bringing out today's figure…")}</div>`; }
+  if (!GF.daily || !gfToday()) return `<div class="gf-wait note">${ZH("古人的数据这次没取到，过一会儿再试。", "Couldn't load the figures. Try again in a moment.")}</div>`;
+  const r = gfRow(GF.ans), w = big ? 520 : 340, h = big ? 400 : 210;
   const opt = id => { const tried = GF.tries.includes(id), right = id === GF.ans, show = GF.done && right; return `<button class="gf-opt ${tried ? (right ? "win" : "lose") : show ? "win" : ""}" data-gf="pick" data-id="${id}" ${GF.done || tried ? "disabled" : ""}><b>${escH(gfName(id))}</b>${tried && !right ? `<i aria-hidden="true">✗</i>` : ""}${(tried || show) && right ? `<i aria-hidden="true">✓</i>` : ""}</button>`; };
-  const k = GF.tries.length, res = GF.done ? `<div class="gf-res rise"><span class="eyebrow">${GF.won ? ZH(`第 ${k} 次猜中`, `Got it on try ${k}`) : ZH("三次都没猜中", "Not this time")}</span><div class="gf-who"><b class="brush">${escH(gfName(GF.ans))}</b><span>${escH([ZH(p[4], GF_DYN[p[4]]), lifeYears(p)].filter(Boolean).join(" · "))}</span></div>
+  const k = GF.tries.length, res = GF.done ? `<div class="gf-res rise"><span class="eyebrow">${GF.won ? ZH(`第 ${k} 次猜中`, `Got it on try ${k}`) : ZH("三次都没猜中", "Not this time")}</span><div class="gf-who"><b class="brush">${escH(gfName(GF.ans))}</b><span>${escH([ZH(r[3], GF_DYN[r[3]]), gfYears(r)].filter(Boolean).join(" · "))}</span></div>
       <div class="gf-grid" aria-label="${ZH("你的格子", "Your squares")}">${gfGrid()}</div>
-      <div class="gf-act"><button class="btn primary" data-gf="life">${ZH("看这一生的路", "Walk this life")} ›</button><button class="btn" data-gf="share">${icon("i-share")}${ZH("晒成绩", "Share")}</button></div>
+      <div class="gf-act"><button class="btn primary" data-gf="walk" data-id="${GF.ans}">${ZH("看这一生的路", "Walk this life")} ›</button><button class="btn" data-gf="share">${icon("i-share")}${ZH("晒成绩", "Share")}</button></div>
       <span class="note">${ZH("明天 0 点（北京时间）换一位，全世界同一题", "A new figure at midnight Beijing time, the same for everyone")}</span></div>` : `<span class="note">${ZH(`还能猜 ${3 - k} 次 · 猜错一次多一条线索`, `${3 - k} tries left · each miss opens a clue`)}</span>`;
-  return `<div class="gf ${big ? "big" : ""}"><div class="gf-l">${gfMapSVG(p, w, h)}<p class="jn-cite">${ZH("足迹据 CBDB 2025-10-10 版记载，按今天的城市归位。CC BY-NC-SA 4.0", "Places as recorded by CBDB (2025-10-10), filed under today's cities. CC BY-NC-SA 4.0")}</p></div>
-    <div class="gf-r"><div class="gf-q">${ZH("这一生，是谁走的？", "Whose life is this?")}</div>${gfClues(p)}<div class="gf-opts">${GF.opts.map(opt).join("")}</div>${res}</div></div>`; }
+  return `<div class="gf ${big ? "big" : ""}"><div class="gf-l">${gfMapSVG(r, w, h)}<p class="jn-cite">${ZH("足迹据 CBDB 2025-10-10 版记载，按今天的城市归位。CC BY-NC-SA 4.0", "Places as recorded by CBDB (2025-10-10), filed under today's cities. CC BY-NC-SA 4.0")}</p></div>
+    <div class="gf-r"><div class="gf-q">${ZH("这一生，是谁走的？", "Whose life is this?")}</div>${gfClues(r)}<div class="gf-opts">${GF.opts.map(opt).join("")}</div>${res}</div></div>`; }
 /* 12-07 (owner): browsing comes first, puzzles are not pushed. A first-time visitor sees no count and no dot; someone who
-   came back on a later day gets one small dot on the quiz tab while today's figure is unguessed. First day is kept in this browser only. */
+   came back on a later day gets one small dot on the quiz tab while today's puzzle is unguessed. First day is kept in this browser only. */
 const gfNudge = () => !SITE || (VST.seen != null && VST.seen < gfDay());
-function gfSeg(cur, attr) { return `<div class="gf-seg" role="tablist">${[["q", ZH("猜城 5 题", "City quiz")], ["f", ZH("今日古人", "Today's figure")]].map(([k, t]) => `<button role="tab" ${attr}="${k}" aria-selected="${cur === k}">${t}${k === "f" && !GF.done && gfNudge() ? `<i class="dot" aria-hidden="true"></i>` : ""}</button>`).join("")}</div>`; }
-function gfLife() { const p = D16.people.people[GF.ans], first = gfMain(p)[0]; if (!first) return;
-  if (SITE && SITE_WIDE() || !mRoot()) { siteShow("s-desk", true); selectCity(first.id); personGo(GF.ans); return; }
-  M.tab = "map"; mSelect(first.id); mPersonGo(GF.ans); }
+function gfSeg(cur, attr) { return `<div class="gf-seg" role="tablist">${[["q", ZH("猜城 5 题", "City quiz")], ["f", ZH("猜古人", "Guess who")]].map(([k, t]) => `<button role="tab" ${attr}="${k}" aria-selected="${cur === k}">${t}${k === "f" && !GF.done && gfNudge() ? `<i class="dot" aria-hidden="true"></i>` : ""}</button>`).join("")}</div>`; }
+/* walk a life: the people file comes now (the card itself never needed it) */
+function gfWalk(id) { const r = gfRow(id), first = r && r[6].find(x => BYID.has(x)); if (!first) return;
+  peopleLoad().then(d => { if (!d || !d.people[id]) return;
+    if (SITE && SITE_WIDE() || !mRoot()) { siteShow("s-desk", true); selectCity(first); personGo(id); return; }
+    M.tab = "map"; mSelect(first); mPersonGo(id); }); }
 function bindGF() { document.addEventListener("click", e => { const b = e.target.closest("[data-gf],[data-gfseg],[data-mgfseg]"); if (!b) return;
   if (b.dataset.gfseg) { G5.fig = b.dataset.gfseg === "f"; renderGuess(); snd("tick"); return; }
   if (b.dataset.mgfseg) { M.gseg = b.dataset.mgfseg; renderMob(); snd("tick"); return; }
   const k = b.dataset.gf; if (k === "pick") { gfGuess(b.dataset.id); renderGuess(); renderMob(); if (GF.done) { const s = $(b.closest(".m-app") ? "[data-mview] .gf-who" : "[data-gs] .gf-who"); s && spatter(s, 22, GF.won ? "#b23a2b" : "#2b231d"); } }
-  else if (k === "life") gfLife();
+  else if (k === "walk") { snd("flip"); gfWalk(b.dataset.id); }
   else if (k === "share") { if (b.closest(".m-app")) { M.shareEd = null; M.shareKind = "share-quiz"; M.modal = "share"; renderMob(); } else { mCopy(quizShareText()); pageToast(`<span>${ZH("成绩已复制，粘贴到群里比一比", "Score copied; paste it in a chat")}</span>`); } } }); }
 const gqLab = m => m.y ? ZH(...YIELDS[m.y].lab5) : ZH(...m.lab), gqFmt = m => m.y ? YIELDS[m.y].short : m.f, gqIcon = m => m.y ? medalSVG(m.y) : icon(m.ic, "");
 function renderGuess(anim) { const el = $("[data-gs]"); if (!el || !CITIES) return; if (!G5.qs) { G5.seed = dailySeed(); G5.qs = makeQs(G5.seed); }
@@ -3630,7 +3644,7 @@ function renderGuess(anim) { const el = $("[data-gs]"); if (!el || !CITIES) retu
     <div class="gs-arena">${card(q.a, "a")}<span class="gs-vs">${ZH("比", "vs")}</span>${card(q.b, "b")}</div>
     <div class="gs-foot">${st ? `<span class="gs-fact rise">${ok ? ZH("答对了！", "Right! ") : ZH("差一点！", "Not quite! ")}${fact}</span><button class="btn primary rise" data-v5="${last ? "g-end" : "g-next"}" style="height:44px;padding:0 20px;font-size:var(--fs-4)">${last ? ZH("看成绩", "See score") : ZH("下一题 →", "Next →")}</button>` : `<span class="note">${ZH("点一张卡作答 · 数字来自统计公报与卫星数据", "Tap a card to answer · official and satellite data")}</span>`}</div>
     ${G5.done ? `<div class="gs-res"><div class="leaf box"><span class="eyebrow">${ZH("今日猜城 · 成绩", "Today's score")}</span><div class="ttl">${ZH(["初出茅庐", "初出茅庐", "略知一二", "行万里路", "见多识广", "江山在胸"][score], ["Just starting", "Just starting", "Getting there", "Well travelled", "Worldly", "Master of the land"][score])}</div><div class="sc num">${score} / ${G5.qs.length}</div><div class="row5">${dots}</div>
-      <span class="note">${ZH(`连对 ${G5.streak} · 最佳 ${G5.best} · 明天 0 点换新题`, `Streak ${G5.streak} · best ${G5.best} · new questions at midnight`)}</span><div class="row-gap">${GF.done ? "" : `<button class="btn primary" data-gfseg="f">${ZH("接着猜今日古人", "Next: today's figure")} ›</button>`}<button class="btn ${GF.done ? "primary" : ""}" data-gf="share">${icon("i-share")}${ZH("晒战绩", "Share score")}</button><button class="btn" data-v5="g-again">${icon("i-dice")}${ZH("再来一局", "Play again")}</button></div></div></div>` : ""}`;
+      <span class="note">${ZH(`连对 ${G5.streak} · 最佳 ${G5.best} · 明天 0 点换新题`, `Streak ${G5.streak} · best ${G5.best} · new questions at midnight`)}</span><div class="row-gap">${GF.done ? "" : `<button class="btn primary" data-gfseg="f">${ZH("接着猜古人", "Next: guess who")} ›</button>`}<button class="btn ${GF.done ? "primary" : ""}" data-gf="share">${icon("i-share")}${ZH("晒战绩", "Share score")}</button><button class="btn" data-v5="g-again">${icon("i-dice")}${ZH("再来一局", "Play again")}</button></div></div></div>` : ""}`;
   paintArts(el); if (st && anim) { countUp(el); setTimeout(() => { const s = $(".stampmark", el); spatter(s, 20, ok ? "#b23a2b" : "#2b231d"); snd(ok ? "ok" : "no"); }, 260); } }
 function guessPick(side) { if (G5.picked != null) return; const q = G5.qs[G5.i], win = gwin(q); G5.picked = side; const ok = side === win; G5.res[G5.i] = ok; G5.streak = ok ? G5.streak + 1 : 0; G5.best = Math.max(G5.best, G5.streak); stGuess(G5); snd("stamp"); renderGuess(true); }
 
@@ -3839,8 +3853,7 @@ function mTopHTML() { const n = mDone(); return `<button class="m-search" data-m
 function mPeekHTML() { const c = M.city && BYID.get(M.city);
   if (!c && M.prov) return mProvHTML();
   if (!c) { const f = mFeatured(), h = prideOf(f)[0];
-    return `<div class="m-handle"></div><div class="m-sc"><div class="m-feat"><canvas data-art="${f.id}" width="148" height="148"></canvas><div><div class="e">${ZH("今日宝藏城", "TODAY'S GEM")}</div><b>${cname(f)}</b><span>${h ? `${rankBadge(h)} · ${h.m.ph(f)}` : ""}</span></div></div>
-      <button class="btn primary" data-mgo="${f.id}" style="height:44px;justify-content:center;border-radius:10px">${ZH("去看看 →", "Take a look →")}</button></div>`; }
+    return `<div class="m-handle"></div><div class="m-sc m-today"><button class="gf-card" data-mgo="${f.id}"><canvas data-art="${f.id}" width="148" height="148"></canvas><span class="gf-ct"><span class="e">${ZH("今日宝藏城", "TODAY'S GEM")}</span><b>${cname(f)}</b><span>${h ? `${rankBadge(h)} · ${h.m.ph(f)}` : ""}</span></span><i aria-hidden="true">›</i></button>${gfCardHTML()}</div>`; }
   const hs = prideOf(c), h = hs[0], rr = rarity(c), mini = [["gold", c.month, ZH("每月可支配", "monthly")], ["ind", c.day, ZH("每天创造", "per day")], ["com", c.dpop, ZH("三年人口", "3-yr change")], ["food", c.forest, ZH("森林占比", "forest")], ["pop", c.popAny, ZH("常住人口", "people")]].filter(x => x[1] != null).slice(0, 3);
   const pp = M.person && D16.people && D16.people.people[M.person];
   return `<div class="m-handle" data-m="expand"></div><div class="m-sc">${pp ? `<div class="m-pline"><span>${ZH(`地图上是${escH(pp[0])}一生走过的城 · ${lifeStops(pp).length} 站`, `On the map: the cities of ${escH(pp[1] || pp[0])}'s life · ${lifeStops(pp).length} stops`)}</span><button class="btn ghost" data-m="person-back">${ZH("收起", "Clear")}</button></div>` : ""}
@@ -3875,12 +3888,12 @@ function mAlbumSheetHTML() { const provs = new Set(AL.got.map(id => id.slice(0, 
     <div class="m-sec"><h4>${ZH("成就", "Achievements")}<small>${ZH("凑齐一组解锁", "complete a set")}</small></h4><div class="m-achs">${achs().map(a => { const have = a.ids.filter(id => AL.got.includes(id)).length, done = AL.done.has(a.id); return `<div class="ach ${done ? "done" : ""}">${seal(a.seal)}<b>${ZH(a.zh, a.en)}</b><div style="display:grid;gap:3px"><div class="hbar"><i style="width:${have / a.ids.length * 100}%"></i></div><span class="n num">${have} / ${a.ids.length}${done ? ZH(" · 已成就", " · done") : ""}</span></div></div>`; }).join("")}</div></div>
     <div class="m-sec"><h4>${ZH("最近打卡", "Recent")}<small><button class="btn m-dex-more" data-m="dex">${ZH(`全部图鉴 ${AL.got.length}/${CITIES.length} ›`, `Full collection ›`)}</button></small></h4><div class="m-hand">${AL.got.slice(-8).reverse().map(id => `<div data-mgo="${id}" role="button" tabindex="0">${cardHTML(BYID.get(id), {})}</div>`).join("")}</div></div></div>`; }
 function mGuessHTML() { const seg = M.gseg || (G6.done && !GF.done ? "f" : "q");
-  if (seg === "f") return `<div class="m-title"><b>${ZH("今日古人", "Today's figure")}</b><span>${ZH(`第 ${gfDay()} 期`, `No. ${gfDay()}`)}</span></div>${gfSeg("f", "data-mgfseg")}${gfHTML(false)}`;
+  if (seg === "f") return `<div class="m-title"><b>${ZH("猜古人", "Guess who")}</b><span>${ZH(`第 ${gfDay()} 期`, `No. ${gfDay()}`)}</span></div>${gfSeg("f", "data-mgfseg")}${gfHTML(false)}`;
   if (!G6.qs) G6.qs = makeQs(dailySeed()); const q = G6.qs[G6.i], m = q.m, st = G6.picked != null, f = gqFmt(m), win = gwin(q), ok = G6.res[G6.i]; FMTS.gq6 = f;
   const dots = G6.qs.map((_, i) => { const r = G6.res[i]; return `<span class="gs-dot ${r === true ? "ok" : r === false ? "no" : i === G6.i ? "cur" : ""}" style="width:30px;height:30px">${r === true ? ZH("对", "✓") : r === false ? ZH("错", "✗") : i + 1}</span>`; }).join("");
   if (G6.done) { const sc = G6.res.filter(Boolean).length; return `<div class="m-title"><b>${ZH("今日猜城", "Today's quiz")}</b><span>${ZH("已完成", "done")}</span></div>${gfSeg("q", "data-mgfseg")}
     <div class="leaf" style="padding:22px;display:grid;gap:12px;justify-items:center;text-align:center"><span class="eyebrow">${ZH("今日成绩", "Today's score")}</span><div style="font:400 44px/1 var(--brush);color:var(--accent)">${ZH(["初出茅庐", "初出茅庐", "略知一二", "行万里路", "见多识广", "江山在胸"][sc], ["Just starting", "Just starting", "Getting there", "Well travelled", "Worldly", "Master"][sc])}</div><b class="num" style="font:900 24px/1 var(--serif)">${sc} / 5</b><div class="row5" style="display:flex;gap:6px">${dots}</div><span class="note">${ZH(`连对 ${G6.streak} · 最佳 ${G6.best} · 明天 0 点换新题`, `Streak ${G6.streak} · best ${G6.best} · new at midnight`)}</span>
-    <div class="m-next">${GF.done ? "" : `<button class="btn primary" data-mgfseg="f">${ZH("接着猜今日古人", "Next: today's figure")} ›</button>`}<button class="btn ${GF.done ? "primary" : ""}" data-m="share-quiz">${icon("i-share")}${ZH("晒战绩", "Share score")}</button><button class="btn" data-mgo="${q.a.id}">${ZH(`去打卡 ${cname(q.a)}`, `Visit ${cname(q.a)}`)}</button></div></div>`; }
+    <div class="m-next">${GF.done ? "" : `<button class="btn primary" data-mgfseg="f">${ZH("接着猜古人", "Next: guess who")} ›</button>`}<button class="btn ${GF.done ? "primary" : ""}" data-m="share-quiz">${icon("i-share")}${ZH("晒战绩", "Share score")}</button><button class="btn" data-mgo="${q.a.id}">${ZH(`去打卡 ${cname(q.a)}`, `Visit ${cname(q.a)}`)}</button></div></div>`; }
   const card = (c, side) => { const v = c[m.k], isW = side === win, chosen = st && G6.picked === side;
     return `<button class="gs-pick ${st ? (isW ? "win" : "lose") : ""}" data-m6pick="${side}" ${st ? "disabled" : ""} aria-label="${cname(c)}" style="position:relative">${cardHTML(c, { statsHTML: `<div class="hide">${gqIcon(m)}<span>${gqLab(m)}</span><b class="num"${st ? ` data-cu="${v}" data-cuf="gq6"` : ""}>${st ? f(v) : "？"}</b></div>` })}${chosen ? `<span class="stampmark ${ok ? "" : "ink"}" style="position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:4"><span class="seal stamp" style="--s:70px"><span style="font-size:32px">${ok ? ZH("对", "✓") : ZH("错", "✗")}</span></span></span>` : ""}</button>`; };
   const W = win === "a" ? q.a : q.b, L = win === "a" ? q.b : q.a;

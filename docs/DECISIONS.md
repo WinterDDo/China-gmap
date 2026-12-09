@@ -790,3 +790,11 @@
 - 谁定的：Claude（依据数据铁律；用户 2026-12-07 看过对照图说「可以」上线）；一轮独立复查补了济州和年份两处
 - 出处：会话 session_01DGeZrYwJ3H8M2EHHZtDnKK
 - 相关文件：explorations/design-freeze/build_people.py, explorations/design-freeze/index.html
+
+### 2026-12-09 · 今日古人改成地图上的浏览卡，猜谜退到猜城页
+- 决定：手机地图第一屏（没选城时）把「今日宝藏城」和「今日古人」做成两张同样大小的卡，点一下就去。今日古人卡只给人看：名字、朝代、生卒、一生走过几座城和一张路线小图，点开就是他的一生（地图上画路线）。「猜古人」留在猜城页，换成人选里隔半圈的另一位，卡片不剧透题目。第一屏只多读一份 16 KB 的 `data/daily.json`（`build_daily.py` 从 people.json 生成，人选规则只在这一处），不读 1.3 MB 的人物文件，点开一生时才读。
+- 为什么：用户 12-08 问这个能不能提高回访；Claude 的判断是作为题目帮助很小（第一次来的人看不到、没有站外提醒、用户不想让逛的人做题），推荐改成每天换一位的浏览卡。用户在决策卡上选「改成今日古人浏览卡」（12-09）。
+- 放弃了：照原样（只在猜城页里猜）上线；暂不上线。宝藏城原来的大红「去看看」按钮换成整张卡可点（两张卡并排一样大，小屏也放得下）。电脑版这次没加浏览卡，只有猜城页里的猜古人。
+- 谁定的：用户（12-09 决策卡）；做法 Claude
+- 出处：会话 session_01DGeZraTM62Kt2NpcVvAsSn
+- 相关文件：explorations/design-freeze/index.html, explorations/design-freeze/build_daily.py, tests/test_daily_figure.py, tools/build_site.py

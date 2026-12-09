@@ -168,7 +168,7 @@ function inspect() {
 }
 
 async function sheet(browser, rows, file) {
-  const img = f => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`;
+  const img = f => path.basename(f);   // 12-09: pictures by file name, not inlined (150 inlined screens crashed the page)
   const html = `<!doctype html><meta charset="utf-8"><style>
     body{margin:0;padding:20px;background:#e9e4d8;font:13px/1.4 sans-serif;color:#2b231d}
     h2{margin:18px 0 6px;font-size:16px} .row{display:flex;gap:12px;align-items:flex-start;overflow:hidden}
@@ -176,7 +176,8 @@ async function sheet(browser, rows, file) {
     figure.bad figcaption{color:#c0002f;font-weight:700} figure.bad img{outline:3px solid #ff0040}
   </style>${rows.map(r => `<h2>${r.label}</h2><div class="row">${r.cells.map(c => `<figure class="${c.fails ? 'bad' : ''}"><figcaption>${c.view}${c.fails ? ` · ${c.fails} 处问题` : ''}</figcaption><img src="${img(c.file)}"></figure>`).join('')}</div>`).join('')}`;
   const page = await browser.newPage({ viewport: { width: 1600, height: 800 } });
-  await page.setContent(html); await page.screenshot({ path: file, fullPage: true }); await page.close();
+  const htm = path.join(path.dirname(file), 'sheet.html'); fs.writeFileSync(htm, html);
+  await page.goto('file://' + htm, { waitUntil: 'load' }); await page.screenshot({ path: file, fullPage: true }); await page.close();
 }
 
 (async () => {
@@ -222,8 +223,8 @@ async function sheet(browser, rows, file) {
   results.sort(order);
   const rows = []; for (const r of results) { const k = `${r.state} · ${r.lang}`; let row = rows.find(x => x.k === k); if (!row) rows.push(row = { k, label: `${r.stateLabel}${r.lang === 'en' ? ' · EN' : ''}`, cells: [] });
     row.cells.push({ view: r.viewLabel, file: r.file, fails: r.problems.filter(p => p.level === 'fail').length }); }
-  await sheet(browser, rows, path.join(out, 'sheet.png'));
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(results.map(({ file, ...r }) => ({ ...r, file: path.relative(ROOT, file) })), null, 1));
+  await sheet(browser, rows, path.join(out, 'sheet.png'));
   await browser.close(); server.close();
 
   let fails = 0, warns = 0;
