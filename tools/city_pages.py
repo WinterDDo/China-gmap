@@ -32,7 +32,8 @@ SRC = os.path.join(ROOT, "explorations", "design-freeze", "data")
 SITE = "https://www.chinamap.app"
 # Anonymous visit counts. Two counters, both only on chinamap.app, so previews, the GitHub Pages copy and local checks
 # count nothing; neither uses cookies or stores or reads anything in the visitor's browser (that would need a consent
-# banner in Europe), so return visits are not counted.
+# banner in Europe). Since 2026-12-08 (owner) one exception: outside European time zones the browser keeps the day it
+# first came, so each page load can say how many days later it is (four buckets; see below and the about page).
 # 1. Vercel Web Analytics (owner, 2026-12-02): one page view per page load, sent by hand (the app keeps its views after "#",
 #    and automatic tracking would count every city opened as another view); the address goes without "?" and "#".
 #    Its free plan drops the actions (jsCount), which is why there is a second counter.
@@ -49,12 +50,24 @@ VISIT_COUNT = """<script>
   if (!/(^|\\.)chinamap\\.app$/.test(location.hostname)) return;
   var w = window, d = document, once = {}, seen = 0, h = "", p = location.pathname, m = /^\\/(?:zh|en)\\/(city|province|cities)\\b/.exec(p);
   var V = { v: 1, items: [], id: (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 16), ref: "direct", host: "",
-    page: p === "/" || p === "/index.html" ? "home" : m ? m[1] : /^\\/about/.test(p) ? "about" : "other", dev: w.innerWidth < 768 ? "m" : "d", steps: [] };
+    page: p === "/" || p === "/index.html" ? "home" : m ? m[1] : /^\\/about/.test(p) ? "about" : /^\\/world/.test(p) ? "world" : "other", dev: w.innerWidth < 768 ? "m" : "d", steps: [] };
   try { h = d.referrer ? new URL(d.referrer).hostname.replace(/^www\\./, "") : ""; } catch (x) { }
   if (h) V.ref = /(^|\\.)chinamap\\.app$/.test(h) ? "internal" : /(^|\\.)(google|bing|baidu|duckduckgo|yandex|sogou|so|sm|yahoo|ecosia|naver|startpage|qwant|search\\.brave)\\./.test(h + ".") ? "search"
     : /(^|\\.)(t\\.co|x\\.com|twitter\\.com|facebook\\.com|reddit\\.com|news\\.ycombinator\\.com|weibo\\.(com|cn)|zhihu\\.com|xiaohongshu\\.com|douban\\.com|v2ex\\.com|weixin\\.qq\\.com|linkedin\\.com|bilibili\\.com|threads\\.net|bsky\\.app|lobste\\.rs)$/.test(h) ? "social" : "other";
   try { var nav = performance.getEntriesByType("navigation")[0]; if (nav && nav.type !== "navigate") V.ref = "internal"; } catch (x) { }   // a reload or back/forward is not a new arrival
   if (V.ref !== "internal") V.host = h;
+  // return visits (owner, 2026-12-08): this browser keeps the day it first came ("jsatlas-first", a date and nothing else)
+  // and each page load says only which of four buckets it falls in. Nothing is kept or read in a European time zone
+  // (EU regions elsewhere and old zone aliases included).
+  try {
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "", t = new Date(), td = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+    if (tz && !/^(Europe|Atlantic|Arctic)\\/|^(Asia\\/(Nicosia|Famagusta)|Africa\\/Ceuta|Indian\\/(Reunion|Mayotte)|America\\/(Cayenne|Guadeloupe|Martinique|Marigot|St_Barthelemy)|CET|WET|EET|MET|GB|GB-Eire|Eire|Poland|Portugal|Iceland)$/.test(tz)) {
+      var f0 = localStorage.getItem("jsatlas-first");
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(f0 || "") || isNaN(Date.parse(f0))) { f0 = td; localStorage.setItem("jsatlas-first", td); }
+      var ago = Math.round((Date.parse(td) - Date.parse(f0)) / 864e5);
+      V.ret = ago < 1 ? "d1" : ago < 7 ? "d7" : ago < 30 ? "d30" : "d30p";
+    }
+  } catch (x) { }
   var on = 0, t0 = 0;                    // milliseconds the page has been on screen
   function send() {
     if (!seen || !navigator.sendBeacon) return;
@@ -71,8 +84,8 @@ VISIT_COUNT = """<script>
   w.addEventListener("pagehide", send);
   w.va = w.va || function () { (w.vaq = w.vaq || []).push(arguments); };
   w.va("beforeSend", function (e) { e.url = String(e.url).split(/[?#]/)[0]; return e; });
-  // what was opened: "c:330100" a city, "v:33" a province, "p:3767" a person (CBDB id); at most 30 per page load
-  w.jsItem = function (k, id) { var t = k + ":" + id; if (/^(c:\\d{6}|v:\\d{2}|p:\\d{1,8})$/.test(t) && V.items.length < 30 && V.items.indexOf(t) < 0) V.items.push(t); };   // same shape as the server's, so one odd id never drops the whole record
+  // what was opened: "c:330100" a city, "v:33" a province, "p:3767" a person (CBDB id), "n:JP" a vote for the next country; at most 30 per page load
+  w.jsItem = function (k, id) { var t = k + ":" + id; if (/^(c:\\d{6}|v:\\d{2}|p:\\d{1,8}|n:[A-Z]{2})$/.test(t) && V.items.length < 30 && V.items.indexOf(t) < 0) V.items.push(t); };   // same shape as the server's, so one odd id never drops the whole record
   m = /^\\/(?:zh|en)\\/(city|province)\\/(\\d+)/.exec(p); if (m) w.jsItem(m[1] === "city" ? "c" : "v", m[2]);
   w.jsCount = function (n) { if (once[n]) return; once[n] = 1; w.va("event", { name: n }); V.steps.push(n); send(); };
   d.addEventListener("click", function (e) {

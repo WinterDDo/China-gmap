@@ -32,7 +32,7 @@ def test_a_good_record_keeps_only_what_the_about_page_lists():
     row = clean(GOOD)
     assert row == {"id": GOOD["id"], "page": "city", "lang": "en", "ref": "search", "host": "google.com",
                    "dev": "m", "country": "DE", "steps": ["city", "map"], "seq": ["map", "city"], "secs": 42,
-                   "items": []}
+                   "items": [], "ret": ""}
     assert clean(json.dumps(GOOD))["id"] == GOOD["id"]                    # sendBeacon sends it as text
 
 
@@ -64,17 +64,18 @@ def test_the_server_knows_every_action_and_page_the_pages_send():
     src = (API / "_visit.js").read_text(encoding="utf-8")
     steps = set(re.search(r"const STEPS = \[(.*?)\]", src).group(1).replace('"', "").replace(" ", "").split(","))
     app = (ROOT / "explorations/design-freeze/index.html").read_text(encoding="utf-8")
+    app += (ROOT / "tools/site/world.html").read_text(encoding="utf-8")          # the world preview's vote
     sent = set(re.findall(r'jsCount\("(\w+)"\)', app + city_pages.VISIT_COUNT)) | {"city", "pk"}
     sent |= set(re.search(r"\((archive\|[\w|]+)\)", city_pages.VISIT_COUNT).group(1).split("|")) - {"duel"}
     assert sent == steps, sent ^ steps
     pages = set(re.search(r"const PAGES = \[(.*?)\]", src).group(1).replace('"', "").replace(" ", "").split(","))
-    assert {"home", "city", "province", "cities", "about", "other"} == pages
+    assert {"home", "city", "province", "cities", "about", "world", "other"} == pages
 
 
-def test_what_was_opened_is_kept_only_as_city_province_and_person_codes():
-    items = ["c:330100", "v:33", "p:3767"]
+def test_what_was_opened_is_kept_only_as_city_province_and_person_codes_and_a_country_vote():
+    items = ["c:330100", "v:33", "p:3767", "n:JP"]
     assert clean({**GOOD, "items": items})["items"] == items
-    for bad in (["c:3301"], ["x:330100"], ["p:abc"], ["c:330100 "], [330100], "c:330100", ["c:330100"] * 31):
+    for bad in (["c:3301"], ["x:330100"], ["p:abc"], ["c:330100 "], [330100], "c:330100", ["c:330100"] * 31, ["n:jp"], ["n:JPN"]):
         assert clean({**GOOD, "items": bad}) is None, bad
 
 
@@ -125,3 +126,25 @@ def test_only_the_owners_signed_cookie_gets_in():
 def test_sign_in_is_off_until_github_is_set_up():
     out = auth("""process.env.GITHUB_CLIENT_SECRET = ""; process.stdout.write(JSON.stringify({ s: A.secret() }));""")
     assert out["s"] is None
+
+
+def test_return_visits_are_four_buckets_and_never_from_europe():
+    # owner, 2026-12-08: the browser says only how many days since it first came, in four buckets
+    for r in ("d1", "d7", "d30", "d30p"):
+        assert clean({**GOOD, "ret": r}, {"x-vercel-ip-country": "US"})["ret"] == r
+        assert clean({**GOOD, "ret": r}, {"x-vercel-ip-country": "FR"})["ret"] == ""      # the EEA, UK and CH: never kept
+        assert clean({**GOOD, "ret": r}, {"x-vercel-ip-country": "GB"})["ret"] == ""
+    assert clean({**GOOD, "ret": ""}, {"x-vercel-ip-country": "CN"})["ret"] == ""
+    for bad in ("2026-12-08", "d2", 7, ["d1"], "D1"):
+        assert clean({**GOOD, "ret": bad}) is None, bad                                    # a date or anything else: dropped whole
+    page = city_pages.VISIT_COUNT
+    tz = re.search(r"if \(tz && !(/.*?/)\.test\(tz\)\)", page).group(1)
+    js = f"const re = {tz}; process.stdout.write(JSON.stringify(['Europe/Berlin','Asia/Nicosia','Africa/Ceuta','Indian/Reunion','America/Martinique','CET','GB','Atlantic/Canary','Asia/Shanghai','America/New_York','Asia/Tokyo'].map(z => re.test(z))))"
+    if shutil.which("node"):
+        assert json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout) == [True] * 8 + [False] * 3
+    assert "isNaN(Date.parse(f0))" in page                                                 # a broken stored date starts over
+    assert clean({**GOOD, "ret": "d7"}, {"x-vercel-ip-country": "RE"})["ret"] == ""       # EU regions overseas too
+    src = (API / "_visit.js").read_text(encoding="utf-8")
+    assert set(re.findall(r'"(d1|d7|d30p?)"', page)) == set(re.search(r"const RETS = \[(.*?)\]", src).group(1).replace('"', "").replace(" ", "").split(","))
+    app = (ROOT / "explorations/design-freeze/index.html").read_text(encoding="utf-8")
+    assert 'localStorage.removeItem("jsatlas-first")' in app                             # 清除本机数据 deletes it too

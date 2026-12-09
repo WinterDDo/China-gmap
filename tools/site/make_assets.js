@@ -2,7 +2,7 @@
 // The share picture and the PNG icons, made once from the real site and kept here (Vercel's build has no browser).
 //
 //   python3 tools/build_site.py /tmp/site            (with fonts)
-//   node tools/site/make_assets.js /tmp/site         -> tools/site/og.png, favicon-48.png, apple-touch-icon.png
+//   node tools/site/make_assets.js /tmp/site         -> tools/site/og.png, favicon-48.png, apple-touch-icon.png, icon-*.png
 //
 // favicon.svg is the seal: 图 over 鉴, glyph outlines of Ma Shan Zheng (SIL OFL 1.1) on cinnabar. og.png is the national
 // map in site mode (1440 × 900, controls hidden, the whole country and the South China Sea inset, nothing drawn over the
@@ -33,6 +33,14 @@ server.listen(0, async () => {
   await ic.setContent(`<body style="margin:0"><div id="i" style="width:180px;height:180px;background:#b23a2b"><img src="${base}/favicon.svg" width="180" height="180" style="display:block"></div></body>`);
   await ic.waitForFunction(() => document.querySelector('img').complete);
   await ic.locator('#i').screenshot({ path: path.join(here, 'apple-touch-icon.png') });
+  // the home-screen icons a phone asks the web app manifest for (2026-12-05): 192 and 512 px, square; "maskable" keeps
+  // the seal's glyphs inside the middle 70 %, so a phone that cuts the icon into a circle or a squircle cuts only red
+  for (const [f, px, k] of [['icon-192.png', 192, 1], ['icon-512.png', 512, 1], ['icon-maskable-512.png', 512, .72]]) {
+    await ic.setViewportSize({ width: px, height: px });
+    await ic.setContent(`<body style="margin:0"><div id="i" style="width:${px}px;height:${px}px;background:#b23a2b;display:grid;place-items:center"><img src="${base}/favicon.svg" width="${Math.round(px * k)}" height="${Math.round(px * k)}" style="display:block"></div></body>`);
+    await ic.waitForFunction(() => document.querySelector('img').complete);
+    await ic.locator('#i').screenshot({ path: path.join(here, f) });
+  }
 
   // the whole country with the South China Sea inset, as a first-time visitor sees it once the first screen is dismissed;
   // the controls are hidden, nothing is drawn over the map (a share card must not cut or cover any part of it)
@@ -64,5 +72,5 @@ server.listen(0, async () => {
   await og.screenshot({ path: out });
   await browser.close(); server.close();
   execFileSync('python3', ['-c', 'import sys; from PIL import Image; im = Image.open(sys.argv[1]).convert("RGB"); im.quantize(128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(sys.argv[1], optimize=True)', out]);
-  for (const f of ['og.png', 'favicon-48.png', 'apple-touch-icon.png']) console.log(f, fs.statSync(path.join(here, f)).size, 'bytes');
+  for (const f of ['og.png', 'favicon-48.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) console.log(f, fs.statSync(path.join(here, f)).size, 'bytes');
 });

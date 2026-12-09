@@ -1,0 +1,423 @@
+{
+ "about": "Made-up test data in the shape of a Wikidata answer: not facts.",
+ "endpoint": "test",
+ "fetched": "2026-12-05",
+ "licence": "test",
+ "queries": {},
+ "answers": {
+  "stops": {
+   "results": {
+    "bindings": [
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P19"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-a"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1"
+      },
+      "en": {
+       "type": "literal",
+       "value": "Town A"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "zh": {
+       "type": "literal",
+       "value": "甲镇"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.6 51.5)"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-b"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q2"
+      },
+      "en": {
+       "type": "literal",
+       "value": "City B"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.3 52.1)"
+      },
+      "start": {
+       "type": "literal",
+       "value": "1869-01-01T00:00:00Z"
+      },
+      "startP": {
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "type": "literal",
+       "value": "1873-01-01T00:00:00Z"
+      },
+      "endP": {
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-c"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q3"
+      },
+      "en": {
+       "type": "literal",
+       "value": "City C"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.8 43.7)"
+      },
+      "start": {
+       "type": "literal",
+       "value": "1888-01-01T00:00:00Z"
+      },
+      "startP": {
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "type": "literal",
+       "value": "1889-01-01T00:00:00Z"
+      },
+      "endP": {
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-d"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q4"
+      },
+      "en": {
+       "type": "literal",
+       "value": "City D"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(2.35 48.86)"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-e"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q55"
+      },
+      "en": {
+       "type": "literal",
+       "value": "Country E"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "true"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(5.0 52.0)"
+      },
+      "start": {
+       "type": "literal",
+       "value": "1880-01-01T00:00:00Z"
+      },
+      "startP": {
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-f"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q6"
+      },
+      "en": {
+       "type": "literal",
+       "value": "Place F"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "type": "literal",
+       "value": "1885-01-01T00:00:00Z"
+      },
+      "startP": {
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-g"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q7"
+      },
+      "en": {
+       "type": "literal",
+       "value": "City G"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(5.5 51.4)"
+      },
+      "start": {
+       "type": "literal",
+       "value": "1880-01-01T00:00:00Z"
+      },
+      "startP": {
+       "type": "literal",
+       "value": "8"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-h"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q8"
+      },
+      "en": {
+       "type": "literal",
+       "value": "Village H"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(2.17 49.07)"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-i"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q8"
+      },
+      "en": {
+       "type": "literal",
+       "value": "Village H"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(2.17 49.07)"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-j"
+      },
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q9"
+      },
+      "en": {
+       "type": "literal",
+       "value": "City J"
+      },
+      "isCountry": {
+       "type": "literal",
+       "value": "false"
+      },
+      "coord": {
+       "type": "literal",
+       "value": "Point(4.4 50.4)"
+      },
+      "start": {
+       "type": "literal",
+       "value": "1879-01-01T00:00:00Z"
+      },
+      "startP": {
+       "type": "literal",
+       "value": "9"
+      }
+     }
+    ]
+   }
+  },
+  "people": {
+   "results": {
+    "bindings": [
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "en": {
+       "type": "literal",
+       "value": "Vincent van Gogh"
+      },
+      "zh": {
+       "type": "literal",
+       "value": "文森特·梵高"
+      },
+      "descEn": {
+       "type": "literal",
+       "value": "Dutch painter"
+      },
+      "born": {
+       "type": "literal",
+       "value": "1853-01-01T00:00:00Z"
+      },
+      "bornP": {
+       "type": "literal",
+       "value": "11"
+      },
+      "died": {
+       "type": "literal",
+       "value": "1890-01-01T00:00:00Z"
+      },
+      "diedP": {
+       "type": "literal",
+       "value": "11"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Vincent_van_Gogh"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

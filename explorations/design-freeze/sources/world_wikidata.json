@@ -1,0 +1,4508 @@
+{
+ "endpoint": "https://query.wikidata.org/sparql",
+ "fetched": "2026-12-07",
+ "licence": "Wikidata, CC0 1.0",
+ "queries": {
+  "stops": "SELECT ?person ?prop ?st ?place ?en ?zh ?coord ?start ?startP ?end ?endP ?when ?whenP ?isCountry WHERE {\n  VALUES ?person { wd:Q5582 wd:Q254 wd:Q937 wd:Q1035 wd:Q255 wd:Q7186 }\n  VALUES (?prop ?p ?ps) { (\"P19\" p:P19 ps:P19) (\"P551\" p:P551 ps:P551) (\"P937\" p:P937 ps:P937) (\"P20\" p:P20 ps:P20) (\"P119\" p:P119 ps:P119) }\n  ?person ?p ?st . ?st ?ps ?place .\n  ?st wikibase:rank ?rank . FILTER(?rank != wikibase:DeprecatedRank)\n  OPTIONAL { ?st pqv:P580 [ wikibase:timeValue ?start; wikibase:timePrecision ?startP ] }\n  OPTIONAL { ?st pqv:P582 [ wikibase:timeValue ?end; wikibase:timePrecision ?endP ] }\n  OPTIONAL { ?st pqv:P585 [ wikibase:timeValue ?when; wikibase:timePrecision ?whenP ] }\n  OPTIONAL { ?place wdt:P625 ?coord }\n  OPTIONAL { ?place rdfs:label ?en0 FILTER(LANG(?en0) = \"en\") }\n  OPTIONAL { ?place rdfs:label ?en1 FILTER(LANG(?en1) = \"mul\") }\n  BIND(COALESCE(?en0, ?en1) AS ?en)\n  OPTIONAL { ?place rdfs:label ?zh0 FILTER(LANG(?zh0) = \"zh-hans\") }\n  OPTIONAL { ?place rdfs:label ?zh1 FILTER(LANG(?zh1) = \"zh-cn\") }\n  OPTIONAL { ?place rdfs:label ?zh2 FILTER(LANG(?zh2) = \"zh\") }\n  BIND(COALESCE(?zh0, ?zh1, ?zh2) AS ?zh)\n  BIND(EXISTS { VALUES ?c { wd:Q6256 wd:Q3624078 wd:Q7275 } ?place wdt:P31 ?c } AS ?isCountry)\n}",
+  "people": "SELECT ?person ?en ?zh ?descEn ?descZh ?born ?bornP ?died ?diedP ?enwiki ?zhwiki WHERE {\n  VALUES ?person { wd:Q5582 wd:Q254 wd:Q937 wd:Q1035 wd:Q255 wd:Q7186 }\n  OPTIONAL { ?person rdfs:label ?en0 FILTER(LANG(?en0) = \"en\") }\n  OPTIONAL { ?person rdfs:label ?en1 FILTER(LANG(?en1) = \"mul\") }\n  BIND(COALESCE(?en0, ?en1) AS ?en)\n  OPTIONAL { ?person rdfs:label ?zh0 FILTER(LANG(?zh0) = \"zh-hans\") }\n  OPTIONAL { ?person rdfs:label ?zh1 FILTER(LANG(?zh1) = \"zh-cn\") }\n  OPTIONAL { ?person rdfs:label ?zh2 FILTER(LANG(?zh2) = \"zh\") }\n  BIND(COALESCE(?zh0, ?zh1, ?zh2) AS ?zh)\n  OPTIONAL { ?person schema:description ?descEn FILTER(LANG(?descEn) = \"en\") }\n  OPTIONAL { ?person schema:description ?descZh0 FILTER(LANG(?descZh0) = \"zh-hans\") }\n  OPTIONAL { ?person schema:description ?descZh1 FILTER(LANG(?descZh1) = \"zh-cn\") }\n  OPTIONAL { ?person schema:description ?descZh2 FILTER(LANG(?descZh2) = \"zh\") }\n  BIND(COALESCE(?descZh0, ?descZh1, ?descZh2) AS ?descZh)\n  OPTIONAL { ?person p:P569/psv:P569 [ wikibase:timeValue ?born; wikibase:timePrecision ?bornP ] }\n  OPTIONAL { ?person p:P570/psv:P570 [ wikibase:timeValue ?died; wikibase:timePrecision ?diedP ] }\n  OPTIONAL { ?enwiki schema:about ?person; schema:isPartOf <https://en.wikipedia.org/> }\n  OPTIONAL { ?zhwiki schema:about ?person; schema:isPartOf <https://zh.wikipedia.org/> }\n}"
+ },
+ "answers": {
+  "stops": {
+   "head": {
+    "vars": [
+     "person",
+     "prop",
+     "st",
+     "place",
+     "en",
+     "zh",
+     "coord",
+     "start",
+     "startP",
+     "end",
+     "endP",
+     "when",
+     "whenP",
+     "isCountry"
+    ]
+   },
+   "results": {
+    "bindings": [
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q64"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-5FEDB28F-5810-490E-9258-301C36E95BB6"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(13.383333333 52.516666666)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1914-04-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1933-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Berlin"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "柏林"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q70"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-862B872E-0986-4E1F-BCB5-67EA892B0E21"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(7.44743 46.94798)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1902-06-16T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1909-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Bern"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "伯尔尼"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q72"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-26125040-4339-417b-cd07-1f0722f2f35d"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(8.541111111 47.374444444)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1912-10-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1914-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Zurich"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "苏黎世"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q72"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-1DBF6E45-7D71-496F-AADE-ABB4FB5F074F"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(8.541111111 47.374444444)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1909-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1911-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Zurich"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "苏黎世"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q84"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-bc5847d3-41b0-aa8a-eb6c-00b1039fbc9b"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-0.1275 51.507222222)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1873-11-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1875-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "London"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "伦敦"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q7186-f52e4578-433c-8fb8-2ed9-64d9324c2168"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q7186"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.352222222 48.856666666)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1891-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Paris"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "巴黎"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-91741f61-427d-cc1e-0ef3-7b439655071d"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.352222222 48.856666666)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1886-02-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Paris"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "巴黎"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1888-02-21T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q90"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-51194f77-43a5-f896-244b-b7345ec3e45c"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.352222222 48.856666666)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1875-04-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Paris"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "巴黎"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1876-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q239"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-3188425a-4244-19f6-7b56-bd556197f598"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.351666666 50.846666666)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1880-10-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1881-04-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Brussels"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "布鲁塞尔"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q270"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q7186-2D56F760-BC14-4DFD-B842-B3F2ACB3455F"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q7186"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P19"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(21.011111111 52.23)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Warsaw"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "华沙"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q270"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q7186-4E29EA07-9442-435B-94CC-7C57D556096A"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q7186"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(21.011111111 52.23)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Warsaw"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "华沙"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1867-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1891-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q586"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q255-D5455C77-4E5A-4B45-B428-6AA03A8EFD55"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(7.102222222 50.735277777)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Bonn"
+      },
+      "zh": {
+       "xml:lang": "zh-cn",
+       "type": "literal",
+       "value": "波恩"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q586"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q255-D099068E-5F72-46F8-9FC2-877CB9BF2FB7"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P19"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(7.102222222 50.735277777)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Bonn"
+      },
+      "zh": {
+       "xml:lang": "zh-cn",
+       "type": "literal",
+       "value": "波恩"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q727"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-c0f58941-43a9-6b5d-2285-ab1f987df0ac"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.883333333 52.366666666)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1877-05-09T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1878-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Amsterdam"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "阿姆斯特丹"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1085"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-B42B39CD-B046-4D84-AF15-C6FC03B1CBFF"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(14.421388888 50.0875)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1911-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1912-10-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Prague"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "布拉格"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1726"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-3B8DA1A3-81A3-4A42-AA52-B83DE77FF254"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(11.575 48.1375)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Munich"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "慕尼黑"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1741"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q255-CBBD3D63-0F8C-41BE-98E1-800D4AC70208"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.3725 48.208333333)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Vienna"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "维也纳"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1741"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q255-4B30578F-31AD-4538-AA51-000C87A26D15"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.3725 48.208333333)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Vienna"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "维也纳"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1741"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q254-5A85B5F7-174A-4A9F-8D82-BFE0CCE3FF96"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.3725 48.208333333)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Vienna"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "维也纳"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1741"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q254-38fe4a80-43d6-6a03-164c-f4bd71cb5eb5"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.3725 48.208333333)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Vienna"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "维也纳"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q3012"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q937-B3E7F30F-C43D-435D-9EA3-266983130FB1"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P19"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(9.991111111 48.398611111)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ulm"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "乌尔姆"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5933"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q1035-E349ACAF-9BE1-4E1C-B60D-723D505A4F53"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1035"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-0.127367 51.4994)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Westminster Abbey"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "威斯敏斯特教堂"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q9009"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-61f1859b-4722-e623-53dd-8ad8b58836d8"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(8.63386 47.69653)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Schaffhausen"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "沙夫豪森"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1901-09-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1902-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q9833"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-34ed28a2-4fad-d028-fa35-b305bc1c35b0"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.6356 51.5706)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1881-04-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1881-12-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Etten-Leur"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "埃滕-勒爾"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q9833"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-ee39e1c1-4bb5-a7e5-871e-b04dbc201333"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.6356 51.5706)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Etten-Leur"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "埃滕-勒爾"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "when": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1876-01-01T00:00:00Z"
+      },
+      "whenP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q9871"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-d7cf0df7-44c9-aa30-baa8-d2292dcc9412"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(5.0911 51.5572)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1866-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1868-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Tilburg"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "蒂尔堡"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q9883"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q5582-E1249ED2-64CE-458D-938C-847162F520F4"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P19"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.66 51.4703)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Zundert"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "津德尔特"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q12892"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-cc53ef41-4d4a-4be1-7e00-38ca576117fc"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.399722222 51.221111111)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1885-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1886-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Antwerp"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "安特卫普"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q14641"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-9F3FB329-C5E9-436E-99BC-52F584FE5876"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(6.9 52.783333333)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Emmen"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "埃門"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q26421"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-377b544f-470d-cb76-868f-810eea77aca8"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.678333333 51.795833333)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1877-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1877-04-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Dordrecht"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "多德雷赫特"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q34713"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q254-d0d9bdb0-4004-37c7-7415-2b05d1ba4b68"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(13.045 47.8)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Salzburg"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "萨尔茨堡"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q34713"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q254-060A2972-E36D-4444-B985-20D85B24EBE5"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P19"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(13.045 47.8)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Salzburg"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "萨尔茨堡"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q36600"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-5bd80dc7-4146-e886-bca0-4004c13d1058"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.31 52.08)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1869-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1873-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "The Hague"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "海牙"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q36600"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-14c77080-43b1-4549-ee50-a3ffca860419"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.31 52.08)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1881-12-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1883-09-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "The Hague"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "海牙"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q48292"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-c125832e-4c52-8b88-897a-633c1da645f2"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.628611111 43.676944444)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1888-02-21T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1889-05-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Arles"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "阿尔勒"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q81137"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q254-B33979C9-DB4C-46F0-AFAF-8BDE9962912B"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(17.250833333 49.593888888)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Olomouc"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "奥洛穆茨"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q138518"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-68B67BB3-2268-4CE5-B968-0F2AAC9272A7"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-74.656944444 40.352222222)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Princeton"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "普林斯顿"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q138518"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-280ea2e9-4613-29a2-9eaf-b5150af990c0"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-74.656944444 40.352222222)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Princeton"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "普林斯顿"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q138518"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q937-0C41B0BF-DB5D-49B3-A1BC-974CA2545A23"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-74.656944444 40.352222222)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Princeton"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "普林斯顿"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q143762"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-a3f8e3da-42c0-6c69-3aef-5f79d5c6d472"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-75.2791 41.939)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Delaware River"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "特拉华河"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q143762"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-a3f8e3da-42c0-6c69-3aef-5f79d5c6d472"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-75.5288 39.4326)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Delaware River"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "特拉华河"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q153516"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-4f5b3441-442d-ef91-e5c4-0e1a5df273b7"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(5.55 51.466666666)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1883-12-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1885-11-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Nuenen"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "纽南"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q182920"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-cf5fcdd4-408a-4936-7d81-90dc11b522e6"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(3.83333333 50.43333333)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1878-11-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1879-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Borinage"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "博里纳日"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q188856"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q7186-1F288240-910A-4685-84D7-77EEBCB1649B"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q7186"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.3461054 48.846198)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1995-04-20T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Panthéon"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "先贤祠"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q201970"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q1035-9338F6BC-BFE9-4DC4-B737-B9A6E995EE5B"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1035"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-2.754444444 52.708055555)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Shrewsbury"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "什鲁斯伯里"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q201970"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q1035-10C092CA-5EC8-4EC8-9E12-29CCBAEA2422"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1035"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P19"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-2.754444444 52.708055555)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Shrewsbury"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "什鲁斯伯里"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q208012"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-c4d3cd12-4a50-d4d1-d053-b64ed1343e1f"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(6.466666666 52.716666666)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Hoogeveen"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "霍赫芬"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1883-09-11T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1883-10-02T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q212406"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-EEE1EE20-4D0E-4786-AA4B-B4A653C7A5A2"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.174166666 49.071666666)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Auvers-sur-Oise"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "瓦兹河畔欧韦尔"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q212406"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-63d68c68-4707-ff57-87fa-cb37a8390b96"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.174166666 49.071666666)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Auvers-sur-Oise"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "瓦兹河畔欧韦尔"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1890-05-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1890-07-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q221507"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-01a0d658-44b6-e2a6-aab2-dc19eca53c8f"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.831666666 43.789444444)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1889-05-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1890-05-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Saint-Rémy-de-Provence"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "普罗旺斯地区圣雷米"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q240744"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q255-1c1de225-4700-1be5-d9fc-9aa821db5e5d"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.43808 48.15072)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1888-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Vienna Central Cemetery"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "维也纳中央公墓"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q277965"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q255-5f975788-4a31-cf84-5901-073a1a7594f4"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.283055555 48.085555555)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Mödling"
+      },
+      "zh": {
+       "xml:lang": "zh-cn",
+       "type": "literal",
+       "value": "默德灵"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q318084"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q255-123c83e0-4ea0-2dea-5558-5f963391c32d"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(7.10139 50.7369)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Beethoven House"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "貝多芬之家"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q334199"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-1d9068ec-4c23-70e1-1fcf-45ea6160bd23"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(4.835159 43.776668)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1889-05-03T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1890-05-16T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Monastery of Saint-Paul-de-Mausole"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "聖保羅精神病院"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q390003"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-576078b8-437c-7b9e-ad1b-4ac16439d20a"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(7.44997 46.94767)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1903-10-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1905-05-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Einsteinhaus"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "爱因斯坦之家"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q486450"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q255-8f79b081-47ac-2853-c134-c2aa238e3cc6"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.234444444 48.0075)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Baden"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "维也纳巴登"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q695321"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q254-5556ACD7-A6DB-4435-BB0C-5C53BA08ED45"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.401666666 48.182777777)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "St. Marx Cemetery"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "圣马克思墓地"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q736439"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-2eec99b7-449d-9d26-67fc-e312dcfe4848"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(1.404030555 51.343911111)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1876-04-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1876-12-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ramsgate"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "拉姆斯盖特"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q902624"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-0fba0628-4ed9-f8bf-9088-1e2c53edd4fd"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-77.053402 39.008804)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "National Museum of Health and Medicine"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "美国国家卫生与医学博物馆"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q942842"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-891EA76A-93E7-49FC-A9D1-2784E999DA72"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(14.405556 50.075278)"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1911-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Smíchov"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "斯米霍夫"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q2269644"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-c87957a0-4c4b-799b-2df7-f37a7700f7d8"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(3.9206652 50.436171)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Cuesmes"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "屈埃姆"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q2412935"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q1035-f7aa0afd-463f-234e-4310-e571e9e69474"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1035"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-2.76334 52.7128)"
+      },
+      "en": {
+       "xml:lang": "mul",
+       "type": "literal",
+       "value": "The Mount"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "芒特莊園"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q2412935"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q1035-9CF1B3CF-A7AC-4C3A-9327-F84FD74971BF"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1035"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P19"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(-2.76334 52.7128)"
+      },
+      "en": {
+       "xml:lang": "mul",
+       "type": "literal",
+       "value": "The Mount"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "芒特莊園"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q3038318"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q1035-f1edfa3a-4a37-df43-6dc3-b936776664c8"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1035"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(0.053333 51.331389)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Down House"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "達爾文故居"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q3327039"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q254-8f832627-4e03-a81b-46af-3ab4abbeef6a"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(13.04333333 47.8)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Mozart's birthplace"
+      },
+      "zh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "莫扎特出生地"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q464344"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-af167d49-49ce-e4e5-7167-5a6ce897952e"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(12.9953 52.3472)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Caputh"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1309294"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q937-2bcc3000-4b64-0562-be8c-ad8225e41752"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(13.0141 52.35)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Einsteinhaus Caputh"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1929-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1932-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q2364887"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/q7186-0DD0CE41-75EA-4A7E-8754-D7E45F8BBDD5"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q7186"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(6.715230061 45.939223821)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Sancellemoz"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q2972561"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q7186-9a040705-4d68-fa0a-a105-bd9fafc89853"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q7186"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.2838 48.77973)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Cemetery Sceaux"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1934-07-06T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1995-04-20T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q3280282"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-7a4ca9d4-4cb4-166d-0e6c-7a4ce10538ad"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P551"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(3.92527778 50.44138889)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Maison Van Gogh"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1879-08-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1880-10-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q3280282"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-44a12de0-4341-0769-9cf9-c8a964df2a55"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(3.92527778 50.44138889)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Maison Van Gogh"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1879-08-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1880-10-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "10"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q4819026"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-8ea7cad7-468d-1fda-f0c0-023e5de2eab5"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.17151 49.07069)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Auberge Ravoux"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q15883237"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-691312fa-421d-e8e3-d5de-9b75d3b9048f"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P937"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(6.849722222 52.715833333)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Van Gogh House"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1883-10-02T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1883-12-04T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q38103979"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q255-8ad8ce0a-44c7-d914-da23-d791bca0954b"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.349424 48.232289)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Cemetery Währinger Park"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      },
+      "start": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-01-01T00:00:00Z"
+      },
+      "startP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "end": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1888-01-01T00:00:00Z"
+      },
+      "endP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q40927973"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q255-924d5d07-4a66-e52b-e045-aff17ecad49a"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.440122222 48.152005555)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "grave of Ludwig van Beethoven"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q62596187"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-e0af29e7-4345-d546-a140-fe4585b4d4b7"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.17904 49.07481)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Auvers-Sur-Oise Communal Cemetery"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q101412411"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q5582-8a71b959-4370-8dda-73fe-31bf75ea1f25"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P119"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(2.178953055 49.075316111)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "tomb of Vincent and Theo van Gogh"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q106194288"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q254-1e80967a-4323-136a-e948-665dd5a3bc05"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.372936 48.206879)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Rauhensteingasse"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     },
+     {
+      "place": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q106194288"
+      },
+      "st": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/statement/Q254-1e80967a-4323-136a-e948-665dd5a3bc05"
+      },
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "prop": {
+       "type": "literal",
+       "value": "P20"
+      },
+      "coord": {
+       "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+       "type": "literal",
+       "value": "Point(16.372354 48.205796)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Rauhensteingasse"
+      },
+      "isCountry": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+       "type": "literal",
+       "value": "false"
+      }
+     }
+    ]
+   }
+  },
+  "people": {
+   "head": {
+    "vars": [
+     "person",
+     "en",
+     "zh",
+     "descEn",
+     "descZh",
+     "born",
+     "bornP",
+     "died",
+     "diedP",
+     "enwiki",
+     "zhwiki"
+    ]
+   },
+   "results": {
+    "bindings": [
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q254"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E6%B2%83%E5%B0%94%E5%A4%AB%E5%86%88%C2%B7%E9%98%BF%E7%8E%9B%E5%A4%9A%E4%BC%8A%E6%96%AF%C2%B7%E8%8E%AB%E6%89%8E%E7%89%B9"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1791-12-05T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1756-01-27T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Austrian composer of the Classical period (1756–1791)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Wolfgang Amadeus Mozart"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "沃尔夫冈·阿玛多伊斯·莫扎特"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "欧洲古典主义音乐作曲家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-01-01T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-12-16T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-03-26T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-12-16T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-03-26T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-12-16T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-01-01T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-01-01T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-03-26T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-01-01T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-03-26T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-01-01T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-01-01T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-12-17T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-03-26T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-12-17T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q255"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E8%B7%AF%E5%BE%B7%E7%BB%B4%E5%B8%8C%C2%B7%E8%8C%83%C2%B7%E8%B4%9D%E5%A4%9A%E8%8A%AC"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Ludwig_van_Beethoven"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1827-03-26T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1770-12-17T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German composer (1770-1827)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Ludwig van Beethoven"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "路德维希·范·贝多芬"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "德意志作曲家、钢琴演奏家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q937"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%B0%94%E4%BC%AF%E7%89%B9%C2%B7%E7%88%B1%E5%9B%A0%E6%96%AF%E5%9D%A6"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Albert_Einstein"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1955-04-18T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1879-03-14T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "German-born theoretical physicist (1879–1955)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Albert Einstein"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "阿尔伯特·爱因斯坦"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "犹太裔美国物理学家，相对论的创立者"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q7186"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E7%8E%9B%E4%B8%BD%C2%B7%E5%B1%85%E9%87%8C"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Marie_Curie"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1934-07-04T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1867-11-07T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Polish-born French physicist and chemist (1867–1934)"
+      },
+      "en": {
+       "xml:lang": "mul",
+       "type": "literal",
+       "value": "Marie Curie"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "玛丽·居里"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "波兰裔法国籍物理学家、化学家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q5582"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E6%96%87%E6%A3%AE%E7%89%B9%C2%B7%E6%A2%B5%E9%AB%98"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Vincent_van_Gogh"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1890-07-29T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1853-03-30T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Dutch painter (1853–1890)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Vincent van Gogh"
+      },
+      "zh": {
+       "xml:lang": "zh-cn",
+       "type": "literal",
+       "value": "文森特·梵高"
+      },
+      "descZh": {
+       "xml:lang": "zh",
+       "type": "literal",
+       "value": "後印象派荷蘭藝術家（1853－1890）"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1035"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E6%9F%A5%E5%B0%94%E6%96%AF%C2%B7%E8%BE%BE%E5%B0%94%E6%96%87"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Charles_Darwin"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1882-01-01T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "9"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1809-02-12T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "English naturalist and biologist (1809–1882)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Charles Darwin"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "查尔斯·达尔文"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "19世纪英国博物学家和生物学家"
+      }
+     },
+     {
+      "person": {
+       "type": "uri",
+       "value": "http://www.wikidata.org/entity/Q1035"
+      },
+      "zhwiki": {
+       "type": "uri",
+       "value": "https://zh.wikipedia.org/wiki/%E6%9F%A5%E5%B0%94%E6%96%AF%C2%B7%E8%BE%BE%E5%B0%94%E6%96%87"
+      },
+      "enwiki": {
+       "type": "uri",
+       "value": "https://en.wikipedia.org/wiki/Charles_Darwin"
+      },
+      "died": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1882-04-19T00:00:00Z"
+      },
+      "diedP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "born": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+       "type": "literal",
+       "value": "1809-02-12T00:00:00Z"
+      },
+      "bornP": {
+       "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+       "type": "literal",
+       "value": "11"
+      },
+      "descEn": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "English naturalist and biologist (1809–1882)"
+      },
+      "en": {
+       "xml:lang": "en",
+       "type": "literal",
+       "value": "Charles Darwin"
+      },
+      "zh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "查尔斯·达尔文"
+      },
+      "descZh": {
+       "xml:lang": "zh-hans",
+       "type": "literal",
+       "value": "19世纪英国博物学家和生物学家"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

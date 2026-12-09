@@ -5,7 +5,7 @@ const { KEEP_DAYS, TODAY } = require("./_visit");
 const { who } = require("./_auth");
 const { db } = require("./_db");
 
-const COLS = ["cur", "day", "page", "ref", "host", "country", "dev", "lang", "seq", "tb", "n", "secs"];
+const COLS = ["cur", "day", "page", "ref", "host", "country", "dev", "lang", "seq", "tb", "ret", "n", "secs"];
 const MAX = 50000;   // groups; past this the answer says "truncated" and the page says so
 const ICOLS = ["cur", "page", "ref", "country", "dev", "lang", "item", "n"];   // what was opened, grouped the same way
 // on-screen time buckets (seconds): -1 = unknown (older pages), 0 = under 10, 1 = 10–30, 2 = 30–60, 3 = 1–3 min, 4 = 3–10 min, 5 = over 10 min
@@ -26,9 +26,9 @@ module.exports = async (req, res) => {
       `SELECT (day > ${TODAY} - ${days}) AS cur, day::text AS day, page, ref,
               CASE WHEN day > ${TODAY} - ${days} THEN host ELSE '' END AS host, country, dev, lang,
               array_to_string(CASE WHEN cardinality(seq) = 0 THEN steps ELSE seq END, '>') AS seq,
-              ${TB} AS tb, count(*)::int AS n, coalesce(sum(secs), 0)::int AS secs
+              ${TB} AS tb, ret, count(*)::int AS n, coalesce(sum(secs), 0)::int AS secs
          FROM visits WHERE day > ${TODAY} - ${2 * days}
-        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ORDER BY 1 DESC, 11 DESC LIMIT ${MAX + 1}`);
+        GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ORDER BY 1 DESC, 12 DESC LIMIT ${MAX + 1}`);
     // what was opened, by the same slices the page filters on (no host, no day: kept small)
     const items = await sql.query(
       `SELECT (day > ${TODAY} - ${days}) AS cur, page, ref, country, dev, lang, unnest(items) AS item, count(*)::int AS n
