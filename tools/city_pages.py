@@ -497,7 +497,9 @@ def head(lang, title, desc, path, alt_paths, noindex, depth, extra=""):
             '<meta name="twitter:card" content="summary_large_image">\n'
             f'<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">\n<link rel="icon" href="{up}favicon-48.png" sizes="48x48" type="image/png">\n'
             f'<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">\n'
-            f'<link rel="stylesheet" href="{up}fonts/brush.css">\n<link rel="stylesheet" href="{up}pages.css">\n{extra}{VISIT_COUNT}</head>\n')
+            f'<link rel="stylesheet" href="{up}fonts/brush.css">\n'
+            + (f'<link rel="stylesheet" href="{up}fonts/latin.css">\n' if lang == "en" else "")
+            + f'<link rel="stylesheet" href="{up}pages.css">\n{extra}{VISIT_COUNT}</head>\n')
 
 
 def topbar(lang, depth, other_href):

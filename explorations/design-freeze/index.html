@@ -7,7 +7,7 @@ if (/[?&]site(&|=|$)/.test(location.search)) document.documentElement.setAttribu
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
 <style>
 /* ============================================================================================
    江山图鉴 · design tokens — one committed look: 千里江山 (silk, mineral pigments, ink, cinnabar seals).
@@ -16,6 +16,9 @@ if (/[?&]site(&|=|$)/.test(location.search)) document.documentElement.setAttribu
    ============================================================================================ */
 :root {
   --brush: "Ma Shan Zheng", "Noto Serif SC", "KaiTi", serif;
+  /* 5.33 (owner 2026-12-10, "毛笔字体不搭配英文"): English sets every brush place in EB Garamond, the pen-born book face of
+     old Western maps; it has no Chinese glyphs, so seals and the wordmark still fall through to the brush */
+  --brush-en: "EB Garamond", "Ma Shan Zheng", "Noto Serif SC", "KaiTi", serif;
   --serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
   --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --fs-1: 11px; --fs-2: 12.5px; --fs-3: 14px; --fs-4: 16px; --fs-5: 20px; --fs-6: 26px; --fs-7: 34px;
@@ -148,6 +151,7 @@ kbd { font: 500 var(--fs-1)/1 var(--sans); border: 1px solid var(--rule-strong);
 .colophon .sub { font: 400 12px/1.5 var(--serif); writing-mode: vertical-rl; color: var(--ink-2); letter-spacing: .08em; }
 .colophon .seal { --s: 22px; margin-top: 6px; }
 .colophon .stack { display: flex; flex-direction: column; align-items: center; }
+:root[data-lang="en"] { --brush: var(--brush-en); }
 :root[data-lang="en"] .colophon { flex-direction: column; gap: 4px; }
 :root[data-lang="en"] .colophon .title { writing-mode: horizontal-tb; font: 600 22px/1.15 var(--serif); max-width: 280px; }
 :root[data-lang="en"] .colophon .sub { writing-mode: horizontal-tb; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
@@ -1614,8 +1618,8 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .ob16.dock .ob16-box > .seal, .ob16.dock .ob16-box > p, .ob16.dock .ob16-box > .note { display: none; }
 .ob16.dock .ob16-box h2 { margin: 0; font-size: 30px; }
 /* English: the brush face's Latin letters are hard to read (owner 2026-12-10); questions in English are set in the serif */
-:root[data-lang="en"] .ob16-box h2 { font: 600 40px/1.15 var(--serif); } :root[data-lang="en"] .m-modal .ttl { font: 600 28px/1.2 var(--serif); }
-:root[data-lang="en"] .m-modal.ask .box > .seal { display: none; }   /* English asks with six postcards: the seal gives the map its room */ :root[data-lang="en"] .ob16.dock .ob16-box h2 { font-size: 22px; }
+:root[data-lang="en"] .ob16-box h2 { font: 600 44px/1.15 var(--brush); } :root[data-lang="en"] .m-modal .ttl { font: 600 32px/1.15 var(--brush); }
+:root[data-lang="en"] .m-modal.ask .box > .seal { display: none; }   /* English asks with six postcards: the seal gives the map its room */ :root[data-lang="en"] .ob16.dock .ob16-box h2 { font-size: 26px; }
 .ob16.dock .ob16-box .field { width: 100%; height: 42px; font-size: 14px; } .ob16.dock .ob16-box .st-hits { justify-content: flex-start; }
 .ob16.dock .ob-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .ob16.dock .ob-card { grid-template-columns: 38px 1fr; padding: 5px; } .ob16.dock .ob-card canvas { width: 38px; height: 38px; } .ob16.dock .ob-card b { font-size: 14px; } .ob16.dock .ob-card span { font-size: 11px; }
 .ob16.dock .ob16-box > .btn.ghost { justify-self: end; height: 30px; font-size: 13px; }
@@ -3208,7 +3212,7 @@ function flowGeom(v) { const h = BYID.get(V4.home); if (!h) return []; const [x0
 function drawFlows(app, ctx, u, v) { for (const f of flowGeom(v)) { ctx.save(); ctx.strokeStyle = "rgba(178,58,43,.8)"; ctx.lineWidth = (1.4 + f.s * 18) * u; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(f.x0, f.y0); ctx.quadraticCurveTo(f.cx, f.cy, f.x1, f.y1); ctx.stroke(); ctx.restore(); } }
 function drawFlowLabels(app, ctx, u, v) { const Lb = Labeler(app.canvas.width, app.canvas.height); (app.blocked || []).forEach(b => Lb.add(b));
   for (const f of flowGeom(v)) { ctx.save(); ctx.fillStyle = DAY.seal; ctx.strokeStyle = "#f6efe0"; ctx.lineWidth = 1.2 * u; ctx.beginPath(); ctx.arc(f.x1, f.y1, (2.8 + f.s * 12) * u, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.font = `${13 * u}px "Ma Shan Zheng", serif`; const t = `${cname(f.c)} ${Math.round(f.s * 100)}%`, w = ctx.measureText(t).width, r = (5 + f.s * 12) * u, hh = 14 * u;
+    ctx.font = EN() ? `600 ${12 * u}px "EB Garamond", serif` : `${13 * u}px "Ma Shan Zheng", serif`; const t = `${cname(f.c)} ${Math.round(f.s * 100)}%`, w = ctx.measureText(t).width, r = (5 + f.s * 12) * u, hh = 14 * u;
     for (const [bx, by] of [[f.x1 + r, f.y1 - hh / 2], [f.x1 - r - w, f.y1 - hh / 2], [f.x1 - w / 2, f.y1 - r - hh], [f.x1 - w / 2, f.y1 + r]]) { const box = [bx, by, w, hh]; if (Lb.free(box)) { Lb.add(box); ctx.textAlign = "left"; ctx.textBaseline = "top"; haloText(ctx, t, bx, by, "#8e2a1f", "rgba(246,239,224,.92)", 3.4 * u); break; } }
     ctx.restore(); }
   const h = BYID.get(V4.home); if (h) { const [x, y] = toPx(v, h.x, h.y); drawSeal(ctx, x - 14 * u, y - 14 * u, 22 * u, "吾乡", u, 5); } }
@@ -4834,7 +4838,7 @@ async function fontsReady() { const txt = CITIES.map(c => c.n + (c.en || "")).jo
   const fams = ['16px "Ma Shan Zheng"', '400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '600 16px "Noto Sans SC"', '700 16px "Noto Sans SC"', '400 16px "Noto Serif SC"', '600 16px "Noto Serif SC"', '700 16px "Noto Serif SC"', '900 16px "Noto Serif SC"'];
   // the website waits only for what the map's labels are drawn in, and not long: the rest arrive while you look, and the
   // maps are drawn again when they do (a phone on 4G spent seconds here on seven weights it did not need yet)
-  const want = SITE ? ['600 16px "Noto Serif SC"', '16px "Ma Shan Zheng"'] : fams;
+  const want = SITE ? ['600 16px "Noto Serif SC"', '16px "Ma Shan Zheng"'].concat(EN() ? ['500 16px "EB Garamond"', '600 16px "EB Garamond"'] : []) : fams;
   if (SITE && !fontsReady.hooked) { fontsReady.hooked = true; let ft; document.fonts.addEventListener("loadingdone", () => { if (HOLD.on) { HOLD.dirty = true; return; } clearTimeout(ft); ft = setTimeout(() => window.dispatchEvent(new Event("resize")), 400); }); }
   if (SITE) return want.map(f => [f, txt]);
   try { await Promise.race([Promise.all(want.map(f => document.fonts.load(f, txt))), new Promise(r => setTimeout(r, 6000))]); } catch (e) { } }

@@ -63,6 +63,9 @@ except ImportError:
 SHELL_LATER = ["people.json", "pool.json"]    # fetched only when a person or a card draw is opened: kept then, not ahead
 FONTS = {"ma-shan-zheng": [400], "noto-sans-sc": [300, 400, 500, 700], "noto-serif-sc": [400, 600, 900]}   # what the page asks Google for
 FONT_VERSION = "5.3.1"
+# English sets the brush places in EB Garamond (owner 2026-12-10). Latin only, so it skips the core files and the
+# trimming they do: fonts/latin.css holds its latin and latin-ext files, loaded by the map and by the English pages.
+LATIN_FONTS = {"eb-garamond": ["500", "600", "500-italic"]}
 BLOCK_FACES = ("Ma Shan Zheng", "Noto Serif SC")    # font-display: block (a moment blank, never a stand-in); the rest swap
 LOADER_WORDS = "图鉴正在展开地图…"                   # the loading screen, in the brush font: its file is preloaded
 GOOGLE_NAME = {"ma-shan-zheng": "Ma Shan Zheng", "noto-sans-sc": "Noto Sans SC", "noto-serif-sc": "Noto Serif SC"}
@@ -248,7 +251,7 @@ def page(src_html, webp_too=None, intro=""):
     head = ("<!doctype html>\n<html lang=\"zh-CN\" data-site>\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
             f"<title>{TITLE}</title>\n<meta name=\"description\" content=\"{DESCRIPTION}\">\n" + HEAD_EXTRA +
-            "<link rel=\"stylesheet\" href=\"fonts/fonts.css\">\n")
+            "<link rel=\"stylesheet\" href=\"fonts/fonts.css\">\n<link rel=\"stylesheet\" href=\"fonts/latin.css\">\n")
     return head + body
 
 
@@ -481,6 +484,26 @@ def fonts(out):
     return n
 
 
+def latin_fonts(out):
+    """fonts/latin.css: EB Garamond's latin and latin-ext files (Fontsource), font-display block like the brush it stands in for."""
+    os.makedirs(os.path.join(out, "fonts", FONT_VERSION), exist_ok=True)
+    css = []
+    for name, styles in LATIN_FONTS.items():
+        pkg = font_package(name)
+        for st in styles:
+            text = open(os.path.join(pkg, f"{st}.css"), encoding="utf-8").read()
+            for rule in re.findall(r"/\*[^*]*\*/\s*@font-face\s*\{[^}]*\}", text):
+                if not re.search(r"/\*[^*]*-(latin|latin-ext)-[^*]*\*/", rule):
+                    continue
+                rule = re.sub(r",\s*url\(\./files/[^)]+\.woff\) format\('woff'\)", "", rule).replace("font-display: swap;", "font-display: block;")
+                for fn in re.findall(r"url\(\./files/([^)]+\.woff2)\)", rule):
+                    shutil.copy2(os.path.join(pkg, "files", fn), os.path.join(out, "fonts", FONT_VERSION, fn))
+                css.append(rule.replace("url(./files/", f"url({FONT_VERSION}/"))
+    open(os.path.join(out, "fonts", "latin.css"), "w", encoding="utf-8").write(
+        "/* EB Garamond: SIL Open Font License 1.1; files from Fontsource (npm). English stands it in for the brush. */\n" + "\n".join(css))
+    return len(css)
+
+
 def build(out, with_fonts=True):
     t0 = time.time()
     os.makedirs(os.path.join(out, "data", "counties"), exist_ok=True)     # files are overwritten in place, nothing deleted
@@ -517,12 +540,14 @@ def build(out, with_fonts=True):
     open(os.path.join(out, "world.html"), "w", encoding="utf-8").write(world.replace("</head>", city_pages.VISIT_COUNT + "</head>", 1))
     if with_fonts:
         print("font files:", fonts(out))
+        print("latin font rules:", latin_fonts(out))
         print("brush font files for the plain pages:", brush_css(out, city_pages.brush_chars(D) | person_pages.brush_chars(PM)))
         loader = core_fonts(out, open(os.path.join(out, "index.html"), encoding="utf-8").read())
         print("brush font files preloaded for the loading screen:", preload_loader_fonts(out, loader))
     else:                 # the plain pages still find their stylesheet; they fall back to the system's brush-like fonts
         os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
         open(os.path.join(out, "fonts", "brush.css"), "w", encoding="utf-8").write("/* built without fonts */\n")
+        open(os.path.join(out, "fonts", "latin.css"), "w", encoding="utf-8").write("/* built without fonts */\n")
     print("service worker shell files:", service_worker(out))
     size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
     print(f"web site in {out}: {size / 1e6:.1f} MB, {time.time() - t0:.0f} s")

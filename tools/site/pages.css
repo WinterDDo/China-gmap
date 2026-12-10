@@ -8,9 +8,10 @@
   --brush: "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif;
   --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
   --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif; }
-/* English pages: the brush face's Latin letters are hard to read, so Latin text in brush places is set in a book serif;
+/* English pages: the brush face's Latin letters are hard to read, so Latin text in brush places is set in EB Garamond
+   (fonts/latin.css; the system's book serifs if it has not arrived);
    Chinese characters have no glyph in those fonts and still fall through to the brush face (the seals, the brand). */
-html[lang|="en"] { --brush: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "Droid Serif", "Liberation Serif", "DejaVu Serif", "Times New Roman", "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif; }
+html[lang|="en"] { --brush: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "Droid Serif", "Liberation Serif", "DejaVu Serif", "Times New Roman", "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 15px/1.7 var(--sans); }
@@ -178,3 +179,4 @@ input[type="range"] { width: 100%; height: 40px; accent-color: var(--accent); }
 .card h3 { margin: 12px 0 6px; font: 700 14px/1.4 var(--sans); color: var(--ink-2); }
 .panel, .sits .pill, [id^="sit-"] { scroll-margin-top: 120px; }
 html[lang|="en"] .hero h1 { font-weight: 600; letter-spacing: -.01em; }
+html[lang|="en"] h2, html[lang|="en"] .places b { font-family: var(--brush); }   /* English headings and names in the same book face as the titles */
