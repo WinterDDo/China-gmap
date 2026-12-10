@@ -775,3 +775,11 @@
 - 谁定的：Claude（依据数据铁律；用户 2026-12-07 看过对照图说「可以」上线）；一轮独立复查补了济州和年份两处
 - 出处：会话 session_01DGeZrYwJ3H8M2EHHZtDnKK
 - 相关文件：explorations/design-freeze/build_people.py, explorations/design-freeze/index.html
+
+### 2026-12-10 · 英文页：非遗名字意译并标明是我们译的；拉丁字母不用毛笔字
+- 决定：国家级非遗项目的英文名改为意译（Sang Zhi Min Ge → Sangzhi folk songs），写在 `explorations/design-freeze/sources/feiyi_en.tsv`，英文城市页小标题注明「English names are our translation」，中文原名始终并排。英文页的标题、城市名改用书籍衬线体，汉字（印章、品牌）照旧毛笔字。非遗、文保的英文出处行改成「类别 · 哪年列入 · 编号」，发布机关放进小标题。
+- 为什么：用户 12-10 看英文张家界页，觉得手写体难读、拼音看不懂、字太密。国务院名录没有官方英文名，逐字拼音对外国人等于没写；标明自译、中文并排，可信不丢。
+- 放弃了：保留逐字拼音（读不懂）；只放中文（英文页失去意义）。
+- 谁定的：用户在选择卡上选「意译，标明是我们译的」（Claude 推荐）；字体和出处行是 Claude 的判断，上线前给用户看对照图。
+- 出处：会话 session_01DGeZrdDWyDhKmLiHZSU4fJ
+- 相关文件：explorations/design-freeze/build_pride.py, explorations/design-freeze/sources/feiyi_en.tsv, tools/city_pages.py, tools/site/pages.css
