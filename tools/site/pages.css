@@ -76,7 +76,7 @@ blockquote { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background
 
 /* heritage, grouped by list */
 .kind + .kind { margin-top: 14px; }
-.kind h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 15px/1.4 var(--sans); }
+.kind h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 15px/1.4 var(--sans); } .kind h3 small { margin-left: auto; font: 400 12.5px/1.4 var(--sans); color: var(--ink-3); }
 .tg { width: 12px; height: 12px; border-radius: 4px; background: var(--accent); flex: none; }
 .tg-a5 { background: var(--gold); } .tg-gb { background: var(--y-com); } .tg-fy { background: var(--face-lore); } .tg-gi { background: var(--face-food); }
 .places { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

@@ -600,7 +600,7 @@ def places_html(pl, lang):
                       f'{f" <small lang=zh-Hans>{E(it[0])}</small>" if lang == "en" and it[1] and k == "非遗" else ""}</b>'
                       f'<span class="src">{E(it[2] if lang == "zh" else it[3])}</span></li>' for it in items[:CAP])
         blocks.append(f'<div class="kind"><h3><i class="tg tg-{"fy" if k == "非遗" else "gi" if k == "标" else "wh" if k == "遗" else "a5" if k == "5A" else "gb"}"></i>'
-                      f'{T(lang, *lab)}</h3><ul class="places">{lis}</ul>'
+                      f'{T(lang, *lab)}{"<small>English names are our translation</small>" if lang == "en" and k == "非遗" else ""}</h3><ul class="places">{lis}</ul>'
                       + (f'<p class="none">{T(lang, f"只列前 {CAP} 项。", f"First {CAP} only.")}</p>' if more else "") + "</div>")
     if not blocks:
         return ""
