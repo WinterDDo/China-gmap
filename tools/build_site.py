@@ -50,7 +50,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import city_pages  # noqa: E402
 import person_pages  # noqa: E402
 SRC = os.path.join(ROOT, "explorations", "design-freeze")
-DATA = ["cities.json", "cityview.json", "dem.json", "dem.png", "flows.json", "geo.json", "lc.png", "lc2.png", "nation.json",
+DATA = ["cities.json", "cityview.json", "daily.json", "dem.json", "dem.png", "flows.json", "geo.json", "lc.png", "lc2.png", "nation.json",
         "people.json", "pool.json", "provinces.json", "search.json", "transport.json", "world.json", "world_land.json"]
 # the terrain and land-cover pictures are numbers stored as pixels (height = red * 256 + green): the site serves them as
 # lossless WebP, the very same pixels in about two thirds of the bytes (checked pixel for pixel on every build)

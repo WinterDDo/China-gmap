@@ -40,6 +40,8 @@ const EN_VIEWS = ['se-safari', 'desk'];      // English is longer: checked on th
 const coach = n => async p => { await p.click('[data-m="skip-ob"]'); await p.waitForTimeout(500); for (let i = 1; i < n; i++) { await p.click('[data-m="coach-next"]'); await p.waitForTimeout(400); } };
 const toSites = async p => { const s = p.locator('.m-app .cv-sites').first(); if (!(await s.count())) throw new Error('城市页上没有「城里有什么」'); await s.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); };
 const toEnd = async p => { await p.evaluate(() => { const sc = document.querySelector('.m-app .m-sheet .m-sc'); if (sc) sc.scrollTop = sc.scrollHeight; }); await p.waitForTimeout(300); };
+const figure = n => async p => { await p.click('[data-mgfseg="f"]'); await p.waitForSelector('.m-app .gf-opt', { timeout: 10000 }); for (let i = 0; i < n; i++) { const o = p.locator('.m-app .gf-opt:not([disabled])').first(); if (!(await o.count())) break; await o.click(); await p.waitForTimeout(300); } };
+const toEndView = async p => { await p.evaluate(() => { const v = document.querySelector('.m-app [data-mview]'); if (v) v.scrollTop = v.scrollHeight; }); await p.waitForTimeout(300); };
 // the world preview (path 丙) is its own page: open it, then go to the vote at the bottom
 const toBottom = async p => { await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300); };
 const WORLD_STATES = [
@@ -61,6 +63,8 @@ const PHONE_STATES = [
   { key: 'search', label: '搜索', hash: '#m/map/v-search' },
   { key: 'rank', label: '榜单', hash: '#m/map/v-rank' },
   { key: 'guess', label: '猜城', hash: '#m/guess' },
+  { key: 'figure', label: '今日古人', hash: '#m/guess', act: figure(0) },
+  { key: 'figure-done', label: '今日古人（猜完）', hash: '#m/guess', act: async p => { await figure(3)(p); await toEndView(p); } },
   { key: 'pk', label: 'PK', hash: '#m/pk' },
   { key: 'album', label: '打卡', hash: '#m/album' },
   { key: 'me', label: '我的', hash: '#m/me' },
@@ -76,6 +80,8 @@ const PAGE_STATES = [
 PHONE_STATES.push(...PAGE_STATES);
 const DESK_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
+  { key: 'guess', label: '猜城', hash: '#s-guess' },
+  { key: 'figure-done', label: '今日古人（猜完）', hash: '#s-guess', act: async p => { await p.click('[data-gfseg="f"]'); await p.waitForSelector('[data-gs] .gf-opt', { timeout: 10000 }); for (let i = 0; i < 3; i++) { const o = p.locator('[data-gs] .gf-opt:not([disabled])').first(); if (!(await o.count())) break; await o.click(); await p.waitForTimeout(300); } } },
   { key: 'city', label: '选中一座城', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '653200')); await p.waitForTimeout(1200); } },
   ...WORLD_STATES,
   { key: 'underfoot', label: '就在你脚下（杭州）', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '330100')); await p.waitForSelector('[data-uf="open"]', { timeout: 8000 }); await p.click('[data-uf="open"]'); await p.waitForTimeout(500); } },
@@ -162,7 +168,7 @@ function inspect() {
 }
 
 async function sheet(browser, rows, file) {
-  const img = f => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`;
+  const img = f => path.basename(f);   // 12-09: pictures by file name, not inlined (150 inlined screens crashed the page)
   const html = `<!doctype html><meta charset="utf-8"><style>
     body{margin:0;padding:20px;background:#e9e4d8;font:13px/1.4 sans-serif;color:#2b231d}
     h2{margin:18px 0 6px;font-size:16px} .row{display:flex;gap:12px;align-items:flex-start;overflow:hidden}
@@ -170,7 +176,8 @@ async function sheet(browser, rows, file) {
     figure.bad figcaption{color:#c0002f;font-weight:700} figure.bad img{outline:3px solid #ff0040}
   </style>${rows.map(r => `<h2>${r.label}</h2><div class="row">${r.cells.map(c => `<figure class="${c.fails ? 'bad' : ''}"><figcaption>${c.view}${c.fails ? ` · ${c.fails} 处问题` : ''}</figcaption><img src="${img(c.file)}"></figure>`).join('')}</div>`).join('')}`;
   const page = await browser.newPage({ viewport: { width: 1600, height: 800 } });
-  await page.setContent(html); await page.screenshot({ path: file, fullPage: true }); await page.close();
+  const htm = path.join(path.dirname(file), 'sheet.html'); fs.writeFileSync(htm, html);
+  await page.goto('file://' + htm, { waitUntil: 'load' }); await page.screenshot({ path: file, fullPage: true }); await page.close();
 }
 
 (async () => {
@@ -216,8 +223,8 @@ async function sheet(browser, rows, file) {
   results.sort(order);
   const rows = []; for (const r of results) { const k = `${r.state} · ${r.lang}`; let row = rows.find(x => x.k === k); if (!row) rows.push(row = { k, label: `${r.stateLabel}${r.lang === 'en' ? ' · EN' : ''}`, cells: [] });
     row.cells.push({ view: r.viewLabel, file: r.file, fails: r.problems.filter(p => p.level === 'fail').length }); }
-  await sheet(browser, rows, path.join(out, 'sheet.png'));
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(results.map(({ file, ...r }) => ({ ...r, file: path.relative(ROOT, file) })), null, 1));
+  await sheet(browser, rows, path.join(out, 'sheet.png'));
   await browser.close(); server.close();
 
   let fails = 0, warns = 0;
