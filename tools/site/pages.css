@@ -8,6 +8,10 @@
   --brush: "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif;
   --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
   --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif; }
+/* English pages: the brush face's Latin letters are hard to read, so Latin text in brush places is set in EB Garamond
+   (fonts/latin.css; the system's book serifs if it has not arrived);
+   Chinese characters have no glyph in those fonts and still fall through to the brush face (the seals, the brand). */
+html[lang|="en"] { --brush: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "Droid Serif", "Liberation Serif", "DejaVu Serif", "Times New Roman", "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 15px/1.7 var(--sans); }
@@ -73,12 +77,12 @@ blockquote { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background
 
 /* heritage, grouped by list */
 .kind + .kind { margin-top: 14px; }
-.kind h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 15px/1.4 var(--sans); }
+.kind h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 15px/1.4 var(--sans); } .kind h3 small { margin-left: auto; font: 400 12.5px/1.4 var(--sans); color: var(--ink-3); }
 .tg { width: 12px; height: 12px; border-radius: 4px; background: var(--accent); flex: none; }
 .tg-a5 { background: var(--gold); } .tg-gb { background: var(--y-com); } .tg-fy { background: var(--face-lore); } .tg-gi { background: var(--face-food); }
 .places { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .places li { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; background: var(--leaf-raise); box-shadow: inset 0 0 0 1px var(--edge); }
-.places b { font: 700 15px/1.4 var(--serif); } .places .src { margin: 0; }
+.places b { font: 700 15px/1.4 var(--serif); } .places b small { font: 400 13px/1.4 var(--sans); color: var(--ink-3); margin-left: 4px; } .places .src { margin: 0; }
 
 /* people of the past: character cards */
 .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px; }
@@ -174,3 +178,5 @@ input[type="range"] { width: 100%; height: 40px; accent-color: var(--accent); }
 .share { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; } .share .pill { border: 0; cursor: pointer; }
 .card h3 { margin: 12px 0 6px; font: 700 14px/1.4 var(--sans); color: var(--ink-2); }
 .panel, .sits .pill, [id^="sit-"] { scroll-margin-top: 120px; }
+html[lang|="en"] .hero h1 { font-weight: 600; letter-spacing: -.01em; }
+html[lang|="en"] h2, html[lang|="en"] .places b { font-family: var(--brush); }   /* English headings and names in the same book face as the titles */

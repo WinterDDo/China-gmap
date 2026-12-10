@@ -392,6 +392,15 @@ def evidence(c, key):
 
 # ------------------------------------------------------------------ named places and heritage, each with its list line
 
+# English source lines say what a thing is and when it was listed; the publisher is in the list's heading, the full
+# Chinese line (batch, number, era) stays on the Chinese page. Years: the State Council's notices for each batch.
+SITE_YEAR = {1: 1961, 2: 1982, 3: 1988, 4: 1996, 5: 2001, 6: 2006, 7: 2013, 8: 2019}
+ICH_YEAR = {1: 2006, 2: 2008, 3: 2011, 4: 2014, 5: 2021}
+ICH_KIND_EN = {"Ⅰ": "Folk literature", "Ⅱ": "Traditional music", "Ⅲ": "Traditional dance", "Ⅳ": "Traditional opera",
+               "Ⅴ": "Storytelling and ballad singing", "Ⅵ": "Traditional sports, games and acrobatics", "Ⅶ": "Traditional art",
+               "Ⅷ": "Traditional craft", "Ⅸ": "Traditional medicine", "Ⅹ": "Folk custom"}
+
+
 def _batch(s):
     m = re.search(r"第([一二三四五六七八九十]+)批", s)
     return CN_NUM.get(m.group(1)) if m and len(m.group(1)) == 1 else None
@@ -422,7 +431,7 @@ def places(cid, pr):
             no = re.sub(r"[^\d]", "", parts[1]) if len(parts) > 1 else ""
             era = parts[3] if len(parts) > 3 else ""
             zh = parts[0] + (f" · 第 {no} 号" if no else "") + (f" · {era}" if era else "")
-            en_src = "State Council list of national heritage sites" + (f", batch {b}" if b else "") + (f", no. {no}" if no else "")
+            en_src = " · ".join(x for x in [f"Listed {SITE_YEAR[b]}" if b in SITE_YEAR else "", f"no. {no}" if no else ""] if x) or "State Council list"
             out["保"].append((name, en, zh, en_src))
     for f in pr["food_all"].get(cid, []):
         if f[3] == "标":
@@ -437,7 +446,8 @@ def places(cid, pr):
         if not 1 <= b <= 5:          # the State Council has published five lists (2006–2021); anything else is a typo
             continue
         zh = f"国务院公布第{'一二三四五'[b - 1]}批国家级非物质文化遗产代表性项目{'扩展' if ext else ''}名录 · {code}"
-        en_src = f"State Council list of national intangible cultural heritage, batch {b}{' (extension)' if ext else ''}, {code}"
+        cat = ICH_KIND_EN.get(code.split("-")[0])
+        en_src = (f"{cat} · " if cat else "") + f"listed {ICH_YEAR[b]} · {code}"
         out["非遗"].append((f[0], f[1] or "", zh, en_src))
     for k in out:     # one entry per name, in the order the data gives (best known first)
         keep = []
@@ -450,7 +460,7 @@ def places(cid, pr):
 
 
 PLACE_KINDS = [("遗", ("世界遗产", "World Heritage")), ("5A", ("国家 5A 级旅游景区", "5A scenic areas")),
-               ("保", ("全国重点文物保护单位", "National heritage sites")), ("非遗", ("国家级非物质文化遗产", "National intangible heritage")),
+               ("保", ("全国重点文物保护单位", "National heritage sites (State Council)")), ("非遗", ("国家级非物质文化遗产", "National intangible heritage (State Council)")),
                ("标", ("地理标志产品", "Geographical indications"))]
 
 
@@ -487,7 +497,9 @@ def head(lang, title, desc, path, alt_paths, noindex, depth, extra=""):
             '<meta name="twitter:card" content="summary_large_image">\n'
             f'<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">\n<link rel="icon" href="{up}favicon-48.png" sizes="48x48" type="image/png">\n'
             f'<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">\n'
-            f'<link rel="stylesheet" href="{up}fonts/brush.css">\n<link rel="stylesheet" href="{up}pages.css">\n{extra}{VISIT_COUNT}</head>\n')
+            f'<link rel="stylesheet" href="{up}fonts/brush.css">\n'
+            + (f'<link rel="stylesheet" href="{up}fonts/latin.css">\n' if lang == "en" else "")
+            + f'<link rel="stylesheet" href="{up}pages.css">\n{extra}{VISIT_COUNT}</head>\n')
 
 
 def topbar(lang, depth, other_href):
@@ -586,10 +598,11 @@ def places_html(pl, lang):
         if not items:
             continue
         more = len(items) > CAP
-        lis = "".join(f'<li><b{"" if lang == "zh" or it[1] else " lang=zh-Hans"}>{E(it[1] if lang == "en" and it[1] else it[0])}</b>'
+        lis = "".join(f'<li><b{"" if lang == "zh" or it[1] else " lang=zh-Hans"}>{E(it[1] if lang == "en" and it[1] else it[0])}'
+                      f'{f" <small lang=zh-Hans>{E(it[0])}</small>" if lang == "en" and it[1] and k == "非遗" else ""}</b>'
                       f'<span class="src">{E(it[2] if lang == "zh" else it[3])}</span></li>' for it in items[:CAP])
         blocks.append(f'<div class="kind"><h3><i class="tg tg-{"fy" if k == "非遗" else "gi" if k == "标" else "wh" if k == "遗" else "a5" if k == "5A" else "gb"}"></i>'
-                      f'{T(lang, *lab)}</h3><ul class="places">{lis}</ul>'
+                      f'{T(lang, *lab)}{"<small>English names are our translation</small>" if lang == "en" and k == "非遗" else ""}</h3><ul class="places">{lis}</ul>'
                       + (f'<p class="none">{T(lang, f"只列前 {CAP} 项。", f"First {CAP} only.")}</p>' if more else "") + "</div>")
     if not blocks:
         return ""

@@ -94,6 +94,30 @@ FOODS, LORE = 6, 12     # and at most 6 foods and 12 heritage items a city
 CATS = ["民间文学", "传统音乐", "传统舞蹈", "传统戏剧", "曲艺", "传统体育、游艺与杂技", "传统美术", "传统技艺", "传统医药", "民俗"]
 
 
+def feiyi_en():
+    """sources/feiyi_en.tsv: our English for heritage names (the State Council's lists have none). Owner 2026-12-10:
+    translate, say it is ours, keep the Chinese beside it. A name not in the file keeps its syllable-by-syllable reading."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources", "feiyi_en.tsv")
+    rows = (l.rstrip("\n").split("\t") for l in open(p, encoding="utf-8") if l.strip() and not l.startswith("#")) if os.path.exists(p) else ()
+    return {r[0]: r[1] for r in rows if len(r) > 1 and r[1].strip()}
+
+
+def relabel(out_dir):
+    """Put feiyi_en.tsv into the built pride.json and pool.json (heritage names only) without asking Wikidata again."""
+    en = feiyi_en()
+    for f, i in (("pride.json", 1), ("pool.json", 1)):
+        p = os.path.join(out_dir, f)
+        d = json.load(open(p, encoding="utf-8"))
+        n = 0
+        for rows in d["lore"].values():
+            for r in rows:
+                new = en.get(r[0]) or roman(r[0])
+                n += new != r[i]
+                r[i] = new
+        json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print(f"{f}: {n} heritage names changed")
+
+
 def roman(name):
     """Syllable by syllable, as the EU register writes Chinese names (Yantai Pu Tao Jiu): a reading aid, not a translation."""
     from pypinyin import lazy_pinyin
@@ -348,6 +372,7 @@ def build(src, out_dir):
     # culture: the same heritage lists beyond food (sources/feiyi_all.tsv, build_feiyi.py), a few from each category in turn
     lore, eaten = {}, {(cid, re.search(r"Ⅷ-\d+", r[2]).group(0)) for cid, rows in food_all.items() for r in rows if r[3] == "遗" and re.search(r"Ⅷ-\d+", r[2])}
     by_cat = defaultdict(lambda: defaultdict(list))
+    EN_FEIYI = feiyi_en()
     for line in open(os.path.join(here, "sources", "feiyi_all.tsv"), encoding="utf-8"):
         if line.startswith("#") or not line.strip():
             continue
@@ -355,7 +380,7 @@ def build(src, out_dir):
         cid = by_name[city]
         if (cid, code.split(" ")[1]) in eaten or any(name == r[0] for r in food_all.get(cid, [])):
             continue
-        by_cat[cid][cat].append([name, roman(name), CATS.index(cat), by, f"国家级非遗 {code}：{orig}"])
+        by_cat[cid][cat].append([name, EN_FEIYI.get(name) or roman(name), CATS.index(cat), by, f"国家级非遗 {code}：{orig}"])
     for cid, cats in by_cat.items():
         rows, depth = [], 0
         while len(rows) < LORE and any(len(v) > depth for v in cats.values()):
@@ -384,4 +409,7 @@ def build(src, out_dir):
 
 
 if __name__ == "__main__":
-    build(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "--relabel":        # python3 build_pride.py --relabel data
+        relabel(sys.argv[2])
+    else:
+        build(sys.argv[1], sys.argv[2])
