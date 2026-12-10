@@ -1252,6 +1252,9 @@ html[data-site] .m-sheet.peek .m-sc { -webkit-mask-image: linear-gradient(#000 c
 .m-modal .m-oblang { position: absolute; top: 14px; right: 14px; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--rule-strong); background: var(--leaf); color: var(--ink); font: 600 13px/1 var(--sans); box-shadow: var(--shadow); cursor: pointer; }
 .m-modal .m-oblang:lang(zh) { font: 600 14px/1 var(--serif); }
 .m-modal[hidden] { display: none !important; }
+/* 5.33: the first question sits low, so the painted map shows above it from the first second */
+.m-modal.ask { place-items: end center; padding: 60px 12px 14px; background: linear-gradient(to bottom, rgba(232,220,192,0) 30%, rgba(232,220,192,.5)); }
+.m-modal.ask .box { gap: 10px; padding: 18px 14px 12px; border-radius: 18px; background: var(--leaf); box-shadow: var(--shadow), 0 0 0 1px var(--rule); }
 .m-modal .box { width: 100%; display: grid; gap: 14px; justify-items: center; text-align: center; animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
 .m-modal .ttl { font: 400 44px/1.1 var(--brush); }
 .m-modal .sub { color: var(--ink-2); font-size: 14px; }
@@ -1605,6 +1608,18 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .ob16-box h2 { margin: 6px 0 0; font: 400 64px/1.15 var(--brush); } .ob16-box p { margin: 0; font: 400 17px/1.6 var(--serif); color: var(--ink-2); }
 .ob16-box .field { width: min(460px, 100%); height: 50px; border-radius: 25px; font-size: 16px; } .ob16-box .st-hits { justify-content: center; }
 .ob16-box > .btn.ghost { color: var(--river); }
+/* 5.33: docked in the lower left once the scroll is open; the map stays in view and in hand */
+.ob16.dock { inset: auto auto 20px 20px; width: 380px; display: block; background: none; transition: opacity .5s, transform .5s; } .ob16.dock.later { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.ob16.dock .ob16-box { width: 100%; gap: 10px; padding: 16px 16px 12px; justify-items: stretch; text-align: left; border-radius: 14px; background: var(--leaf); box-shadow: var(--shadow), 0 0 0 1px var(--rule); }
+.ob16.dock .ob16-box > .seal, .ob16.dock .ob16-box > p, .ob16.dock .ob16-box > .note { display: none; }
+.ob16.dock .ob16-box h2 { margin: 0; font-size: 30px; }
+/* English: the brush face's Latin letters are hard to read (owner 2026-12-10); questions in English are set in the serif */
+:root[data-lang="en"] .ob16-box h2 { font: 600 40px/1.15 var(--serif); } :root[data-lang="en"] .m-modal .ttl { font: 600 28px/1.2 var(--serif); }
+:root[data-lang="en"] .m-modal.ask .box > .seal { display: none; }   /* English asks with six postcards: the seal gives the map its room */ :root[data-lang="en"] .ob16.dock .ob16-box h2 { font-size: 22px; }
+.ob16.dock .ob16-box .field { width: 100%; height: 42px; font-size: 14px; } .ob16.dock .ob16-box .st-hits { justify-content: flex-start; }
+.ob16.dock .ob-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .ob16.dock .ob-card { grid-template-columns: 38px 1fr; padding: 5px; } .ob16.dock .ob-card canvas { width: 38px; height: 38px; } .ob16.dock .ob-card b { font-size: 14px; } .ob16.dock .ob-card span { font-size: 11px; }
+.ob16.dock .ob16-box > .btn.ghost { justify-self: end; height: 30px; font-size: 13px; }
+:has(> .ob16.dock:not([hidden])) [data-lensdock] { visibility: hidden; }   /* the lens dock sits in the same corner: it comes back with the answer */
 .ob-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .ob-card { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto auto; gap: 0 10px; align-items: center; text-align: left; padding: 8px; border-radius: 8px; border: 1px solid var(--rule); background: var(--leaf-raise); cursor: pointer; font: inherit; color: var(--ink); }
 .ob-card:hover { border-color: var(--accent); } .ob-card canvas { grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 6px; } .ob-card b { font: 700 16px var(--serif); } .ob-card span { font-size: 12px; color: var(--ink-2); line-height: 1.35; } .ob-card span b { font-size: 12px; color: var(--accent); }
@@ -2731,6 +2746,17 @@ function flyTo(app, target, ms = 650) { const from = { ...app.view }, t0 = perfo
   const step = now => { const raw = clamp((now - t0) / dur, 0, 1), [cx, cy, w] = path.at(ease(raw)), s = W / w;
     app.view = raw < 1 ? { s, ox: W / 2 - cx * s, oy: H / 2 - cy * s } : { ...target }; frame(app); if (raw < 1) flying = requestAnimationFrame(step); else { sharpen(app); updateZoomLabel(); } };
   flying = requestAnimationFrame(step); }
+/* 5.33: the first visit's camera: from the whole country, slowly, to the Yangtze delta, close enough for the city flags to
+   show what they produce (z ≥ 3.2). Any hand on the map stops it where it is; reduced motion skips it. */
+function glideIntro(app) { const c = BYID.get("320500") || BYID.get("310000"); if (!c || RM() || !SITE_WIDE() || S.city) return;
+  const target = viewOn(app, c, 3.4), from = { ...app.view }, W = app.canvas.width, H = app.canvas.height, mid = v => [(W / 2 - v.ox) / v.s, (H / 2 - v.oy) / v.s];
+  target.ox += W * .12;   // leave room on the left for the docked question
+  const path = zoomPath(mid(from), W / from.s, mid(target), W / target.s), t0 = performance.now(), dur = 7000;
+  const stop = () => { cancelAnimationFrame(flying); ["pointerdown", "wheel", "keydown"].forEach(k => removeEventListener(k, stop, true)); sharpen(app); updateZoomLabel(); };
+  ["pointerdown", "wheel", "keydown"].forEach(k => addEventListener(k, stop, true));
+  const step = now => { const raw = clamp((now - t0) / dur, 0, 1), [cx, cy, w] = path.at(1 - Math.pow(1 - raw, 3)), s = W / w;
+    app.view = { s, ox: W / 2 - cx * s, oy: H / 2 - cy * s }; frame(app); if (raw < 1) flying = requestAnimationFrame(step); else stop(); };
+  cancelAnimationFrame(flying); flying = requestAnimationFrame(step); }
 function viewOn(app, c, zoom) { const a = app.cfg.area(), u = app.u, s = Math.max(app.view.s, app.home.s * zoom); const cx = (a[0] + a[2] / 2) * u, cy = (a[1] + a[3] * .55) * u; return { s, ox: cx - c.x * s, oy: cy - c.y * s }; }
 function updateZoomLabel() { const a = APPS[0]; if (!a || !a.view) return; const z = a.zoom(), i = z < 1.6 ? 0 : z < 2.6 ? 1 : z < 4.5 ? 2 : 3; $$("[data-zoomlv]").forEach(el => el.textContent = T.zoom[EN() ? 1 : 0][i]); }
 
@@ -2863,7 +2889,7 @@ function drawInkDemo(p) { const cv = $("[data-mo-ink]"); const b = cv.getBoundin
 /* ================= interactions ================= */
 function setLang(l) { S.lang = l; try { localStorage.setItem(LANGKEY, l); } catch (e) { } const n = document.querySelector(".lang-note"); if (n) n.remove(); refresh(); }
 function refresh() { const dl = $("[data-dloading]"); if (dl && !HOLD.on) dl.remove(); renderI18n(); renderYields(); renderWent(); renderBoard(); renderColophon(); renderLensDock(); renderPanels(false); renderAlmanac(); renderSpec(); if (LAZY.on) LAZY.jobs.push(renderV4, renderV5); else { renderV4(); renderV5(); } renderV6(); if (!M.loaded) { M.loaded = true; if (location.hash.startsWith("#m/")) mRestore(location.hash); else if (location.hash.startsWith("#d/")) setTimeout(() => { dRestore(location.hash); const sd = document.getElementById("s-desk"); if (sd) sd.scrollIntoView(); }, 0); } renderMob(); renderScore(); renderDScore(); renderLangSec(); for (const a of APPS) { if (LAZY.on && !a.root.offsetParent) { a.later = true; LAZY.jobs.push(() => { a.later = false; layout(a, true); full(a); }); continue; } layout(a, true); full(a); } updateZoomLabel(); }
-function selectCity(id, fly = true, home = false) { if (window.jsItem && !home && id !== dHome()) jsItem("c", id);   /* the hometown stays in the browser (about page) */ const had = !!S.city; S.city = id; D16.prov = (BYID.get(id) || {}).prov || D16.prov; D16.person = null; D16.uf = false; D16.flows = false; D16.q = null; S.county = S.countyNext || (id === dHome() ? S.homeCounty || null : null); S.countyNext = null; S.board = null; S.dexp = null; S.dfix = false; if (BYID.has(id)) { mVisit(id); dPush(); } renderBoard(); renderYields(); renderPanels(true); snd("stamp"); setTimeout(() => { const p = $("[data-panel]:not([hidden])"); if (p) { countUp(p); spatter(p.querySelector(".jn-head .seal, .cp-head .seal"), 16); } }, RM() ? 90 : 520);
+function selectCity(id, fly = true, home = false) { if (SITE && !D16.ob && !home) { D16.ob = 1; try { localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { } renderOb16(); } if (window.jsItem && !home && id !== dHome()) jsItem("c", id);   /* the hometown stays in the browser (about page) */ const had = !!S.city; S.city = id; D16.prov = (BYID.get(id) || {}).prov || D16.prov; D16.person = null; D16.uf = false; D16.flows = false; D16.q = null; S.county = S.countyNext || (id === dHome() ? S.homeCounty || null : null); S.countyNext = null; S.board = null; S.dexp = null; S.dfix = false; if (BYID.has(id)) { mVisit(id); dPush(); } renderBoard(); renderYields(); renderPanels(true); snd("stamp"); setTimeout(() => { const p = $("[data-panel]:not([hidden])"); if (p) { countUp(p); spatter(p.querySelector(".jn-head .seal, .cp-head .seal"), 16); } }, RM() ? 90 : 520);
   for (const a of APPS.filter(x => x.cfg === DESK || x.cfg === PHONE)) { const keep = { ...a.view }; layout(a, true); a.view = keep; const c = BYID.get(id);
     if (a.cfg === DESK && fly) flyTo(a, prefFit(a, c) || viewOn(a, c, 2.4), 950); else if (a.cfg === PHONE) { a.view = { ...a.home }; full(a); } else full(a); } renderD16(); }
 function lensChange(id) { S.lens = id; dPush(true); renderLensDock(); snd("flip"); for (const a of APPS.filter(x => !x.cfg.lens)) { const anim = !RM(); if (anim) { const f = a.fade.getContext("2d"); f.setTransform(1, 0, 0, 1, 0, 0); f.clearRect(0, 0, a.fade.width, a.fade.height); f.drawImage(a.canvas, 0, 0); }
@@ -3490,8 +3516,10 @@ function fxLoop(now) { const a = APPS[0]; if (a && a.fx && FX.vis && !RM()) draw
 function springK(app, id) { if (app.springId !== id) return 1; const dt = performance.now() - app.springT0; return dt > 900 ? 1.08 : 1.08 - .08 * Math.exp(-dt / 110) * Math.cos(dt / 36); }
 function springHover(a, id) { if (id === a.springId) return; a.springId = id; a.springT0 = performance.now(); if (!id) { frame(a); return; } snd("tick"); if (RM()) { frame(a); return; } const t0 = performance.now(), step = now => { frame(a); if (now - t0 < 650 && a.springId === id) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function playOpening(then) { const a = APPS[0]; if (!a) return then && then();
-  // 5.22: not under 你从哪儿来: the scroll waits, rolled up, and opens after the pick (ob16Done)
-  if (SITE && $("[data-ob16box]:not([hidden])", a.root)) { a.root.classList.add("rolled"); playOpening.wait = 1; return; }
+  // 5.33 (owner 2026-12-10, "打开前 5 秒就惊艳"): the map comes first. The scroll opens on a first visit too, and only once
+  // it is open does the question come, docked in a corner, with the camera gliding toward the busiest coast (glideIntro)
+  const asking = SITE && $("[data-ob16box]:not([hidden])", a.root);
+  if (asking) { const box = $("[data-ob16box]", a.root); box.classList.add("dock", "later"); setTimeout(() => { box.classList.remove("later"); glideIntro(a); }, RM() ? 0 : 2500); }
   then = then || playOpening.after; playOpening.after = null; a.root.classList.remove("rolled"); if (RM()) return then && then();
   if (then) setTimeout(then, 1500);   // the camera sets off as the rod reaches the far edge
   a.root.classList.remove("opening"); void a.root.offsetWidth; a.root.classList.add("opening"); snd("flip");
@@ -3985,7 +4013,7 @@ function renderMob(anim) { const r = mRoot(); if (!r || !CITIES) return; { const
   r.classList.toggle("wx", M.wx); r.classList.toggle("m-big", M.big); $("[data-mwxtop]", r).innerHTML = mWxTop(); $("[data-mwxg]", r).innerHTML = mWxGuide();
   $("[data-mlayers]", r).innerHTML = M.layers && M.tab === "map" && !vw ? mLensHTML() : ""; $("[data-mpop]", r).innerHTML = M.confirmClear ? `<div class="m-pop"><div class="m-handle"></div><b class="t">${ZH("清除本机数据？", "Clear data on this phone?")}</b><p>${ZH("家乡、打卡、收藏和搜索记录都会删掉，不能撤销。服务器上没有你的任何个人信息。", "Hometown, stamps, saves and searches will be deleted. Nothing personal is stored on a server.")}</p><div class="row-gap"><button class="btn" data-m="clear-no">${ZH("取消", "Cancel")}</button><button class="btn primary" data-m="clear-yes">${ZH("清除", "Clear")}</button></div></div>` : M.fix ? mFixHTML() : M.exp ? mExpHTML() : "";
   const ld = $("[data-mloading]", r); if (ld && !HOLD.on) ld.remove();
-  const md = $("[data-mmodal]", r); const ob = M.ob < 3 && M.ob !== 1; if (M.modal === "share") { md.hidden = false; md.innerHTML = mShareHTML(); } else { md.hidden = !ob; md.innerHTML = ob ? mOnboardHTML() : ""; }
+  const md = $("[data-mmodal]", r); const ob = M.ob < 3 && M.ob !== 1; if (M.modal === "share") { md.hidden = false; md.innerHTML = mShareHTML(); } else { md.hidden = !ob; md.innerHTML = ob ? mOnboardHTML() : ""; } md.classList.toggle("ask", M.modal !== "share" && M.ob === 0);
   { const cb = $("[data-mcoach]", r); cb.innerHTML = M.ob >= 3 ? mCoachHTML() : ""; if (cb.innerHTML) placeCoach(cb); }
   paintArts(r); if (M.modal === "share") { renderMxhs(); scaleScreens(); }
   if (M.ob === 2 && anim === "card") setTimeout(() => { const k = $("[data-mobcard] .card5", r); if (k) { k.classList.remove("flipped"); snd("flip"); if (rarity(BYID.get(M.home)) >= 2) setTimeout(() => { spatter(k, 20, "#d9b25a", 90); snd("win"); }, 420); } }, RM() ? 0 : 650);
@@ -4988,11 +5016,11 @@ const START16 = ["110000", "310000", "610100", "510100", "330100", "450300"];
 function obDeskHTML() { const q = (D16.obq || "").trim().toLowerCase(), hits = q ? (SEARCH ? mFind(q).map(r => r[4]).filter((x, i, a) => BYID.has(x) && a.indexOf(x) === i).slice(0, 6).map(id => BYID.get(id)) : CITIES.filter(x => x.n.includes(q) || (x.en || "").toLowerCase().startsWith(q)).slice(0, 6)) : [];
   const cards = START16.filter(id => BYID.has(id)).map(id => { const c = BYID.get(id), h = prideOf(c)[0]; return `<button class="ob-card" data-ob16="${id}"><canvas data-art="${id}" width="148" height="148"></canvas><b>${cname(c)}</b><span>${h ? h.m.ph(c) : ""}</span></button>`; }).join("");
   return `<div class="ob16-box"><span class="seal" style="--s:46px"><span>图鉴</span></span><h2 class="brush">${ZH("你从哪儿来？", "Where shall we start?")}</h2><p>${ZH("选你的家乡，地图一路飞过去：先到省，再到城", "Pick a city and the map flies there: first the province, then the city")}</p>
-    <label class="field">${icon("i-search")}<input data-obq16 value="${escH(D16.obq || "")}" placeholder="${ZH("城市、县名或拼音，比如 阆中", "Been to China? Find a city you've visited")}" autocomplete="off" aria-label="${ZH("搜索", "Search")}"></label>
+    <label class="field">${icon("i-search")}<input data-obq16 value="${escH(D16.obq || "")}" placeholder="${ZH("城市、县名或拼音，比如 阆中", "Find a city you've visited")}" autocomplete="off" aria-label="${ZH("搜索", "Search")}"></label>
     ${hits.length ? `<div class="st-hits">${hits.map(x => `<button class="chip" data-ob16="${x.id}">${cname(x)}</button>`).join("")}</div>` : q ? `<p class="note">${ZH("没找到，试试拼音或县名", "No match; try another spelling")}</p>` : ""}
     <div class="ob-cards">${cards}</div>
     <button class="btn ghost" data-ob16="skip">${ZH("先随便逛逛 →", "Just explore →")}</button><span class="note">${ZH("不注册、不定位，随时可改", "No sign-up, no location")}</span></div>`; }
-function renderOb16() { const a = APPS[0], el = a && $("[data-ob16box]", a.root); if (!el) return; const want = SITE && !dHome() && !D16.ob; el.hidden = !want; if (want) { el.innerHTML = obDeskHTML(); paintArts(el); } }
+function renderOb16() { const a = APPS[0], el = a && $("[data-ob16box]", a.root); if (!el) return; const want = SITE && !dHome() && !D16.ob; el.hidden = !want; if (want && SITE_WIDE() && !el.classList.contains("dock")) el.classList.add("dock", "later"); if (want) { el.innerHTML = obDeskHTML(); paintArts(el); } }
 /* 5.21: /?city=330100 opens Hangzhou on the desktop and on the phone; nothing is saved, the first screen is skipped for this visit only */
 function openFromLink() { const qs = new URLSearchParams(location.search), pid = qs.get("person"); if (SITE && pid && /^\d{1,8}$/.test(pid)) { openPersonFromLink(pid); return; }
   const id = qs.get("city"); if (!SITE || !id || !BYID.has(id)) return;
@@ -5049,7 +5077,7 @@ function mPersonGo(id) { window.jsItem && jsItem("p", id); window.jsCount && jsC
 /* 5.25: the first screen offers the other language, named in that language, before anything else is asked */
 const obLang = () => `<button class="m-oblang" data-set-lang-toggle lang="${EN() ? "zh" : "en"}">${EN() ? "中文" : "English"}</button>`;
 function obPhoneEN() { return `<div class="box"><span class="seal" style="--s:54px"><span>图鉴</span></span><div class="ttl">Where shall we start?</div><p class="sub">Pick a city and the map flies there</p>
-    <label class="field">${icon("i-search")}<input data-mq value="${escH(M.q)}" placeholder="Been to China? Find a city you've visited" aria-label="Search" autocomplete="off"></label>
+    <label class="field">${icon("i-search")}<input data-mq value="${escH(M.q)}" placeholder="Find a city you've visited" aria-label="Search" autocomplete="off"></label>
     ${M.q.trim() ? `<div class="st-hits">${CITIES.filter(x => (x.en || "").toLowerCase().startsWith(M.q.trim().toLowerCase())).slice(0, 6).map(x => `<button class="chip" data-mob16="${x.id}">${cname(x)}</button>`).join("") || `<p class="note" style="margin:0">No match; try another spelling</p>`}</div>` : ""}
     <div class="ob-cards m">${START16.filter(id => BYID.has(id)).map(id => { const c = BYID.get(id), h = prideOf(c)[0]; return `<button class="ob-card" data-mob16="${id}"><canvas data-art="${id}" width="148" height="148"></canvas><b>${cname(c)}</b><span>${h ? h.m.ph(c) : ""}</span></button>`; }).join("")}</div>
     <button class="btn ghost" data-m="skip-ob" style="height:44px">Just explore →</button></div>`; }

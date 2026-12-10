@@ -805,3 +805,11 @@
 - 谁定的：用户（12-09 决策卡）；做法 Claude
 - 出处：会话 session_01DGeZraTM62Kt2NpcVvAsSn
 - 相关文件：explorations/design-freeze/index.html, explorations/design-freeze/build_daily.py, tests/test_daily_figure.py, tools/build_site.py
+
+### 2026-12-10 · 第一屏先给地图：卷轴先展开，「你从哪儿来」缩到角落（部分推翻 12-02「先问再展开」）
+- 决定：电脑上第一次来的访客不再先看一整屏的问题。卷轴照常展开，展开后「你从哪儿来」（英文 Where shall we start?）以小卡出现在左下角，地图同时可以拖动、点城；镜头用 7 秒慢慢推到长三角，近到城旗下亮出产出数字，任何点击、滚轮、按键立即停住。直接在地图上点城也算答了这个问题。手机上问题压到下半屏的卡片里，上半屏露出地图。英文问句改用衬线字，不再用毛笔字。
+- 为什么：用户 12-10 选「打开前 5 秒就惊艳」。截图对照：电脑打开后整屏是米黄纸和一张表单，看不到地图；usaciv 一打开就是地图。12-02 用户的抱怨是「问题还没选完卷轴特效就出来了」：现在特效先播完、问题后出，两件事不再同时发生。
+- 放弃了：照旧先问后展开（第一眼没有地图）；完全不问（中文访客认家乡是传播钩子）；镜头不动（城旗的产出数字要近看才出现，远看不出《文明》味）。
+- 谁定的：用户选方向；怎么做 Claude。上线前给用户看对照图 `/mnt/project-files/sheets/first-5-seconds-5.33.jpg`。
+- 出处：会话 session_01DGeZrdDWyDhKmLiHZSU4fJ
+- 相关文件：explorations/design-freeze/index.html
