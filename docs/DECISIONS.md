@@ -818,6 +818,6 @@
 - 决定：英文界面里凡是中文用马善政毛笔字的地方（标题、问句、地图大字、图例、城市页标题和名字），英文一律用 EB Garamond（500/600/斜体，网站自己提供字体文件 fonts/latin.css，不靠谷歌）；它没有汉字，印文和品牌字仍落到毛笔字。DESIGN.md 第 2 节已改。
 - 为什么：用户 12-10 原话「你这个毛笔字体不搭配英文呀，整体重新思考一下」。毛笔字体的拉丁字母是手写草体，难读；西方古地图和老书用的是同样出自手写的衬线字，和千里江山同一种「古地图」气质。
 - 放弃了：只换标题（其余 70 处照旧不搭）；Fraunces（更像游戏，离山水画远）；Cormorant Garamond（笔画细，手机小字偏淡）；系统自带衬线字（各设备不一样，安卓上没有好的）。
-- 谁定的：Claude 推荐 B（EB Garamond），选择卡已发给用户，先按推荐做；用户选别的只改一行设置。
+- 谁定的：用户 2026-12-10 在选择卡上选 B（EB Garamond，Claude 推荐）。
 - 出处：会话 session_01DGeZrdDWyDhKmLiHZSU4fJ
 - 相关文件：explorations/design-freeze/index.html, tools/build_site.py, tools/city_pages.py, tools/site/pages.css, docs/DESIGN.md
