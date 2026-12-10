@@ -102,6 +102,17 @@ def test_the_dashboard_answers_groups_only_and_only_to_the_owner():
     assert "SELECT *" not in src and " id" not in q and "count(*)" in q                       # groups, never a row or an id
 
 
+def test_likely_robots_are_labelled_not_deleted_and_hidden_by_default():
+    """12-10: three in four rows were robots no filter caught. The dashboard labels them and leaves them out by default."""
+    src = (API / "stats.js").read_text(encoding="utf-8")
+    rule = src.split('const BOT = "')[1].split('";')[0]
+    for part in ("dev = 'd'", "ref = 'direct'", "page = 'city'", "secs <= 1", "cardinality(seq) = 0"):
+        assert part in rule
+    assert "DELETE" not in rule and src.count("${BOT} AS bot") == 2           # in both the rows and the items answer
+    page = (ROOT / "tools" / "site" / "stats.html").read_text(encoding="utf-8")
+    assert 'bot: "false"' in page and 'data-f="bot"' in page                 # hidden by default, one switch to see them
+
+
 def auth(js):
     if not shutil.which("node"):
         pytest.skip("node is not installed")

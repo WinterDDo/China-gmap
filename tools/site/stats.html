@@ -56,7 +56,7 @@
 <div class="bar-row" id="ranges">
   <button data-d="1">今天</button><button data-d="7" aria-pressed="true">7 天</button><button data-d="30">30 天</button><button data-d="90">90 天</button>
   <span class="muted" style="margin-left:4px">筛选</span>
-  <select data-f="ref"></select><select data-f="page"></select><select data-f="country"></select><select data-f="dev"></select><select data-f="lang"></select>
+  <select data-f="ref"></select><select data-f="page"></select><select data-f="country"></select><select data-f="dev"></select><select data-f="lang"></select><select data-f="bot" aria-label="疑似机器"></select>
 </div>
 <p id="msg" class="muted"></p>
 <div class="grid" id="out"></div>
@@ -65,16 +65,16 @@
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  var days = 7, data = null, F = { ref: "", page: "", country: "", dev: "", lang: "" };
+  var days = 7, data = null, F = { ref: "", page: "", country: "", dev: "", lang: "", bot: "false" };
   var N = {
     page: { home: "首页（地图）", city: "城市页", province: "省页", cities: "城市目录", about: "关于", world: "世界小样", other: "其他" },
     ref: { direct: "直接打开 / 不明", search: "搜索引擎", social: "社交和社区", other: "其他网站", internal: "站内跳转" },
-    dev: { m: "手机", d: "电脑", "": "不明" }, lang: { zh: "中文", en: "英文", "": "不明" },
+    dev: { m: "手机", d: "电脑", "": "不明" }, bot: { "false": "只看像真人的", "true": "只看疑似机器" }, lang: { zh: "中文", en: "英文", "": "不明" },
     step: { city: "打开城市", archive: "看档案", pk: "PK", guess: "猜城", cards: "抽卡", stamp: "打卡", home: "认家乡", share: "分享", person: "看古人", story: "翻故事书", map: "从城市页进地图", seal: "收印进图鉴", vote: "投下一个国家" },
     ret: { d1: "第一次来的当天", d7: "第 2–7 天", d30: "第 8–30 天", d30p: "30 天以后" },
     tb: ["不到 10 秒", "10–30 秒", "30–60 秒", "1–3 分钟", "3–10 分钟", "10 分钟以上"]
   };
-  var FNAME = { ref: "全部来源", page: "全部入口", country: "全部国家", dev: "手机和电脑", lang: "中英文" };
+  var FNAME = { ref: "全部来源", page: "全部入口", country: "全部国家", dev: "手机和电脑", lang: "中英文", bot: "真人和疑似机器都算" };
   var UNK = "∅";   // the filter value for "不明" (an empty value means "all")
   var DEEP = ["archive", "pk", "guess", "cards", "person", "story", "stamp", "home", "seal"];
   var ERR = { setup: "GitHub 登录还没设好：Vercel 里要有 GITHUB_CLIENT_ID 和 GITHUB_CLIENT_SECRET。", notowner: "这个 GitHub 账号不是负责人，进不来。", state: "登录过期或被打断了，再点一次。", github: "GitHub 那边没答应，过一会儿再试。", out: "已退出。" };
@@ -97,6 +97,7 @@
     data.rows.forEach(function (r) {
       var o = {}; c.forEach(function (k, i) { o[k] = r[i]; });
       if (o.cur !== cur) return;
+      o.bot = String(!!o.bot);
       for (var f in F) if (F[f] !== "" && (F[f] === UNK ? o[f] !== "" : String(o[f]) !== F[f])) return;
       o.steps = o.seq ? o.seq.split(">") : [];
       out.push(o);
@@ -157,6 +158,7 @@
     data.items.forEach(function (r) {
       var o = {}; c.forEach(function (k, i) { o[k] = r[i]; });
       if (o.cur !== cur) return;
+      o.bot = String(!!o.bot);
       for (var f in F) if (f in o && F[f] !== "" && (F[f] === UNK ? o[f] !== "" : String(o[f]) !== F[f])) return;
       out.push(o);
     });
@@ -233,6 +235,8 @@
     var cur = rows(true), prev = rows(false), c = stats(cur), p = stats(prev);
     var ent = cur.filter(function (r) { return r.ref !== "internal"; }), pent = prev.filter(function (r) { return r.ref !== "internal"; });
     var h = "";
+    if (F.bot === "false") { F.bot = "true"; var hid = sum(rows(true)); F.bot = "false";     // same filters, robots only
+      if (hid) h += "<p class='note' style='grid-column:span 12;margin:0'>这段时间另有 " + hid + " 次打开像机器（电脑直接打开一个城市页、1 秒内、什么都没做），已从下面所有数里拿掉。筛选最后一项可以切回来看。</p>"; }
     h += card("", "概览", "和上一段同样长的时间比。「打开页面」含站内点来点去；比例都按「打开页面」算。", "<div class=kpis>" + [
       ["次从站外进来", c.entries, delta(c.entries, p.entries)], ["次打开页面", c.loads, delta(c.loads, p.loads)],
       ["打开了城市", fp(c.open), delta(c.open, p.open, 1)], ["往深处看（档案、古人、PK…）", fp(c.deep), delta(c.deep, p.deep, 1)],
@@ -287,14 +291,14 @@
     h += card("s4", "省页和城市页，从站外直接落在哪", "搜索和外链最常把人带到哪一页；看哪些页值得先写好。", "<p class=hint>城市页</p>" + topItems(ic, ip, "c", 10, "city") + "<p class=hint style='margin-top:10px'>省页</p>" + topItems(ic, ip, "v", 10, "province"));
     h += card("s4", "手机还是电脑", "", bars(group(ent, "dev"), "dev", c.entries));
     h += card("s4", "语言", "", bars(group(ent, "lang"), "lang", c.entries));
-    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人。「回头客」只看浏览器报的「第一次来之后第几天」四档，欧洲不报。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。爬虫和预览不算。看了哪座城、哪位古人只计数，不记成绩，也不和任何人挂钩；认的家乡不记（它只留在访客自己的浏览器里）；省只在省页上记，地图里点开的省不记；最后一次发送丢了，那次看过的城也会少记。2026-12 加上这一项之前的打开没有这份数。</p>");
+    h += card("s4", "这份数是怎么来的", "", "<p class=hint style='margin:0'>一行一次打开页面，认不出人。「回头客」只看浏览器报的「第一次来之后第几天」四档，欧洲不报。站内从城市页点进地图会算两次打开。离开时最后一次发送偶尔丢失，那次打开会被算成停留很短，「进来就走」因此略偏高。日期按北京时间。自报身份的爬虫和预览不记。「疑似机器」（12-10 加）：电脑、直接打开、只开一个城市页、在屏幕上 1 秒以内、什么都没做；12-05 到 12-10 这样的打开大多来自南美住宅网络、整点成批。默认不算进上面所有数，筛选里可以切回来看；它只是标签，数据没删，真人偶尔也会被误标。看了哪座城、哪位古人只计数，不记成绩，也不和任何人挂钩；认的家乡不记（它只留在访客自己的浏览器里）；省只在省页上记，地图里点开的省不记；最后一次发送丢了，那次看过的城也会少记。2026-12 加上这一项之前的打开没有这份数。</p>");
     $("#out").innerHTML = h;
     $$("[data-fun]").forEach(function (s) { s.addEventListener("change", function () { $("#fun").innerHTML = funnelHTML(cur); bindFun(cur); }); });
   }
   function bindFun(cur) { $$("[data-fun]").forEach(function (s) { s.addEventListener("change", function () { $("#fun").innerHTML = funnelHTML(cur); bindFun(cur); }); }); }
 
   function fillFilters() {
-    var all = data.rows.map(function (r) { var o = {}; data.cols.forEach(function (k, i) { o[k] = r[i]; }); return o; });
+    var all = data.rows.map(function (r) { var o = {}; data.cols.forEach(function (k, i) { o[k] = r[i]; }); o.bot = String(!!o.bot); return o; });
     $$("[data-f]").forEach(function (s) {
       var f = s.dataset.f, vals = group(all.filter(function (o) { return f !== "ref" || o.ref !== "internal"; }), f).map(function (g) { return g.k; });
       if (F[f] && F[f] !== UNK && vals.indexOf(F[f]) < 0) vals.unshift(F[f]);
