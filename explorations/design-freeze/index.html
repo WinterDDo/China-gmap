@@ -1661,7 +1661,7 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .app[data-app="desk"] .mapctl { top: 78px; right: 18px; }
 .app[data-app="desk"] .mapctl .btn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(251,246,234,.95); box-shadow: 0 2px 0 var(--press), var(--float); }
 .app[data-app="desk"] .mapctl .btn:active, .app[data-app="desk"] .topbar .btn.icon:active { transform: translateY(2px); box-shadow: 0 0 0 var(--press); }
-.app[data-app="desk"] .zoomlv { top: 214px; right: 30px; }
+.app[data-app="desk"] .zoomlv { top: 266px; right: 30px; pointer-events: none; }   /* 5.34: under the fourth button (年代) */
 .app[data-app="desk"].has-panel .mapctl { right: 432px; } .app[data-app="desk"].has-panel .zoomlv { right: 444px; }
 /* the trail: a cream pill, the place you are on in cinnabar */
 .app[data-app="desk"] .crumb16 { left: 18px; top: 76px; height: 36px; padding: 0 5px 0 8px; gap: 2px; border: 0; border-radius: 18px; background: rgba(251,246,234,.95); box-shadow: var(--float); }
@@ -1828,6 +1828,54 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .m-slot { border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--edge), 0 3px 0 var(--press); }
 
 
+
+.erarace { position: absolute; left: 16px; bottom: 196px; width: 316px; z-index: 4; padding: 10px 12px 10px; border-radius: 18px; background: rgba(251,246,234,.95); box-shadow: var(--float); }
+.erarace[hidden] { display: none; }
+.erarace .rh { font: 600 var(--fs-2)/1.3 var(--serif); color: var(--ink-2); margin-bottom: 6px; }
+.erarace .rl { position: relative; overflow: hidden; }
+.erarace .rr { position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: 24px; background: #f9f3e6; display: grid; grid-template-columns: 4.6em 1fr 2.2em; align-items: center; gap: 6px; transition: transform .36s var(--ease), opacity .3s; }
+.erarace .rr.out { z-index: 0; pointer-events: none; }
+.erarace .rn { font: 600 13px/1 var(--serif); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.erarace .rb { height: 14px; }
+.erarace .rb i { display: block; height: 100%; min-width: 3px; border-radius: 3px; transition: width .36s var(--ease); }
+.erarace .rv { font: 700 12.5px/1 var(--sans); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.erarace .rr.lead .rn { color: var(--accent); }
+:root[data-lang="en"] .erarace .rr { grid-template-columns: 6.4em 1fr 2.2em; }
+.eraflash { position: absolute; left: 50%; top: 118px; z-index: 4; transform: translateX(-50%); font: 400 96px/1 var(--brush); color: var(--accent); text-shadow: 0 0 18px rgba(251,246,234,.95), 0 0 4px rgba(251,246,234,.95); opacity: 0; pointer-events: none; white-space: nowrap; }
+:root[data-lang="en"] .eraflash { font-weight: 600; font-size: 72px; }
+.eraflash.go { animation: eraflash 1.6s var(--ease) both; }
+@keyframes eraflash { 0% { opacity: 0; transform: translateX(-50%) scale(1.25); } 18% { opacity: 1; transform: translateX(-50%) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) scale(.96); } }
+.erabar .ey { min-width: 3.4em; }
+.erabar .eb.sp { width: auto; padding: 0 10px; font: 700 12.5px/1 var(--sans); }
+.m-app .erarace { left: 10px; top: 104px; bottom: auto; width: 58%; padding: 7px 10px; border-radius: 14px; }
+.m-app .erarace .rh { font-size: 11px; margin-bottom: 4px; }
+.m-app .erarace .rr { height: 19px; } .m-app .erarace .rn { font-size: 12px; } .m-app .erarace .rb { height: 11px; } .m-app .erarace .rv { font-size: 11.5px; }
+.m-app .eraflash { top: 38%; font-size: 72px; }
+.m-app.wx .erarace { top: 150px; }
+/* 5.34 拖动年代: a year ruler on the map; the cities show who of the past CBDB places there around that year */
+.erabar { position: absolute; left: 372px; right: 232px; bottom: 16px; z-index: 4; padding: 10px 16px 10px; border-radius: 22px; background: rgba(251,246,234,.97); box-shadow: var(--float); display: grid; gap: 6px; }
+.erabar[hidden] { display: none; }
+.app.has-panel .erabar { right: 408px; }
+.erabar .eh { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.erabar .ey { font: 400 30px/1 var(--brush); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+:root[data-lang="en"] .erabar .ey { font-weight: 600; font-size: 28px; }
+.erabar .ed { font: 600 var(--fs-3)/1.2 var(--serif); color: var(--ink); white-space: nowrap; }
+.erabar .en { font: 400 var(--fs-2)/1.3 var(--sans); color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.erabar .eb { flex: none; width: 36px; height: 36px; border-radius: 18px; border: 0; background: var(--leaf-sunk); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.erabar .eb[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.erabar input[type=range] { width: 100%; margin: 0; height: 28px; accent-color: var(--accent); cursor: pointer; }
+.erabar .et { position: relative; height: 14px; font: 600 10.5px/14px var(--serif); color: var(--ink-3); }
+.erabar .et span { position: absolute; transform: translateX(-50%); white-space: nowrap; cursor: pointer; }
+.erabar .et span:hover { color: var(--accent); }
+.erabar .et span.on { color: var(--accent); }
+.erabar .ef { font: 400 var(--fs-1)/1.35 var(--sans); color: var(--ink-3); }
+.erabar .er { font: 400 var(--fs-1)/1.35 var(--sans); color: var(--ink-2); }
+.m-app .erabar .er { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mapctl .btn[data-era][aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.m-lensbar .era-row { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 36px; border-top: 1px solid var(--rule); border-radius: 0 0 10px 10px; font-size: 12.5px; }
+.m-app .erabar { left: 10px; right: 10px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); padding: 8px 12px 8px; border-radius: 18px; }
+.m-app .erabar .ey { font-size: 26px; } .m-app .erabar .en { display: none; } .m-app .erabar .et { font-size: 10px; }
+.m-app.era-on .m-sheet.peek { visibility: hidden; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="sprite">
@@ -1899,7 +1947,7 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
         <div class="m-map" data-mmap><canvas class="map" role="img" aria-label="地图"></canvas><canvas class="map fade" style="opacity:0"></canvas></div>
         <div class="m-status"><span>9:41</span><span>5G ▮▮▮</span></div><div data-mwxtop></div><div class="m-loading" data-mloading><span class="seal" style="--s:46px"><span>图鉴</span></span><b>正在展开地图…</b></div>
         <div class="m-top" data-mtop></div>
-        <div class="m-zoom" data-mzoom><button class="m-lang" data-set-lang-toggle data-lang-other aria-label="Switch to English" lang="en">EN</button><button data-m="layers" aria-label="图层"><svg class="ic" aria-hidden="true"><use href="#i-lens"/></svg></button><button data-mzoomb="in" aria-label="放大"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button data-mzoomb="out" aria-label="缩小"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button></div>
+        <div class="m-zoom" data-mzoom><button class="m-lang" data-set-lang-toggle data-lang-other aria-label="Switch to English" lang="en">EN</button><button data-m="layers" aria-label="图层"><svg class="ic" aria-hidden="true"><use href="#i-lens"/></svg></button><button data-mzoomb="in" aria-label="放大"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button data-mzoomb="out" aria-label="缩小"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button></div><div class="erabar" data-erabar hidden></div><div class="erarace" data-erarace hidden></div><div class="eraflash" data-eraflash aria-hidden="true"></div>
         <section class="m-sheet" data-msheet aria-live="polite"></section>
         <div class="m-view" data-mview hidden></div>
         <nav class="m-tabs" data-mtabs aria-label="玩法"></nav>
@@ -1934,7 +1982,7 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
       </header>
       <div class="colophon" data-colophon></div>
       <nav class="crumb16" data-crumb aria-label="位置"></nav><div class="insc16" data-insc hidden></div>
-      <div class="mapctl"><button class="btn icon" data-zoom="in" aria-label="放大" title="放大"><svg class="ic sm"><use href="#i-plus"/></svg></button><button class="btn icon" data-zoom="out" aria-label="缩小" title="缩小"><svg class="ic sm"><use href="#i-minus"/></svg></button><button class="btn icon" data-zoom="home" aria-label="全国" title="全国"><svg class="ic sm"><use href="#i-compass"/></svg></button></div>
+      <div class="mapctl"><button class="btn icon" data-zoom="in" aria-label="放大" title="放大"><svg class="ic sm"><use href="#i-plus"/></svg></button><button class="btn icon" data-zoom="out" aria-label="缩小" title="缩小"><svg class="ic sm"><use href="#i-minus"/></svg></button><button class="btn icon" data-zoom="home" aria-label="全国" title="全国"><svg class="ic sm"><use href="#i-compass"/></svg></button><button class="btn icon" data-era aria-pressed="false" aria-label="拖动年代" title="拖动年代"><svg class="ic sm"><use href="#i-history"/></svg></button></div><div class="erabar" data-erabar hidden></div><div class="erarace" data-erarace hidden></div><div class="eraflash" data-eraflash aria-hidden="true"></div>
       <div class="zoomlv" data-zoomlv></div>
       <section class="leaf lensdock" data-lensdock></section>
       <aside class="leaf cpanel" data-panel hidden></aside>
@@ -2566,10 +2614,11 @@ function drawOverlays(app) {
   const SEL = app.cfg.sel ? app.cfg.sel() : S.city, BIDS = app.cfg.bannerIds ? app.cfg.bannerIds() : null;
   const ctx = app.ctx, W = app.canvas.width, H = app.canvas.height, u = app.u, v = app.view, z = app.zoom(), Lb = Labeler(W, H), L = LENSES[S.lens];
   app.hits = []; if (app.blocked) for (const b of app.blocked) Lb.add(b);
+  if (ERA.on) drawRealm(app, ctx, v, u);
   // hovered prefecture outline
   if (app.hoverPref != null && app.hoverPref >= 0) { const p = P.prefs[app.hoverPref]; strokeMap(ctx, v, p.path, "rgba(246,239,224,.95)", 4 * u); strokeMap(ctx, v, p.path, "#2b231d", 1.4 * u); }
   if (app.hoverProv) drawProvince(app, ctx, u, v, app.hoverProv, true);
-  const ONLY = app.cfg.bannerOnly ? app.cfg.bannerOnly() : null, OPEN = app.cfg.prov ? app.cfg.prov() : null;
+  const ONLY = ERA.on && app.cfg.cityView ? new Set() : app.cfg.bannerOnly ? app.cfg.bannerOnly() : null, OPEN = app.cfg.prov ? app.cfg.prov() : null;
   const sel = SEL && BYID.get(SEL), k = clamp(.5 * Math.pow(z, .55), .5, 1.5) * u, tu = u * (app.cfg.ts ? app.cfg.ts() : 1);
   const vis = CITIES.filter(c => { const [x, y] = toPx(v, c.x, c.y); return x > -30 && y > -30 && x < W + 30 && y < H + 30; }).sort((a, b) => a.y - b.y);
   const minTier = app.cfg.minTier ?? (z < 1.6 ? 1 : 0), kOf = c => k * (c.tier === 0 ? .9 : 1);
@@ -2580,7 +2629,7 @@ function drawOverlays(app) {
     const [x, y] = toPx(v, c.x, c.y), m = bannerMetrics(ctx, c, tu, isSel), by = y - TOWN_H[c.tier] * kOf(c) * .55;
     const box = [x - 3 * tu, by - m.h - 1 * tu, m.w + 3 * tu, m.h + 1 * tu];
     if (Lb.free(box) || isSel || BIDS) { Lb.add(box); banners.push([c, x, by]); hasBanner.add(c.id); } }
-  const pills = new Map(); if (z - zOff(app) >= 3.2 && app.cfg.cityView && !L.key) { if (!D16.peopleP) peopleLoad().then(() => full(app));
+  const pills = new Map(); if (z - zOff(app) >= 3.2 && app.cfg.cityView && !L.key && !ERA.on) { if (!D16.peopleP) peopleLoad().then(() => full(app));
     for (const [c, x, by] of banners) { const txt = bannerYields(c); ctx.font = `600 ${10 * tu}px "Noto Serif SC", serif`; const w = ctx.measureText(txt).width + 10 * tu, [, y] = toPx(v, c.x, c.y), pb = [x - w / 2, y + 5 * u, w, 15 * tu];
       if (Lb.free(pb)) { Lb.add(pb); pills.set(c.id, [txt, x, y + 5 * u]); } } }
   if (app.cfg.cityView && !L.key) drawNear(app, ctx, u, v, z - zOff(app));   // 5.31 sample: the close-up, painted
@@ -2602,8 +2651,9 @@ function drawOverlays(app) {
   for (const [c, x, by] of banners.slice().reverse()) { const isSel = c.id === SEL, sk = springK(app, c.id); if (sk !== 1) { ctx.save(); ctx.translate(x, by); ctx.scale(sk, sk); ctx.translate(-x, -by); } if (cvOn && !isSel) ctx.globalAlpha = .78; const b = drawBanner(ctx, c, x, by, tu, { selected: isSel }); ctx.globalAlpha = 1; if (sk !== 1) ctx.restore(); app.hits.push({ rect: b, city: c });
     const own = isSel && app.cfg.selSeal && app.cfg.selSeal(); if (own) drawSeal(ctx, b[0] - 10 * tu, b[1] + 12 * tu, 20 * tu, own, tu, 7); }
   for (const [txt, x, y] of pills.values()) drawYieldPill(ctx, txt, x, y, tu);
+  if (ERA.on && app.cfg.cityView) drawEra(app, ctx, u, v, Lb, tu);   // 5.34: the year's people take the room the names had
   // 4. plain names under the remaining towns
-  if (z >= 1.25 && !app.cfg.noNames) { for (const c of vis) { const [x, y] = toPx(v, c.x, c.y); if (c.tier >= minTier) { const hw = [5, 9, 12, 14][c.tier] * kOf(c); Lb.add([x - hw * .7, y - TOWN_H[c.tier] * kOf(c) * .6, hw * 1.4, TOWN_H[c.tier] * kOf(c) * .6]); } }
+  if (z >= 1.25 && !app.cfg.noNames && !(ERA.on && app.cfg.cityView)) { for (const c of vis) { const [x, y] = toPx(v, c.x, c.y); if (c.tier >= minTier) { const hw = [5, 9, 12, 14][c.tier] * kOf(c); Lb.add([x - hw * .7, y - TOWN_H[c.tier] * kOf(c) * .6, hw * 1.4, TOWN_H[c.tier] * kOf(c) * .6]); } }
     for (const c of order) { if (hasBanner.has(c.id) || c.tier < minTier || (ONLY && !ONLY.has(c.id))) continue; const [x, y] = toPx(v, c.x, c.y), nm = cname(c); ctx.font = `600 ${(c.tier >= 1 ? 11 : 10) * tu}px "Noto Serif SC", serif`;
       const tw = ctx.measureText(nm).width, bx = [x - tw / 2 - 1 * tu, y + 2 * u, tw + 2 * tu, 13 * tu];
       if (Lb.free(bx)) { Lb.add(bx); ctx.textAlign = "center"; ctx.textBaseline = "top"; haloText(ctx, nm, x, y + 2.5 * u, DAY.ink, "rgba(238,227,201,.88)", 3 * tu); } } }
@@ -2891,7 +2941,7 @@ function drawInkDemo(p) { const cv = $("[data-mo-ink]"); const b = cv.getBoundin
   for (let i = 0; i < 5; i++) { const x = W * (.1 + i * .17), w = W * .14; ctx.fillStyle = `rgba(28,22,18,${INK5[4 - i]})`; ctx.globalAlpha = 1 - p; ctx.fillRect(x, H * .25, w, H * .5); ctx.fillStyle = `rgba(28,22,18,${INK5[i]})`; ctx.globalAlpha = p; ctx.fillRect(x, H * .25, w, H * .5); } ctx.globalAlpha = 1; }
 
 /* ================= interactions ================= */
-function setLang(l) { S.lang = l; try { localStorage.setItem(LANGKEY, l); } catch (e) { } const n = document.querySelector(".lang-note"); if (n) n.remove(); refresh(); }
+function setLang(l) { S.lang = l; try { localStorage.setItem(LANGKEY, l); } catch (e) { } const n = document.querySelector(".lang-note"); if (n) n.remove(); refresh(); if (ERA.on) eraRender(); }
 function refresh() { const dl = $("[data-dloading]"); if (dl && !HOLD.on) dl.remove(); renderI18n(); renderYields(); renderWent(); renderBoard(); renderColophon(); renderLensDock(); renderPanels(false); renderAlmanac(); renderSpec(); if (LAZY.on) LAZY.jobs.push(renderV4, renderV5); else { renderV4(); renderV5(); } renderV6(); if (!M.loaded) { M.loaded = true; if (location.hash.startsWith("#m/")) mRestore(location.hash); else if (location.hash.startsWith("#d/")) setTimeout(() => { dRestore(location.hash); const sd = document.getElementById("s-desk"); if (sd) sd.scrollIntoView(); }, 0); } renderMob(); renderScore(); renderDScore(); renderLangSec(); for (const a of APPS) { if (LAZY.on && !a.root.offsetParent) { a.later = true; LAZY.jobs.push(() => { a.later = false; layout(a, true); full(a); }); continue; } layout(a, true); full(a); } updateZoomLabel(); }
 function selectCity(id, fly = true, home = false) { if (SITE && !D16.ob && !home) { D16.ob = 1; try { localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { } renderOb16(); } if (window.jsItem && !home && id !== dHome()) jsItem("c", id);   /* the hometown stays in the browser (about page) */ const had = !!S.city; S.city = id; D16.prov = (BYID.get(id) || {}).prov || D16.prov; D16.person = null; D16.uf = false; D16.flows = false; D16.q = null; S.county = S.countyNext || (id === dHome() ? S.homeCounty || null : null); S.countyNext = null; S.board = null; S.dexp = null; S.dfix = false; if (BYID.has(id)) { mVisit(id); dPush(); } renderBoard(); renderYields(); renderPanels(true); snd("stamp"); setTimeout(() => { const p = $("[data-panel]:not([hidden])"); if (p) { countUp(p); spatter(p.querySelector(".jn-head .seal, .cp-head .seal"), 16); } }, RM() ? 90 : 520);
   for (const a of APPS.filter(x => x.cfg === DESK || x.cfg === PHONE)) { const keep = { ...a.view }; layout(a, true); a.view = keep; const c = BYID.get(id);
@@ -2940,7 +2990,8 @@ function bind() {
     let pref = -1, hp = null; if (!h) pref = prefAt(a, x * a.u, y * a.u);
     if (S.lens === "none" && pref >= 0) { const pid = P.prefs[pref].id.slice(0, 2); if (!(selProv() === pid && PREF_CITY[pref])) { hp = pid === selProv() ? null : pid; pref = -2 - pref; } }
     const hv = pref >= 0 ? pref : -1; if (hv !== a.hoverPref || hp !== a.hoverProv) { a.hoverPref = hv; a.hoverProv = hp; frame(a); }
-    if (h && h.site) { const st = h.site, K = CVK[st.k]; tip.innerHTML = `<b>${escH(EN() && st.en ? st.en : st.zh)}</b><span class="sub">${ZH(K[2][0], K[2][1])} · ${cname(st.c)}</span><span class="sub">${COLLECT.includes(st.k) ? (gotSite(st) ? ZH("✓ 已在你的图鉴", "✓ In your atlas") : ZH("点一下，收进图鉴", "Click to collect it")) : ZH("点一下，看看是什么", "Click for details")}</span>`; }
+    if (h && h.era) { const ps = (eraAt(ERA.y) || { byCity: new Map() }).byCity.get(h.era.city) || []; tip.innerHTML = `<b>${cname(BYID.get(h.era.city))}</b>${ps.slice(0, 5).map(x => `<span class="sub">${escH(eraLine(x))}</span>`).join("")}${ps.length > 5 ? `<span class="sub">${ZH(`还有 ${ps.length - 5} 位`, `and ${ps.length - 5} more`)}</span>` : ""}<span class="sub">${ZH(`点一下，看${eraName(h.era.pid)}一生走过的路`, `Click for ${eraName(h.era.pid)}'s whole life`)}</span>`; }
+    else if (h && h.site) { const st = h.site, K = CVK[st.k]; tip.innerHTML = `<b>${escH(EN() && st.en ? st.en : st.zh)}</b><span class="sub">${ZH(K[2][0], K[2][1])} · ${cname(st.c)}</span><span class="sub">${COLLECT.includes(st.k) ? (gotSite(st) ? ZH("✓ 已在你的图鉴", "✓ In your atlas") : ZH("点一下，收进图鉴", "Click to collect it")) : ZH("点一下，看看是什么", "Click for details")}</span>`; }
     else if (h && h.city) { const c = h.city; tip.innerHTML = `<b>${cname(c)}</b><span class="sub">${EN() ? c.n : (c.en || "")}</span><div class="row num"><span>${medalSVG("pop", "sm")}${fmtPopShort(c.popAny)}</span><span>${medalSVG("gold", "sm")}${fmtYuan(c.gdp)}</span></div>`; }
     else if (h && h.wonder) { tip.innerHTML = `<b>${EN() ? h.wonder.en : h.wonder.zh}</b><span class="sub">${EN() ? "World Heritage" : "世界遗产"}</span>`; }
     else if (pref >= 0 && S.lens === "none") { const c = PREF_CITY[pref]; tip.innerHTML = `<b>${c ? cname(c) : P.prefs[pref].name}</b><span class="sub">${ZH("点一下，看这座城", "Click to open the city")}</span>`; }
@@ -4047,8 +4098,9 @@ function bindMobMap(a) { const cv = a.canvas; let drag = null, moved = 0, pinch 
   cv.addEventListener("pointerup", e => { if (lift(e) || !drag) return; const was = moved > 5; drag = null; if (was) { full(a); return; } const [X, Y] = loc(e); let best = null, bd = 1e9;
     for (const h of a.hits) { if (!h.city) continue; if (h.rect) { const [rx, ry, rw, rh] = h.rect; if (X >= rx && X <= rx + rw && Y >= ry && Y <= ry + rh) { best = h; break; } continue; } const d = Math.hypot(h.x - X, h.y - Y); if (d < Math.max(h.r, 16 * a.u) && d < bd) { bd = d; best = h; } }
     // at the whole-country view a fingertip covers several labels: a tap opens the province first, as anywhere else on land
-    if (best && M.tab === "map" && !M.city && !M.prov && a.zoom() < 1.6) best = null;
-    siteCardClose(); if (best && best.site) { spatterAt(e.clientX, e.clientY, 10); siteCardOpen(a, best.site, e.clientX, e.clientY); return; }
+    if (best && !best.era && M.tab === "map" && !M.city && !M.prov && a.zoom() < 1.6) best = null;
+    siteCardClose(); if (best && best.era) { spatterAt(e.clientX, e.clientY, 12); eraOpen(best, true); return; }
+    if (best && best.site) { spatterAt(e.clientX, e.clientY, 10); siteCardOpen(a, best.site, e.clientX, e.clientY); return; }
     if (best) { spatterAt(e.clientX, e.clientY, 12); const id = best.city.id, bx = best.rect || [best.x - best.r, best.y - best.r, 2 * best.r, 2 * best.r];
       if (id === M.city) mSelect(id); else mMorph(cv, bx, () => mSelect(id)); } else if (M.tab === "map") mTapLand(a, X, Y); });
   cv.addEventListener("wheel", e => { const [x, y] = loc(e); mapWheel(a, e, x, y, cv.width / cv.getBoundingClientRect().width); }, { passive: false }); }
@@ -4189,7 +4241,7 @@ function mRankHTML() { const R = RANKS.find(r => r[0] === M.rankK), asc = M.rank
 /* ---- lens & year on the phone ---- */
 const MLENS = [["none", "i-mountain", ["地形", "Terrain"]], ["month", "gold", ["每月收入", "Income"]], ["pc", "ind", ["人均GDP", "GDP/head"]], ["pop", "pop", ["人口", "People"]], ["growth", "com", ["人口增减", "Change"]], ["forest", "food", ["森林", "Forest"]]];
 function mLensHTML() { const L = M.lens === "pop" ? V4LENS[M.year === 2020 ? "pop20" : "pop23"] : LENSES[M.lens];
-  return `<div class="m-lensbar">${MLENS.map(([id, ic, lab]) => `<button class="${M.lens === id ? "on" : ""}" data-mlens="${id}" aria-pressed="${M.lens === id}">${YIELDS[ic] ? medalSVG(ic, "sm") : icon(ic)}<span>${ZH(...lab)}</span></button>`).join("")}</div>
+  return `<div class="m-lensbar">${MLENS.map(([id, ic, lab]) => `<button class="${M.lens === id ? "on" : ""}" data-mlens="${id}" aria-pressed="${M.lens === id}">${YIELDS[ic] ? medalSVG(ic, "sm") : icon(ic)}<span>${ZH(...lab)}</span></button>`).join("")}<button class="era-row ${ERA.on ? "on" : ""}" data-era aria-pressed="${ERA.on}">${icon("i-history")}<span>${ZH("拖动年代：看古人当年在哪座城", "Drag the years: who was where, and when")}</span></button></div>
     ${L && L.key ? `<div class="m-legend"><div class="swatches">${lensColors(L).map((col, i) => `<span style="background:${L.kind === "div" ? col : `rgba(28,22,18,${INK5[i]})`}"></span>`).join("")}</div><div class="ticks num">${lensLabels(L).map((s, i) => i % 2 === 0 ? `<span>${s}</span>` : "<span></span>").join("")}</div>${M.lens === "pop" ? `<div class="m-years">${[2020, 2021, 2022, 2023, 2024, 2025].map(y => `<button data-myear="${y}" class="${y === M.year ? "on" : ""} ${[2020, 2023].includes(y) ? "" : "pend"}" ${[2020, 2023].includes(y) ? "" : `aria-disabled="true"`}>${y}</button>`).join("")}</div>` : ""}<button class="btn ghost m-exp-btn" data-mexp="lens-${M.lens}" style="height:30px">ⓘ ${ZH("怎么读", "How to read")}</button></div>` : ""}`; }
 /* ---- ⓘ explanations, with sources ---- */
 const EXPL = {
@@ -4857,7 +4909,8 @@ function prefAt(app, x, y) { const mx = (x - app.view.ox) / app.view.s, my = (y 
 const selProv = () => { const c = S.city && BYID.get(S.city); return c ? c.prov : D16.prov; };
 /* where a click lands: a town, then the city under the cursor inside the open province, then the province, else the sea */
 function deskClick(a, x, y, h, e) {
-  siteCardClose(); if (h && h.site) { spatterAt(e.clientX, e.clientY, 10); siteCardOpen(a, h.site, e.clientX, e.clientY); return; }
+  siteCardClose(); if (h && h.era) { spatterAt(e.clientX, e.clientY, 14); eraOpen(h); return; }
+  if (h && h.site) { spatterAt(e.clientX, e.clientY, 10); siteCardOpen(a, h.site, e.clientX, e.clientY); return; }
   if (h && h.city) { spatterAt(e.clientX, e.clientY, 18); selectCity(h.city.id); return; }
   const pref = prefAt(a, x * a.u, y * a.u); if (pref < 0) { if (S.city || D16.prov) deskNation(); return; }
   const pid = P.prefs[pref].id.slice(0, 2), c = PREF_CITY[pref];
@@ -4890,6 +4943,148 @@ function drawProvince(app, ctx, u, v, pid, hover, alpha = 1) { const p = provRec
 /* ---------- historical people (CBDB 2025-10-10, data/people.json, loaded when first needed) ---------- */
 function peopleLoad() { if (D16.peopleP) return D16.peopleP; return D16.peopleP = fetch("data/people.json").then(r => r.ok ? r.json() : null).then(d => { D16.people = d; return d; }).catch(() => (D16.people = false)); }
 const KIND16 = { 籍: ["籍贯或出生地", "Native place or birthplace"], 居: ["住过", "Lived here"], 官: ["在此做官", "Served here"], 葬: ["葬于此", "Buried here"] };
+/* ---------- 5.34 拖动年代 (owner 2026-12-13): drag a year, and the map shows which people of the past were in which city then.
+   Only CBDB records that carry a year (2025-10-10 release), filed under today's cities as everywhere else on the map.
+   A record counts for the years it covers (start to end, or its one year), widened by ERA.W on each side so a single
+   year is not empty; for each person the record nearest the year wins. Burials and records outside a known lifespan
+   are left out. Nothing is guessed: no record, no mark. The dynasty ticks are only a ruler. */
+const ERA = { on: false, y: 755, yf: 755, W: 5, R: 50, idx: null, at: null, atY: null, rk: null, rkY: null, play: 0, speed: 1, last: 0, born: new Map(), shown: new Set(), order: new Map(), raceT: 0, dyn: null, anim: 0 };
+const ERA_MIN = 581, ERA_MAX = 1911;   // CBDB's dated places begin with the Sui (earliest 581)
+const ERA_DYN = [[-500, "先秦", "Pre-Qin"], [-221, "秦", "Qin"], [-206, "汉", "Han"], [220, "三国", "Three Kingdoms"], [266, "晋", "Jin"], [420, "南北朝", "Northern & Southern"], [581, "隋", "Sui"], [618, "唐", "Tang"], [907, "五代", "Five Dynasties"], [960, "宋", "Song"], [1271, "元", "Yuan"], [1368, "明", "Ming"], [1644, "清", "Qing"]];
+const ERA_SEGS = [[581, 907, "隋唐", "Sui–Tang", 755, "Tang"], [907, 1271, "五代 · 宋", "Song", 1101, "Song"], [1271, 1368, "元", "Yuan", 1300, "Yuan"], [1368, 1644, "明", "Ming", 1550, "Ming"], [1644, 1911, "清", "Qing", 1800, "Qing"]];   // the ruler; a click goes to the year in the 5th column
+function eraDyn(y) { let d = ERA_DYN[0]; for (const x of ERA_DYN) if (y >= x[0]) d = x; return d; }
+function eraYear(y) { return EN() ? (y < 0 ? `${-y} BC` : `AD ${y}`) : (y < 0 ? `前 ${-y} 年` : `${y} 年`); }
+function eraIndex() { if (ERA.idx) return ERA.idx; const pp = D16.people && D16.people.people; if (!pp) return null; const out = [];
+  for (const pid in pp) { const p = pp[pid], b = p[2], d = p[3];
+    for (const e of p[7]) { const y1 = e[2]; if (y1 == null || e[1] === "葬" || !BYID.has(e[0])) continue; const y2 = e[3] != null && e[3] >= y1 ? e[3] : y1;
+      if ((b != null && y2 < b) || (d != null && y1 > d)) continue; out.push([pid, e[0], y1, y2, e[4] || "", p[5] || 0, b, d]); } }
+  return ERA.idx = out; }
+function eraAt(y) { if (ERA.atY === y && ERA.at) return ERA.at; const idx = eraIndex(); if (!idx) return null; const W = ERA.W, best = new Map();
+  for (const r of idx) { if (r[2] > y + W || r[3] < y - W) continue; if ((r[6] != null && y < r[6] - W) || (r[7] != null && y > r[7] + W)) continue;
+    const dist = y < r[2] ? r[2] - y : y > r[3] ? y - r[3] : 0, o = best.get(r[0]); if (!o || dist < o.dist) best.set(r[0], { pid: r[0], city: r[1], y1: r[2], y2: r[3], old: r[4], rank: r[5], dist }); }
+  const list = [...best.values()].sort((a, b) => a.dist - b.dist || b.rank - a.rank), byCity = new Map();
+  for (const x of list.slice().sort((a, b) => b.rank - a.rank)) { if (!byCity.has(x.city)) byCity.set(x.city, []); byCity.get(x.city).push(x); }
+  ERA.atY = y; return ERA.at = { list, byCity }; }
+function eraName(pid) { const p = D16.people.people[pid]; return EN() && p[1] ? p[1] : p[0]; }
+/* the marks: one per city, the best-known person there, "+n" for the rest; important cities claim room first */
+/* ---------- the realm under the ruler (data/realm.json, from CBDB's place tables; build_realm.py) ----------
+   Which of today's cities had a prefecture or county of which dynasty in the year. A city claimed by two dynasties
+   that year takes the one whose run of years is shorter: CBDB stretches many places over a whole dynasty (the Song
+   開封 960-1279), and the shorter run is the dated one (the Jin 開封府 1140-1234). Nothing is inferred: no record,
+   no colour. The Sui and 908-959 have no prefectures of the main dynasty in CBDB: no realm is drawn then. */
+const REALM = { d: null, p: null, y: null, at: null };
+function realmLoad() { if (REALM.p) return REALM.p; return REALM.p = fetch("data/realm.json").then(r => r.ok ? r.json() : null).then(d => { REALM.d = d; REALM.y = null; eraTick(); return d; }).catch(() => (REALM.d = false)); }
+function realmAt(y) { const d = REALM.d; if (!d) return null; if (REALM.y === y) return REALM.at; REALM.y = y;
+  if (!d.span.some(([a, b]) => y >= a && y <= b)) return REALM.at = { on: false };
+  const by = new Map(), n = new Map(), sx = new Map();
+  for (const cid in d.cities) { let best = null; for (const [r, f, l] of d.cities[cid]) if (f <= y && y <= l && (!best || l - f < best[1])) best = [r, l - f];
+    if (!best) continue; const r = best[0], c = BYID.get(cid); by.set(cid, r); n.set(r, (n.get(r) || 0) + 1); if (c) { const a = sx.get(r) || [0, 0, 0]; a[0] += c.x; a[1] += c.y; a[2]++; sx.set(r, a); } }
+  let main = -1, mx = 0; for (const [r, k] of n) if (k > mx) { mx = k; main = r; }
+  const abroad = d.abroad.reduce((t, [r, f, l]) => t + (f <= y && y <= l ? 1 : 0), 0);
+  return REALM.at = { on: true, by, n, main, abroad, mid: new Map([...sx].map(([r, a]) => [r, [a[0] / a[2], a[1] / a[2]]])) }; }
+function realmName(r) { const g = REALM.d.regimes[r]; return ZH(g[0], g[1]); }
+/* unrecorded cities fade to paper; a second dynasty of the year (辽, 金, or the 元 before 1279) takes a blue-grey wash and its name */
+function drawRealm(app, ctx, v, u) { const R = realmAt(ERA.y); if (!R || !P.prefs) return; const k = P.prefs.length, now = performance.now();
+  const A = app.realmA && app.realmA.length === 2 * k ? app.realmA : (app.realmA = new Float32Array(2 * k)), dt = RM() ? 1 : Math.min(1, (now - (app.realmT || now)) / 280 + .02); app.realmT = now; let moving = false;
+  withMap(ctx, v, () => { P.prefs.forEach((p, i) => { const c = PREF_CITY[i], r = R.on && c ? R.by.get(c.id) : undefined;
+    const tf = R.on && c && r == null ? 1 : 0, tt = R.on && r != null && r !== R.main ? 1 : 0;
+    A[2 * i] += (tf - A[2 * i]) * dt; A[2 * i + 1] += (tt - A[2 * i + 1]) * dt; if (Math.abs(tf - A[2 * i]) > .01 || Math.abs(tt - A[2 * i + 1]) > .01) moving = true;
+    if (A[2 * i] > .01) { ctx.fillStyle = `rgba(241,233,215,${.8 * A[2 * i]})`; ctx.fill(p.path); }
+    if (A[2 * i + 1] > .01) { ctx.fillStyle = `rgba(56,78,108,${.24 * A[2 * i + 1]})`; ctx.fill(p.path); } }); });
+  // two dynasties side by side (宋 and 辽 or 金): each name over its own cities; one alone needs no name, the bar has it
+  const two = R.on ? [...R.mid].filter(([r]) => (R.n.get(r) || 0) >= 8) : [];
+  if (two.length > 1 && app.zoom() < 2.4) { ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; const en = EN();
+    const k = app.cfg === DESK ? 1 : .55;     // the phone's map is a third as wide: smaller names, or they bury the people
+    for (const [r, m] of two) { const [x, y] = toPx(v, m[0], m[1]), big = r === R.main;
+      ctx.font = en ? `italic 600 ${(big ? 60 : 50) * k * u}px "EB Garamond", serif` : `${(big ? 104 : 88) * k * u}px "Ma Shan Zheng", serif`;
+      ctx.lineWidth = 5 * u; ctx.strokeStyle = "rgba(251,246,234,.45)"; ctx.strokeText(realmName(r), x, y);
+      ctx.fillStyle = big ? "rgba(168,46,32,.42)" : "rgba(44,64,94,.55)"; ctx.fillText(realmName(r), x, y); } ctx.restore(); }
+  if (moving) eraAnimate(300); }
+function realmLine() { const R = realmAt(ERA.y); if (REALM.d === false) return ""; if (!R) return ZH("读取当时的州县…", "Loading the prefectures of the time…");
+  if (!R.on) return ZH("隋代和五代：库里没有这两段的州县记载，不标疆域。", "Sui and the Five Dynasties: no prefectures on record, so no realm is shown.");
+  const ab = R.abroad ? ZH(`另有 ${R.abroad} 处州县在今天的国境以外。`, ` ${R.abroad} more lie beyond today's borders.`) : "";
+  return ZH(`淡色的城：这一年库里没有唐宋元明清或辽金设州县的记载（西夏、吐蕃、大理等的州县库里没有）。很多州县只记到朝代起止，朝内先后看不准。`, `Faded cities: no prefecture of the Tang, Liao, Song, Jin, Yuan, Ming or Qing on record that year (CBDB has none for Xixia, Tibet, Dali and others). Many places carry only their dynasty's years, so changes within a dynasty are blurred.`) + ab; }
+function realmShort() { const R = realmAt(ERA.y); if (!R) return ""; if (!R.on) return ZH("这段没有州县记载，不标疆域", "No prefectures on record: no realm");
+  return ZH(`淡色 = 当年没有州县记载${R.abroad ? ` · 境外另有 ${R.abroad} 处` : ""}`, `Faded = no prefecture on record${R.abroad ? ` · ${R.abroad} beyond today's borders` : ""}`); }
+function drawEra(app, ctx, u, v, Lb, tu) { if (!ERA.on) return; const at = eraAt(ERA.y); if (!at) return; const W = app.canvas.width, H = app.canvas.height;
+  { const rk = eraRank(ERA.y), lead = rk && rk[0] && BYID.get(rk[0][0]); if (lead) { const [x, y] = toPx(v, lead.x, lead.y), ph = RM() || !ERA.play ? 0 : (performance.now() % 1400) / 1400;   // the race leader: a gold ring, breathing while it plays
+    ctx.save(); ctx.strokeStyle = "#b8913f"; ctx.lineWidth = 2.4 * u; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(x, y, 13 * u, 0, 7); ctx.stroke();
+    if (ph) { ctx.globalAlpha = .6 * (1 - ph); ctx.beginPath(); ctx.arc(x, y, (13 + 14 * ph) * u, 0, 7); ctx.stroke(); } ctx.restore(); } }
+  const cs = [...at.byCity.entries()].sort((a, b) => b[1][0].rank - a[1][0].rank); let shown = 0; const now = performance.now(), cur = new Set();
+  for (const [, ps] of cs) { const k = ps[0].pid; cur.add(k); if (!ERA.shown.has(k)) ERA.born.set(k, now); } ERA.shown = cur;
+  const pop = k => { if (RM()) return 1; const t = clamp((now - (ERA.born.get(k) || 0)) / 320, 0, 1); return t >= 1 ? 1 : 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2); };   // ease-out-back
+  for (const [cid, ps] of cs) { const c = BYID.get(cid), [x, y] = toPx(v, c.x, c.y); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+    const top = ps[0], nm = eraName(top.pid) + (ps.length > 1 ? ` +${ps.length - 1}` : ""); ctx.font = `700 ${12 * tu}px ${EN() ? '"EB Garamond", "Noto Serif SC", serif' : '"Noto Serif SC", serif'}`;
+    const tw = ctx.measureText(nm).width, bx = [x + 6 * u, y - 9 * tu, tw + 14 * tu, 18 * tu];
+    const room = shown < 70 && Lb.free(bx);
+    ctx.fillStyle = "#b23a2b"; ctx.strokeStyle = "#fbf6ea"; ctx.lineWidth = 1.6 * u; ctx.beginPath(); ctx.arc(x, y, (room ? 4.2 : 2.8) * u, 0, 7); ctx.fill(); ctx.stroke();
+    if (!room) { app.hits.push({ x, y, r: 7 * u, era: { pid: top.pid, city: cid }, city: c }); continue; }
+    Lb.add(bx); shown++; const [rx, ry, rw, rh] = bx, sc = pop(top.pid); ctx.save(); if (sc !== 1) { ctx.globalAlpha = clamp(sc, 0, 1); ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y); }
+    ctx.fillStyle = "rgba(251,246,234,.96)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(rx, ry, rw, rh, 4 * tu) : ctx.rect(rx, ry, rw, rh); ctx.fill();
+    ctx.fillStyle = "#b23a2b"; ctx.fillRect(rx, ry + 2 * tu, 2.4 * tu, rh - 4 * tu);
+    ctx.fillStyle = "#2b231d"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(nm, rx + 8 * tu, ry + rh / 2 + .5 * tu); ctx.restore();
+    app.hits.push({ rect: bx, era: { pid: top.pid, city: cid }, city: c }); app.hits.push({ x, y, r: 7 * u, era: { pid: top.pid, city: cid }, city: c }); } }
+/* the race: which cities had the most people of the past on record within ERA.R years either side; bars re-sort as the years play */
+function eraRank(y) { if (ERA.rkY === y && ERA.rk) return ERA.rk; const idx = eraIndex(); if (!idx) return null; const R = ERA.R, m = new Map();
+  for (const r of idx) { if (r[2] > y + R || r[3] < y - R) continue; let st = m.get(r[1]); if (!st) m.set(r[1], st = new Set()); st.add(r[0]); }
+  ERA.rkY = y; return ERA.rk = [...m.entries()].map(([c, st]) => [c, st.size]).sort((a, b) => b[1] - a[1] || (ERA.order.get(a[0]) ?? 999) - (ERA.order.get(b[0]) ?? 999) || (BYID.get(a[0]).gdpIdx ?? 999) - (BYID.get(b[0]).gdpIdx ?? 999)); }   // ties keep their last places, so bars do not flicker
+const ERA_COL = ["#b23a2b", "#2d5e78", "#b8913f", "#5b927f", "#b07a45", "#3b302a", "#86a3a9", "#d08d77", "#57504a", "#305c6c", "#867d6e", "#8e3a2a"];   // design colours only
+function eraCol(id) { let h = Math.imul(+id || 1, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return ERA_COL[(h >>> 0) % ERA_COL.length]; }
+function eraRace(force) { const now = performance.now(); if (ERA.play && !force && now - ERA.raceT < 380) return; ERA.raceT = now; const rk = eraRank(ERA.y); ERA.order = new Map((rk || []).slice(0, 12).map((r, i) => [r[0], i]));
+  for (const box of $$("[data-erarace]")) { const phone = !!box.closest(".m-app"), N = phone ? 5 : 8, RH = phone ? 21 : 27; box.hidden = !ERA.on; if (!ERA.on) continue;
+    if (!box.firstChild) box.innerHTML = `<div class="rh"></div><div class="rl" style="height:${N * RH}px"></div>`;
+    box.querySelector(".rh").textContent = phone ? ZH(`这一百年古人最多的城`, `Most people, ±${ERA.R} years`) : ZH(`这一百年（前后 ${ERA.R} 年），古人最常在哪座城`, `Where most people of the past were, ±${ERA.R} years`);
+    const list = box.querySelector(".rl"), top = (rk || []).slice(0, N), max = top.length ? top[0][1] : 1, seen = new Set();
+    top.forEach(([cid, n], i) => { seen.add(cid); let row = list.querySelector(`[data-c="${cid}"]`);
+      if (!row) { row = document.createElement("div"); row.className = "rr"; row.dataset.c = cid; row.innerHTML = `<span class="rn"></span><span class="rb"><i style="background:${eraCol(cid)}"></i></span><b class="rv"></b>`; row.classList.add("out"); list.appendChild(row); }
+      if (row.classList.contains("out")) { row.style.transition = "none"; row.style.transform = `translateY(${i * RH}px)`; row.style.opacity = 0; void row.offsetWidth; row.style.transition = ""; row.classList.remove("out"); }
+      row.querySelector(".rn").textContent = cname(BYID.get(cid)); row.querySelector(".rv").textContent = n; row.querySelector("i").style.width = (100 * n / max) + "%";
+      row.style.transform = `translateY(${i * RH}px)`; row.style.opacity = 1; row.classList.toggle("lead", i === 0); });
+    for (const row of [...list.children]) if (!seen.has(row.dataset.c)) { row.classList.add("out"); row.style.opacity = 0; }   // leavers fade where they are, newcomers fade in at their place: nothing slides across the list
+    if (!top.length) box.querySelector(".rh").textContent = ZH("这几年没有带年份的记载", "No dated records in these years"); } }
+/* a new dynasty: its name in large brush in the middle of the map, for a moment */
+function eraFlash() { const d = eraDyn(ERA.y)[1]; if (ERA.dyn === d) return; const first = ERA.dyn == null; ERA.dyn = d; if (first || RM()) return;
+  for (const el of $$("[data-eraflash]")) { const dd = eraDyn(ERA.y); el.textContent = ZH(dd[1], dd[2]); el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); } snd("flip"); }
+/* while playing or just after a jump: keep redrawing so new names pop in */
+function eraAnimate(ms) { ERA.anim = Math.max(ERA.anim, performance.now() + ms); if (ERA.animOn) return; ERA.animOn = true;
+  const step = () => { for (const a of [APPS[0], typeof MAPP !== "undefined" ? MAPP : null]) if (a && a.view) frame(a); if (performance.now() < ERA.anim && ERA.on) requestAnimationFrame(step); else ERA.animOn = false; }; requestAnimationFrame(step); }
+/* the light update used every frame of playback: the year, the ruler, the race, the map; the full bar is rebuilt only on open, close or language */
+function eraTick() { const at = eraAt(ERA.y), d = eraDyn(ERA.y);
+  for (const bar of $$("[data-erabar]")) { if (bar.hidden) continue; const ey = bar.querySelector(".ey"); if (!ey) continue; ey.textContent = eraYear(ERA.y); bar.querySelector(".ed").textContent = ZH(d[1], d[2]);
+    const en = bar.querySelector(".en"); if (en) en.textContent = eraSum(at); const er = bar.querySelector(".er"); if (er) er.textContent = bar.closest(".m-app") ? realmShort() : realmLine(); const r = bar.querySelector("[data-era-y]"); if (r && document.activeElement !== r) r.value = ERA.y; if (r) r.setAttribute("aria-valuetext", eraYear(ERA.y));
+    bar.querySelectorAll(".et span").forEach((sp, i) => { const g = ERA_SEGS[i]; sp.classList.toggle("on", ERA.y >= g[0] && (ERA.y < g[1] || (g[1] === ERA_MAX && ERA.y === ERA_MAX))); }); }
+  eraRace(); eraFlash(); eraAnimate(400); }
+function eraLine(x) { const where = BYID.get(x.city), f = y => y < 0 ? ZH(`前 ${-y}`, `${-y} BC`) : String(y), yr = x.y1 === x.y2 ? eraYear(x.y1) : ZH(`${f(x.y1)}–${f(x.y2)} 年`, `${f(x.y1)}–${f(x.y2)}`);
+  return ZH(`${eraName(x.pid)}：${yr}在${cname(where)}${x.old && x.old !== where.n ? `（当时叫${x.old}）` : ""}`, `${eraName(x.pid)}: in ${cname(where)}, ${yr}`); }
+function eraSum(at) { const n = at ? at.list.length : 0; return !at ? ZH("读取古人行迹…", "Loading lives…") : n ? ZH(`前后 ${ERA.W} 年，${n} 位古人有记载在哪座城`, `${n} people of the past on record within ${ERA.W} years`) + (at.list[0] ? ZH("。", ". ") + eraLine(at.list[0]) : "") : ZH(`前后 ${ERA.W} 年没有带年份的记载`, `No dated records within ${ERA.W} years`); }
+function eraBarHTML(phone) { const at = eraAt(ERA.y), d = eraDyn(ERA.y), pct = y => (y - ERA_MIN) / (ERA_MAX - ERA_MIN) * 100;
+  const sum = eraSum(at);
+  return `<div class="eh"><b class="ey" aria-live="off">${eraYear(ERA.y)}</b><span class="ed">${ZH(d[1], d[2])}</span><span class="en">${escH(sum)}</span>
+    <button class="eb sp" data-era-speed aria-label="${ZH("播放速度", "Speed")}" title="${ZH("播放速度", "Speed")}">${ERA.speed}×</button><button class="eb" data-era-play aria-pressed="${ERA.play ? "true" : "false"}" aria-label="${ZH(ERA.play ? "停下" : "往后播", ERA.play ? "Stop" : "Play forward")}" title="${ZH(ERA.play ? "停下" : "往后播", ERA.play ? "Stop" : "Play forward")}">${ERA.play ? "❚❚" : "▶"}</button>
+    <button class="eb" data-era-close aria-label="${ZH("关掉年代尺", "Close the year ruler")}" title="${ZH("关掉", "Close")}"><svg class="ic sm" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <input type="range" data-era-y min="${ERA_MIN}" max="${ERA_MAX}" step="1" value="${ERA.y}" aria-label="${ZH("年份", "Year")}" aria-valuetext="${eraYear(ERA.y)}">
+    <div class="et">${ERA_SEGS.map(g => `<span class="${ERA.y >= g[0] && ERA.y < g[1] || (g[1] === ERA_MAX && ERA.y === ERA_MAX) ? "on" : ""}" style="left:${pct((g[0] + g[1]) / 2)}%" data-era-go="${g[4]}">${ZH(g[2], phone ? g[5] : g[3])}</span>`).join("")}</div>
+    <div class="er">${escH(phone ? realmShort() : realmLine())}</div>
+    ${phone ? "" : `<div class="ef">${ZH(`据 CBDB 2025-10-10 版带年份的记载（从隋代开始才有），按今天的城市归位；地图上每人取离这一年最近的一条，前后放宽 ${ERA.W} 年。点名字看他一生。`, `Dated CBDB records (2025-10-10; they begin with the Sui) under today's cities; per person the one nearest the year, ±${ERA.W} years. Click a name for the life.`)}</div>`}`; }
+function eraRender() { for (const bar of $$("[data-erabar]")) { const phone = !!bar.closest(".m-app"); bar.hidden = !ERA.on; if (ERA.on) { const r = bar.querySelector("[data-era-y]"), focused = r && document.activeElement === r; if (focused) { const keep = bar.querySelector(".eh"), tmp = document.createElement("div"); tmp.innerHTML = eraBarHTML(phone); keep.replaceWith(tmp.querySelector(".eh")); bar.querySelector(".et").replaceWith(tmp.querySelector(".et")); r.setAttribute("aria-valuetext", eraYear(ERA.y)); } else bar.innerHTML = eraBarHTML(phone); } }
+  eraRace(true); if (!ERA.on) ERA.dyn = null; else if (ERA.dyn == null) ERA.dyn = eraDyn(ERA.y)[1];
+  $$("[data-era]").forEach(b => b.setAttribute("aria-pressed", ERA.on ? "true" : "false")); const m = mRoot && mRoot(); if (m) m.classList.toggle("era-on", ERA.on);
+  for (const a of [APPS[0], typeof MAPP !== "undefined" ? MAPP : null]) if (a && a.view) frame(a); }
+function eraSet(y) { ERA.yf = clamp(y, ERA_MIN, ERA_MAX); ERA.y = Math.round(ERA.yf); eraTick(); }
+function eraToggle(on) { ERA.on = on == null ? !ERA.on : on; if (M.layers) { M.layers = false; renderMob(); } if (!ERA.on) eraStop(); if (ERA.on) { if (!D16.people) peopleLoad().then(() => { ERA.idx = null; ERA.at = null; eraRender(); }); realmLoad(); } eraRender(); }
+function eraStop() { if (ERA.play) { cancelAnimationFrame(ERA.play); ERA.play = 0; } }
+function eraPlay() { if (ERA.play) { eraStop(); eraRender(); return; } if (ERA.y >= ERA_MAX) { ERA.yf = ERA_MIN; ERA.y = ERA_MIN; } ERA.last = performance.now();
+  const step = now => { if (!ERA.on) { eraStop(); return; } const dt = Math.min(.1, (now - ERA.last) / 1000); ERA.last = now; const yf = ERA.yf + dt * 16 * ERA.speed;   // 16 years a second at 1×: Sui to Qing in about 80 s
+    if (yf >= ERA_MAX) { eraSet(ERA_MAX); eraStop(); eraRender(); return; } const y0 = ERA.y; ERA.yf = yf; ERA.y = Math.round(yf); if (ERA.y !== y0) eraTick(); ERA.play = requestAnimationFrame(step); };
+  ERA.play = requestAnimationFrame(step); eraRender(); }
+/* a mark opens the person, as from a city's list: the city first, then his life; the ruler stays where it was */
+function eraOpen(h, phone) { eraStop(); const { pid, city } = h.era; ERA.on = false; eraRender(); if (phone) { mSelect(city); setTimeout(() => mPersonGo(pid), 450); } else { selectCity(city); setTimeout(() => personGo(pid), 500); } }
+function bindEra() {
+  document.addEventListener("click", e => { const b = e.target.closest("[data-era],[data-era-close],[data-era-play],[data-era-speed],[data-era-go]"); if (!b) return;
+    if (b.hasAttribute("data-era")) { eraToggle(); return; } if (b.hasAttribute("data-era-close")) { eraToggle(false); return; }
+    if (b.hasAttribute("data-era-play")) { eraPlay(); return; } if (b.hasAttribute("data-era-speed")) { ERA.speed = ERA.speed === 1 ? 3 : ERA.speed === 3 ? 8 : 1; b.textContent = ERA.speed + "×"; return; } if (b.dataset.eraGo) { eraStop(); eraSet(+b.dataset.eraGo); } });
+  document.addEventListener("input", e => { const r = e.target.closest("[data-era-y]"); if (!r) return; eraStop(); eraSet(+r.value); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ERA.on && !e.target.closest("input:not([data-era-y]), textarea")) eraToggle(false); }); }
 function lifeYears(p) { return p[2] || p[3] ? `${p[2] ?? "?"}–${p[3] ?? "?"}` : ""; }
 function cityPeople(c) { const d = D16.people; if (!d || !d.cities[c.id]) return null; return d.cities[c.id]; }
 function peopleHTML(c, n = 5) { if (D16.people === null) { peopleLoad().then(() => { renderPanels(false); if (M.city) renderMob(); }); return ""; } const cp = cityPeople(c); if (!cp) return "";   /* 5.21: after loading, the phone sheet is redrawn too */
@@ -5088,7 +5283,7 @@ function obPhoneEN() { return `<div class="box"><span class="seal" style="--s:54
 
 async function main() {
   makeApp($("[data-app=desk]"), DESK); makeApp($("[data-app=phone]"), PHONE); initV4(); bindV4(); initV5(); bindV5(); bindGF(); initV6(); initMob();
-  langInit(); scaleScreens(); bind(); bindD16(); renderI18n(); fontsEarly();
+  langInit(); scaleScreens(); bind(); bindD16(); bindEra(); renderI18n(); fontsEarly();
   try { await load(); } catch (e) { $(".lede").textContent = "数据加载失败：" + e.message; const ml = $("[data-mloading]"); const dl = $("[data-dloading]"); if (dl) dl.innerHTML = `<span class="seal" style="--s:54px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">${e.message}</span><button class="btn primary" onclick="location.reload()">重试</button>`; if (ml) ml.innerHTML = `<span class="seal" style="--s:46px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">检查一下网络，再试一次</span><button class="btn primary" onclick="location.reload()" style="height:44px">重试</button>`; return; }
   const labels = await fontsReady(), labelsIn = await fontsLabels(labels); HOLD.dirty = false; LAZY.on = HOLD.on && !SITE_WIDE(); fxInit(APPS[0]); refresh(); renderOb16(); renderD16(); renderWent(); v5Observe(); openFromLink(); langNotice(LANGAUTO);
   await fontsGate(labels, labelsIn);

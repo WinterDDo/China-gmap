@@ -117,3 +117,47 @@ CHGIS 项目组各位老师好：
 
 [姓名]
 [邮箱]
+
+---
+
+## 3. 跟进信（2026-12-13 起草，由项目负责人本人发出）
+
+两封 11-27 的信都只收到自动回复。下面两封都回复在原邮件那串里（Gmail 里打开原邮件点「回复」，主题自动带 Re:），这样对方能看到前文。短一点比长一点更容易得到回音。
+
+### 3a. 回复 CBDB（Hongsu Wang）
+
+```
+Dear Dr. Wang,
+
+I'm following up on my email of November 27 about Jiangshan Atlas, a free, non-commercial, open-source map of Chinese cities.
+
+Since then we have gone live using the CBDB release of 2025-10-10 under its CC BY-NC-SA 4.0 licence: about 4,800 people are shown with the cities of their lives, each linked to their CBDB record, and every page credits CBDB with the release and licence. You can see it here: https://www.chinamap.app/zh/people/
+
+We would still be glad to know whether this use is in line with what you'd like, and how you would prefer CBDB to be cited. If anything should change, we will change it.
+
+Thank you again for CBDB.
+
+Best regards,
+Winter L
+```
+
+中文大意：跟进 11 月 27 日那封信。我们之后已按 CBDB 2025-10-10 版的 CC BY-NC-SA 4.0 许可上线：约 4,800 位人物和他们一生走过的城，每人链接回 CBDB 原记录，每页注明 CBDB、版本和许可（附链接）。仍想知道这样用是否合您的意，以及希望怎样引用；需要改的我们就改。
+
+### 3b. 回复 CHGIS（包弼德 Peter K. Bol）
+
+```
+Dear Professor Bol,
+
+I'm following up on my email of November 27 asking whether Jiangshan Atlas, a free, non-commercial, open-source map of Chinese cities, may use CHGIS V6 for a public history layer.
+
+The site is now public (https://www.chinamap.app/), so you can see the kind of map we mean. We have not used any CHGIS data and will not without your permission. We have just added a year slider that shows where people of the past were in each year (from CBDB); CHGIS would let it also show how prefectures and county seats changed, which nothing else does as well.
+
+If it is easier, a short yes, no, or "please write to someone else" would help us a great deal.
+
+Best regards,
+Winter L
+```
+
+中文大意：跟进 11 月 27 日那封信，问江山图鉴能否把 CHGIS V6 用于公开的历史层。网站已公开（附链接），可以看到我们说的是什么样的地图。我们没有用任何 CHGIS 数据，没得到许可也不会用。我们刚加了拖动年代（人物来自 CBDB），有 CHGIS 就能同时显示府州县治的变迁。哪怕一句「可以 / 不行 / 请找某某」也很有帮助。
+
+注意：3b 里提到的年代尺要等 5.34 上线后才在网站上看得到；没上线前发，就删掉「We have just added…」那一句。
