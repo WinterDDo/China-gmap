@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=block">
+<style>
+:root{--brush:"Ma Shan Zheng",serif;--brush-en:"EB Garamond",serif;--serif:"Noto Serif SC",serif;--sans:"Noto Sans SC",sans-serif;
+--ground:#efe4ca;--paper:#fbf6ea;--leaf-sunk:#e9ddc2;--ink:#2b231d;--ink-2:#5d4e40;--ink-3:#68594b;--rule:rgba(58,46,38,.2);--edge:rgba(43,35,29,.16);
+--accent:#b23a2b;--accent-ink:#fbf1e4;--tint:#f6e1d8;--press:rgba(43,35,29,.2);--press-red:#7d2419;--river:#305c6c;
+--qing:#2d5e78;--lv:#5b927f;--zhe:#b07a45;--teng:#d9a43c;--gold:#b8913f;--gold-ink:#f3d58a;--float:0 10px 24px -14px rgba(60,40,20,.5)}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:400 15px/1.6 var(--sans);width:1600px;padding:40px 48px 48px}
+h1{font:400 64px/1 var(--brush);margin:0}.sub{font:500 18px/1.5 var(--sans);color:var(--ink-2);margin:10px 0 0}
+.hd{display:flex;align-items:flex-end;gap:24px;margin-bottom:28px}.hd .en{font:500 30px/1 var(--brush-en);color:var(--ink-2);font-style:italic}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.card{background:var(--paper);border-radius:16px;padding:20px 22px;box-shadow:inset 0 0 0 1px var(--edge),var(--float)}
+.card h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:600 22px/1.2 var(--serif)}
+.card h2 small{font:500 13px var(--sans);color:var(--ink-3);letter-spacing:.08em}
+.no{width:30px;height:30px;border-radius:6px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:400 18px/1 var(--brush);transform:rotate(-3deg);flex:none}
+.span2{grid-column:span 2}.span3{grid-column:span 3}
+.tone{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.layer{border-radius:12px;padding:14px;background:var(--leaf-sunk)}.layer b{font:400 34px/1 var(--brush);display:block}.layer i{font:600 13px/1 var(--brush-en);font-style:italic;color:var(--ink-3)}
+.layer p b{font:700 13.5px var(--sans);display:inline;color:inherit}.layer p{margin:8px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.layer.xi{background:linear-gradient(160deg,#b23a2b,#7d2118);color:var(--gold-ink)}.layer.xi i,.layer.xi p{color:rgba(243,213,138,.85)}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.sw div{border-radius:10px;height:62px;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 8px;font:600 12px/1.25 var(--sans);box-shadow:inset 0 0 0 1px var(--edge)}
+.sw div small{font:400 10.5px var(--sans);opacity:.8}.lbl{font:600 12.5px var(--sans);color:var(--ink-3);letter-spacing:.1em;margin:12px 0 6px}
+.lbl:first-of-type{margin-top:0}
+.ramp{display:flex;height:22px;border-radius:6px;overflow:hidden}.ramp span{flex:1}
+.ty{display:grid;grid-template-columns:72px 1fr 1fr;gap:6px 14px;align-items:baseline}.ty .r{font:600 12px var(--sans);color:var(--ink-3)}
+.ty .hdr{font:600 12px var(--sans);color:var(--ink-3);border-bottom:1px solid var(--rule);padding-bottom:4px}
+.bad{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline}.bad b{font:700 28px/1 var(--serif);color:var(--accent);text-align:right;font-variant-numeric:tabular-nums}
+.bad span{font-size:14px;color:var(--ink-2)}.bad span em{font-style:normal;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:20px;background:var(--paper);font:600 14px/1 var(--sans);box-shadow:inset 0 0 0 1.2px var(--edge),0 3px 0 var(--press)}
+.pill.pri{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 0 var(--press-red)}.pill.gh{background:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:4px}
+.pill.ic{width:40px;padding:0;justify-content:center}.pill.dn{transform:translateY(2px);box-shadow:inset 0 0 0 1.2px var(--edge),0 1px 0 var(--press)}
+.seal{width:48px;height:48px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:400 20px/1 var(--brush);writing-mode:vertical-rl;transform:rotate(-3deg)}
+.medal{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 0 72%,var(--leaf-sunk) 0);position:relative}
+.medal span{width:46px;height:46px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font:700 15px/1 var(--serif)}
+.flag{display:flex;align-items:flex-start}.flag i{width:3px;height:70px;background:#3a2e26;border-radius:2px}.flag b{writing-mode:vertical-rl;background:var(--paper);box-shadow:inset 0 0 0 1px var(--edge);padding:8px 5px;font:600 16px/1 var(--serif);letter-spacing:.15em;border-radius:0 4px 4px 0}
+.flag.on b{background:var(--accent);color:var(--accent-ink)}
+.race div{display:grid;grid-template-columns:56px 1fr 40px;gap:8px;align-items:center;height:26px;font:600 13px var(--serif)}.race i{display:block;height:14px;border-radius:3px}
+.race em{font:700 12.5px var(--sans);font-style:normal;text-align:right}
+.cards{display:flex;gap:10px}.c{width:84px;height:118px;border-radius:10px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;font:600 13px/1.2 var(--serif);box-shadow:0 8px 18px -10px rgba(0,0,0,.5)}
+.c small{font:500 10px var(--sans)}.c1{background:var(--paper);box-shadow:inset 0 0 0 1px var(--edge),0 8px 18px -10px rgba(0,0,0,.5)}.c2{background:linear-gradient(165deg,#23455c,#12222f);color:var(--gold-ink)}.c3{background:linear-gradient(165deg,#b23a2b,#7d2118);color:var(--gold-ink);box-shadow:inset 0 0 0 3px var(--gold),0 10px 22px -8px rgba(125,33,24,.7)}
+.scale{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.scale span{color:var(--ink)}
+.chipset{display:flex;gap:10px;align-items:flex-end}.chipset div{background:var(--accent);opacity:.85}
+.mo{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mo div{background:var(--leaf-sunk);border-radius:12px;padding:12px}.mo b{font:600 17px var(--serif);display:block}.mo em{font:700 22px var(--sans);font-style:normal;color:var(--accent)}.mo p{margin:4px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5}
+.big{font:400 96px/1 var(--brush);color:var(--accent);text-shadow:0 0 18px var(--paper)}
+ul{margin:0;padding-left:18px}li{margin:4px 0;font-size:14px;color:var(--ink-2)}li b{color:var(--ink)}
+.ask{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.ask ol{margin:0;padding-left:20px}.ask li{font-size:15px;margin:8px 0}
+.foot{margin-top:18px;font-size:12.5px;color:var(--ink-3)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vs>div{padding:10px;border-radius:10px;background:var(--leaf-sunk)}.vs h4{margin:0 0 6px;font:600 12px var(--sans);color:var(--ink-3)}
+</style>
+<div class="hd"><div><h1>江山图鉴 · 设计规范</h1><p class="sub">一句话调性：<b>绢上的游戏</b>。底子是千里江山的绢、墨、朱砂；玩起来像游戏，有分量、有响动、有收获。</p></div><div class="en">Design System v2 · draft</div></div>
+
+<div class="grid">
+ <div class="card span2"><h2><span class="no">一</span>三层结构<small>每个新功能先问：它属于哪一层</small></h2>
+  <div class="tone">
+   <div class="layer"><b>底</b><i>Ground</i><p>地图、页面、正文。绢底、墨字、矿物颜料。安静、可信，让数字和出处站在前面。<br><b>颜色：</b>绢 · 墨三阶 · 黛 · 石青石绿赭石</p></div>
+   <div class="layer" style="background:var(--paper);box-shadow:inset 0 0 0 1px var(--edge)"><b>物</b><i>Things</i><p>能点的东西都是一件实物：印、纸旗、圆章、人物牌、胶囊按钮。垫在小台阶上，按下会陷一下。<br><b>颜色：</b>纸 · 墨 · 朱砂（唯一强调）</p></div>
+   <div class="layer xi"><b>戏</b><i>Play</i><p>游戏时刻：年代大字、排名赛跑、抽卡、成就、连胜。只在“发生了一件事”时出场，几秒后退回底层。<br><b>颜色：</b>朱砂 + 泥金（新）· 夜青</p></div>
+  </div></div>
+ <div class="card"><h2><span class="no">二</span>现状体检<small>从线上代码数出来的</small></h2>
+  <div class="bad">
+   <b>208</b><span>处颜色直接写死在代码里（<em>82 + 126 种</em>），没走设计变量</span>
+   <b>33</b><span>种字号，规范只定了 <em>7 种</em></span>
+   <b>43</b><span>种圆角、<em>75 种</em>阴影、<em>7 种</em>动画曲线</span>
+   <b>~70</b><span>处在用金色、银色、铜色，<em>规范却写着“不用金色”</em></span>
+   <b>2</b><span>套字体：地图用网页字体，城市页用手机自带字体</span>
+   <b>2</b><span>种语言写死在每句话里（中、EN），加第三种要改 <em>1,096</em> 处</span>
+  </div></div>
+
+ <div class="card span2"><h2><span class="no">三</span>色板<small>每个颜色有名字、有角色；新功能不许新造颜色</small></h2>
+  <div class="lbl">底 · 绢与墨</div>
+  <div class="sw"><div style="background:#efe4ca">绢<small>页面底</small></div><div style="background:#fbf6ea">纸<small>卡片、按钮</small></div><div style="background:#e9ddc2">凹<small>输入框、条纹</small></div><div style="background:#2b231d;color:#fbf1e4">焦墨<small>正文</small></div><div style="background:#5d4e40;color:#fbf1e4">淡墨<small>次要文字</small></div><div style="background:#68594b;color:#fbf1e4">清墨<small>注释、刻度</small></div></div>
+  <div class="lbl">物 · 唯一强调 ＋ 矿物颜料（地图、五赋专用）</div>
+  <div class="sw"><div style="background:#b23a2b;color:#fbf1e4">朱砂<small>选中、印、主按钮</small></div><div style="background:#f6e1d8">浅朱<small>选中底</small></div><div style="background:#305c6c;color:#fbf1e4">黛<small>河流、链接</small></div><div style="background:#2d5e78;color:#fbf1e4">石青<small>峰顶、减少</small></div><div style="background:#5b927f;color:#fbf1e4">石绿<small>山腰、粮</small></div><div style="background:#b07a45;color:#fbf1e4">赭石<small>平原、工</small></div></div>
+  <div class="lbl">戏 · 只在游戏时刻出场（把现在散落的 7 种金色收成 2 个）</div>
+  <div class="sw"><div style="background:#b8913f;color:#fbf1e4">泥金<small>稀有、成就</small></div><div style="background:#f3d58a">金箔<small>深底上的字</small></div><div style="background:linear-gradient(165deg,#23455c,#12222f);color:#f3d58a">夜青<small>稀有卡底</small></div><div style="background:linear-gradient(165deg,#b23a2b,#7d2118);color:#f3d58a">朱漆<small>最稀有卡底</small></div><div style="background:#d9a43c">藤黄<small>地图专用</small></div><div style="background:repeating-linear-gradient(135deg,rgba(58,46,38,.28) 0 1px,transparent 1px 5px),#efe4ca">斜线<small>无数据（永不画成 0）</small></div></div>
+  <div class="lbl">数据色阶</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><div class="ramp"><span style="background:#e2d8bf"></span><span style="background:#cbc1ab"></span><span style="background:#aca28f"></span><span style="background:#867d6e"></span><span style="background:#57504a"></span></div><small style="color:var(--ink-3)">多少：墨分五色（清 淡 重 浓 焦）</small></div><div><div class="ramp"><span style="background:#2d5e78"></span><span style="background:#86a3a9"></span><span style="background:#e7dcc4"></span><span style="background:#d08d77"></span><span style="background:#b23a2b"></span></div><small style="color:var(--ink-3)">增减：石青（减）↔ 朱砂（增），冷 = 少，暖 = 多</small></div></div>
+ </div>
+ <div class="card"><h2><span class="no">四</span>字体<small>按角色配，每种语言一套</small></h2>
+  <div class="ty"><span class="hdr">角色（示意）</span><span class="hdr">中文</span><span class="hdr">English</span>
+   <span class="r">题字</span><span style="font:400 34px/1.1 var(--brush)">长安</span><span style="font:500 30px/1.1 var(--brush-en)">Chang'an</span>
+   <span class="r">标题</span><span style="font:600 20px/1.3 var(--serif)">唐 · 都城</span><span style="font:600 19px/1.3 var(--serif)">Tang capital</span>
+   <span class="r">正文</span><span style="font:400 14px/1.6 var(--sans)">常住人口 1,234 万</span><span style="font:400 14px/1.6 var(--sans)">Pop. 12.34 M</span>
+   <span class="r">数字</span><span style="font:700 22px/1.2 var(--serif);font-variant-numeric:tabular-nums">5,678 亿</span><span style="font:700 22px/1.2 var(--serif);font-variant-numeric:tabular-nums">¥567.8 B</span>
+  </div>
+  <div class="lbl" style="margin-top:14px">字号阶梯（px）· 不另造</div>
+  <div class="scale"><span style="font-size:11px">11</span><span style="font-size:12.5px">12.5</span><span style="font-size:14px">14</span><span style="font-size:16px">16</span><span style="font-size:20px">20</span><span style="font-size:26px">26</span><span style="font-size:34px">34</span><span style="font:400 48px/1 var(--brush);color:var(--accent)">48</span><span style="font:400 72px/1 var(--brush);color:var(--accent)">72</span></div>
+  <small style="color:var(--ink-3)">黑色 7 级给底和物；朱色 48 / 72 / 96 只给戏（年代大字、开卡）</small>
+ </div>
+
+ <div class="card span2"><h2><span class="no">五</span>组件<small>做新功能先从这里拿，不重画</small></h2>
+  <div class="row" style="gap:28px;align-items:flex-end">
+   <div><div class="lbl">印（唯一强调记号）</div><div class="row"><div class="seal">江山</div><div class="seal" style="width:36px;height:36px;font-size:15px">吾乡</div></div></div>
+   <div><div class="lbl">按钮：胶囊 · 台阶 · 按下下陷</div><div class="row"><span class="pill pri">开始</span><span class="pill">换一个</span><span class="pill dn">按下</span><span class="pill gh">跳过</span><span class="pill ic">✕</span></div></div>
+   <div><div class="lbl">纸旗（地图上的城）</div><div class="row"><div class="flag"><i></i><b>西安</b></div><div class="flag on"><i></i><b>长安</b></div></div></div>
+   <div><div class="lbl">圆章（红圈 = 全国排名）</div><div class="medal"><span>第 9</span></div></div>
+  </div>
+  <div class="row" style="gap:28px;align-items:flex-start;margin-top:14px">
+   <div style="width:330px"><div class="lbl">排名条（赛跑）</div><div class="race"><div><span style="color:var(--accent)">长安</span><i style="width:100%;background:var(--accent)"></i><em>100</em></div><div><span>洛阳</span><i style="width:72%;background:#5d4e40"></i><em>72</em></div><div><span>扬州</span><i style="width:55%;background:#867d6e"></i><em>55</em></div></div></div>
+   <div><div class="lbl">卡牌三档稀有度（戏）</div><div class="cards"><div class="c c1"><small>寻常</small>李白<small>诗人</small></div><div class="c c2"><small>珍稀</small>苏轼<small>文豪</small></div><div class="c c3"><small>传世</small>秦始皇<small>帝王</small></div></div></div>
+   <div><div class="lbl">尺寸只用这几种</div><div style="font-size:13.5px;color:var(--ink-2);line-height:1.9">间距 4 · 8 · 12 · 16 · 24 · 32<br>圆角 4 小件 · 10 内件 · 16 卡片 · 胶囊 · 圆<br>阴影 浮起 · 台阶 · 按下（三种）<br>可点区域 ≥ 40 px</div></div>
+  </div></div>
+ <div class="card"><h2><span class="no">六</span>动效三档<small>保住游戏感，又不乱动</small></h2>
+  <div class="mo"><div><b>轻</b><em>0.2 秒</em><p>切换、展开、悬停。所有界面过渡。</p></div><div><b>中</b><em>0.4 秒</em><p>钤印、小笺滑入、卡片翻面，带一点回弹。</p></div><div><b>戏</b><em>1–2 秒</em><p>年代大字、排名赛跑、抽卡。只给“发生了一件事”。</p></div></div>
+  <div class="big" style="text-align:center;margin-top:6px">唐</div>
+  <small style="color:var(--ink-3)">两条曲线：平滑（轻、戏）、回弹（中）。手机设置“减弱动态效果”时三档都变成直接切换。</small>
+ </div>
+
+ <div class="card span2"><h2><span class="no">七</span>多语言规则<small>现在中、EN；结构按“随时加第三种”来搭</small></h2>
+  <div class="vs">
+   <div><h4>写法</h4><ul><li><b>所有文字进一本词典</b>，每种语言一列；加一种语言 = 加一列，不动界面代码。</li><li><b>地名只有一个出处</b>（地名表），各语言各一栏。</li><li><b>数字按语言写</b>：万 / 亿 ↔ K / M / B；年份、公元前同理。</li><li><b>缺译不显示别的语言</b>：先回落到英文，并在自检里报出来。</li></ul></div>
+   <div><h4>排版</h4><ul><li><b>每个字体角色给每种语言指定字体</b>：中文毛笔 → 英文 Garamond；以后日文、繁中各配一套。</li><li><b>按 EN 的长度留位置</b>：英文通常比中文宽 1.5–2 倍，按钮和旗子不许被撑破。</li><li><b>竖排只给中文（和日文）</b>，其他语言横排。</li><li><b>每次改界面截中、EN 两张图</b>，自检里两种语言都跑。</li></ul></div>
+  </div></div>
+ <div class="card ask"><h2><span class="no">八</span>请你拍板<small>只有你能定</small></h2>
+  <ol><li><b>金色</b>：游戏时刻能不能用金色（稀有卡、成就、前三名）？现在已经在用，但规范说不用。<br><span style="color:var(--ink-2)">我的推荐：允许，只给“戏”这一层，收成泥金、金箔两色。</span></li>
+  <li><b>第三种语言</b>：近期想加哪种？繁体中文、日文、韩文，还是暂时只做中、EN？</li></ol>
+ </div>
+</div>
+<div class="foot">规范草案 · 2026-12-13 · 色值和尺寸都取自线上代码；体检数字来自对线上地图页的逐项统计。确认方向后：写进设计文档和设计变量，再一页页把写死的颜色、字号、圆角换掉，每页给你改前改后对照图。</div>
