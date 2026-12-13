@@ -1,4 +1,4 @@
-# 海外首发帖子草稿（Hacker News、X）· 2026-12-02
+# 海外首发帖子草稿（Hacker News、X）· 2026-12-02，12-13 按 5.33/5.34 更新
 
 用户 2026-12-02 定的：先推海外；标题写明受 usaciv 启发，X 上 @karpathy 一次，不私信、不反复 @（`docs/DECISIONS.md`）。
 帖子由用户用自己的账号发；发之前用户过目，下面每段英文后面附中文大意。
@@ -26,8 +26,9 @@ I saw Andrej Karpathy's usaciv (a strategy-game map of US cities) and wanted the
 
 What's on it:
 - 338 prefecture-level cities: population, output, income and land from the 2023 statistical communiqués of each city and the 2020 census. Tap the ⓘ next to a number to see where it was published and, for most cities, the original sentence. Missing numbers stay empty: never 0, never another year's.
-- Heritage sites, intangible heritage and scenic areas from the official lists.
+- Heritage sites, intangible heritage and scenic areas from the official lists. The English names of the 1,963 intangible heritage items are our own translations (the lists have none), with the Chinese beside them.
 - About 4,800 people of the past from the China Biographical Database (CBDB, CC BY-NC-SA), with the cities of their lives drawn as a route.
+- A year slider: drag to 1101 and the map shows who of the past was in which city that year (Su Shi, Mi Fu, Huang Tingjian…), from the dated CBDB records only. Click a name for the whole life.
 - Small games: pick your hometown, collect stamps, put two cities head to head, guess a city from its numbers.
 
 No sign-up, no cookies, only anonymous visit counts; it's non-commercial. Code is on GitHub (MIT): https://github.com/WinterDDo/China-gmap
@@ -35,7 +36,9 @@ No sign-up, no cookies, only anonymous visit counts; it's non-commercial. Code i
 Happy to hear what's wrong or missing.
 ```
 
-中文大意：看到 Karpathy 的 usaciv，想要一个中国版；画成《千里江山图》的样子。338 座城的数字来自 2023 年公报和七普，点 ⓘ 看出处，大多能看到原句，缺数就空着；名胜来自官方名录；约 4,800 位历史人物（CBDB）画出一生行迹；几个小玩法。不用注册、不用 cookie、只做匿名访问计数、不营利，代码在 GitHub。欢迎指出错误。
+（年代尺那一条要等 5.34 上线后再留；没上线就删掉。）
+
+中文大意：看到 Karpathy 的 usaciv，想要一个中国版；画成《千里江山图》的样子。338 座城的数字来自 2023 年公报和七普，点 ⓘ 看出处，大多能看到原句，缺数就空着；名胜来自官方名录；约 4,800 位历史人物（CBDB）画出一生行迹；拖动年代看某一年谁在哪座城；非遗英文名是我们自己译的；几个小玩法。不用注册、不用 cookie、只做匿名访问计数、不营利，代码在 GitHub。欢迎指出错误。
 
 ### 可能被问到的，先备好回答
 
