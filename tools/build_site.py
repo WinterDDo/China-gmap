@@ -51,7 +51,7 @@ import city_pages  # noqa: E402
 import person_pages  # noqa: E402
 SRC = os.path.join(ROOT, "explorations", "design-freeze")
 DATA = ["cities.json", "cityview.json", "daily.json", "dem.json", "dem.png", "flows.json", "geo.json", "lc.png", "lc2.png", "nation.json",
-        "people.json", "pool.json", "provinces.json", "search.json", "transport.json", "world.json", "world_land.json"]
+        "people.json", "pool.json", "provinces.json", "realm.json", "search.json", "transport.json", "world.json", "world_land.json"]
 # the terrain and land-cover pictures are numbers stored as pixels (height = red * 256 + green): the site serves them as
 # lossless WebP, the very same pixels in about two thirds of the bytes (checked pixel for pixel on every build)
 WEBP = ["dem.png", "lc.png", "lc2.png"]
@@ -60,7 +60,7 @@ try:        # a build machine without Pillow (Vercel's, if its install step fail
     HAVE_PIL = True
 except ImportError:
     HAVE_PIL = False
-SHELL_LATER = ["people.json", "pool.json"]    # fetched only when a person or a card draw is opened: kept then, not ahead
+SHELL_LATER = ["people.json", "pool.json", "realm.json"]    # fetched only when a person, a card draw or the year ruler is opened: kept then, not ahead
 FONTS = {"ma-shan-zheng": [400], "noto-sans-sc": [300, 400, 500, 700], "noto-serif-sc": [400, 600, 900]}   # what the page asks Google for
 FONT_VERSION = "5.3.1"
 # English sets the brush places in EB Garamond (owner 2026-12-10). Latin only, so it skips the core files and the

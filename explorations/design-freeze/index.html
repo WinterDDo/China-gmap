@@ -1869,6 +1869,8 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .erabar .et span:hover { color: var(--accent); }
 .erabar .et span.on { color: var(--accent); }
 .erabar .ef { font: 400 var(--fs-1)/1.35 var(--sans); color: var(--ink-3); }
+.erabar .er { font: 400 var(--fs-1)/1.35 var(--sans); color: var(--ink-2); }
+.m-app .erabar .er { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mapctl .btn[data-era][aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .m-lensbar .era-row { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 36px; border-top: 1px solid var(--rule); border-radius: 0 0 10px 10px; font-size: 12.5px; }
 .m-app .erabar { left: 10px; right: 10px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); padding: 8px 12px 8px; border-radius: 18px; }
@@ -2612,6 +2614,7 @@ function drawOverlays(app) {
   const SEL = app.cfg.sel ? app.cfg.sel() : S.city, BIDS = app.cfg.bannerIds ? app.cfg.bannerIds() : null;
   const ctx = app.ctx, W = app.canvas.width, H = app.canvas.height, u = app.u, v = app.view, z = app.zoom(), Lb = Labeler(W, H), L = LENSES[S.lens];
   app.hits = []; if (app.blocked) for (const b of app.blocked) Lb.add(b);
+  if (ERA.on) drawRealm(app, ctx, v, u);
   // hovered prefecture outline
   if (app.hoverPref != null && app.hoverPref >= 0) { const p = P.prefs[app.hoverPref]; strokeMap(ctx, v, p.path, "rgba(246,239,224,.95)", 4 * u); strokeMap(ctx, v, p.path, "#2b231d", 1.4 * u); }
   if (app.hoverProv) drawProvince(app, ctx, u, v, app.hoverProv, true);
@@ -4964,6 +4967,45 @@ function eraAt(y) { if (ERA.atY === y && ERA.at) return ERA.at; const idx = eraI
   ERA.atY = y; return ERA.at = { list, byCity }; }
 function eraName(pid) { const p = D16.people.people[pid]; return EN() && p[1] ? p[1] : p[0]; }
 /* the marks: one per city, the best-known person there, "+n" for the rest; important cities claim room first */
+/* ---------- the realm under the ruler (data/realm.json, from CBDB's place tables; build_realm.py) ----------
+   Which of today's cities had a prefecture or county of which dynasty in the year. A city claimed by two dynasties
+   that year takes the one whose run of years is shorter: CBDB stretches many places over a whole dynasty (the Song
+   開封 960-1279), and the shorter run is the dated one (the Jin 開封府 1140-1234). Nothing is inferred: no record,
+   no colour. The Sui and 908-959 have no prefectures of the main dynasty in CBDB: no realm is drawn then. */
+const REALM = { d: null, p: null, y: null, at: null };
+function realmLoad() { if (REALM.p) return REALM.p; return REALM.p = fetch("data/realm.json").then(r => r.ok ? r.json() : null).then(d => { REALM.d = d; REALM.y = null; eraTick(); return d; }).catch(() => (REALM.d = false)); }
+function realmAt(y) { const d = REALM.d; if (!d) return null; if (REALM.y === y) return REALM.at; REALM.y = y;
+  if (!d.span.some(([a, b]) => y >= a && y <= b)) return REALM.at = { on: false };
+  const by = new Map(), n = new Map(), sx = new Map();
+  for (const cid in d.cities) { let best = null; for (const [r, f, l] of d.cities[cid]) if (f <= y && y <= l && (!best || l - f < best[1])) best = [r, l - f];
+    if (!best) continue; const r = best[0], c = BYID.get(cid); by.set(cid, r); n.set(r, (n.get(r) || 0) + 1); if (c) { const a = sx.get(r) || [0, 0, 0]; a[0] += c.x; a[1] += c.y; a[2]++; sx.set(r, a); } }
+  let main = -1, mx = 0; for (const [r, k] of n) if (k > mx) { mx = k; main = r; }
+  const abroad = d.abroad.reduce((t, [r, f, l]) => t + (f <= y && y <= l ? 1 : 0), 0);
+  return REALM.at = { on: true, by, n, main, abroad, mid: new Map([...sx].map(([r, a]) => [r, [a[0] / a[2], a[1] / a[2]]])) }; }
+function realmName(r) { const g = REALM.d.regimes[r]; return ZH(g[0], g[1]); }
+/* unrecorded cities fade to paper; a second dynasty of the year (辽, 金, or the 元 before 1279) takes a blue-grey wash and its name */
+function drawRealm(app, ctx, v, u) { const R = realmAt(ERA.y); if (!R || !P.prefs) return; const k = P.prefs.length, now = performance.now();
+  const A = app.realmA && app.realmA.length === 2 * k ? app.realmA : (app.realmA = new Float32Array(2 * k)), dt = RM() ? 1 : Math.min(1, (now - (app.realmT || now)) / 280 + .02); app.realmT = now; let moving = false;
+  withMap(ctx, v, () => { P.prefs.forEach((p, i) => { const c = PREF_CITY[i], r = R.on && c ? R.by.get(c.id) : undefined;
+    const tf = R.on && c && r == null ? 1 : 0, tt = R.on && r != null && r !== R.main ? 1 : 0;
+    A[2 * i] += (tf - A[2 * i]) * dt; A[2 * i + 1] += (tt - A[2 * i + 1]) * dt; if (Math.abs(tf - A[2 * i]) > .01 || Math.abs(tt - A[2 * i + 1]) > .01) moving = true;
+    if (A[2 * i] > .01) { ctx.fillStyle = `rgba(241,233,215,${.8 * A[2 * i]})`; ctx.fill(p.path); }
+    if (A[2 * i + 1] > .01) { ctx.fillStyle = `rgba(56,78,108,${.24 * A[2 * i + 1]})`; ctx.fill(p.path); } }); });
+  // two dynasties side by side (宋 and 辽 or 金): each name over its own cities; one alone needs no name, the bar has it
+  const two = R.on ? [...R.mid].filter(([r]) => (R.n.get(r) || 0) >= 8) : [];
+  if (two.length > 1 && app.zoom() < 2.4) { ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; const en = EN();
+    const k = app.cfg === DESK ? 1 : .55;     // the phone's map is a third as wide: smaller names, or they bury the people
+    for (const [r, m] of two) { const [x, y] = toPx(v, m[0], m[1]), big = r === R.main;
+      ctx.font = en ? `italic 600 ${(big ? 60 : 50) * k * u}px "EB Garamond", serif` : `${(big ? 104 : 88) * k * u}px "Ma Shan Zheng", serif`;
+      ctx.lineWidth = 5 * u; ctx.strokeStyle = "rgba(251,246,234,.45)"; ctx.strokeText(realmName(r), x, y);
+      ctx.fillStyle = big ? "rgba(168,46,32,.42)" : "rgba(44,64,94,.55)"; ctx.fillText(realmName(r), x, y); } ctx.restore(); }
+  if (moving) eraAnimate(300); }
+function realmLine() { const R = realmAt(ERA.y); if (REALM.d === false) return ""; if (!R) return ZH("读取当时的州县…", "Loading the prefectures of the time…");
+  if (!R.on) return ZH("隋代和五代：库里没有这两段的州县记载，不标疆域。", "Sui and the Five Dynasties: no prefectures on record, so no realm is shown.");
+  const ab = R.abroad ? ZH(`另有 ${R.abroad} 处州县在今天的国境以外。`, ` ${R.abroad} more lie beyond today's borders.`) : "";
+  return ZH(`淡色的城：这一年库里没有唐宋元明清或辽金设州县的记载（西夏、吐蕃、大理等的州县库里没有）。很多州县只记到朝代起止，朝内先后看不准。`, `Faded cities: no prefecture of the Tang, Liao, Song, Jin, Yuan, Ming or Qing on record that year (CBDB has none for Xixia, Tibet, Dali and others). Many places carry only their dynasty's years, so changes within a dynasty are blurred.`) + ab; }
+function realmShort() { const R = realmAt(ERA.y); if (!R) return ""; if (!R.on) return ZH("这段没有州县记载，不标疆域", "No prefectures on record: no realm");
+  return ZH(`淡色 = 当年没有州县记载${R.abroad ? ` · 境外另有 ${R.abroad} 处` : ""}`, `Faded = no prefecture on record${R.abroad ? ` · ${R.abroad} beyond today's borders` : ""}`); }
 function drawEra(app, ctx, u, v, Lb, tu) { if (!ERA.on) return; const at = eraAt(ERA.y); if (!at) return; const W = app.canvas.width, H = app.canvas.height;
   { const rk = eraRank(ERA.y), lead = rk && rk[0] && BYID.get(rk[0][0]); if (lead) { const [x, y] = toPx(v, lead.x, lead.y), ph = RM() || !ERA.play ? 0 : (performance.now() % 1400) / 1400;   // the race leader: a gold ring, breathing while it plays
     ctx.save(); ctx.strokeStyle = "#b8913f"; ctx.lineWidth = 2.4 * u; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(x, y, 13 * u, 0, 7); ctx.stroke();
@@ -5009,7 +5051,7 @@ function eraAnimate(ms) { ERA.anim = Math.max(ERA.anim, performance.now() + ms);
 /* the light update used every frame of playback: the year, the ruler, the race, the map; the full bar is rebuilt only on open, close or language */
 function eraTick() { const at = eraAt(ERA.y), d = eraDyn(ERA.y);
   for (const bar of $$("[data-erabar]")) { if (bar.hidden) continue; const ey = bar.querySelector(".ey"); if (!ey) continue; ey.textContent = eraYear(ERA.y); bar.querySelector(".ed").textContent = ZH(d[1], d[2]);
-    const en = bar.querySelector(".en"); if (en) en.textContent = eraSum(at); const r = bar.querySelector("[data-era-y]"); if (r && document.activeElement !== r) r.value = ERA.y; if (r) r.setAttribute("aria-valuetext", eraYear(ERA.y));
+    const en = bar.querySelector(".en"); if (en) en.textContent = eraSum(at); const er = bar.querySelector(".er"); if (er) er.textContent = bar.closest(".m-app") ? realmShort() : realmLine(); const r = bar.querySelector("[data-era-y]"); if (r && document.activeElement !== r) r.value = ERA.y; if (r) r.setAttribute("aria-valuetext", eraYear(ERA.y));
     bar.querySelectorAll(".et span").forEach((sp, i) => { const g = ERA_SEGS[i]; sp.classList.toggle("on", ERA.y >= g[0] && (ERA.y < g[1] || (g[1] === ERA_MAX && ERA.y === ERA_MAX))); }); }
   eraRace(); eraFlash(); eraAnimate(400); }
 function eraLine(x) { const where = BYID.get(x.city), f = y => y < 0 ? ZH(`前 ${-y}`, `${-y} BC`) : String(y), yr = x.y1 === x.y2 ? eraYear(x.y1) : ZH(`${f(x.y1)}–${f(x.y2)} 年`, `${f(x.y1)}–${f(x.y2)}`);
@@ -5022,13 +5064,14 @@ function eraBarHTML(phone) { const at = eraAt(ERA.y), d = eraDyn(ERA.y), pct = y
     <button class="eb" data-era-close aria-label="${ZH("关掉年代尺", "Close the year ruler")}" title="${ZH("关掉", "Close")}"><svg class="ic sm" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <input type="range" data-era-y min="${ERA_MIN}" max="${ERA_MAX}" step="1" value="${ERA.y}" aria-label="${ZH("年份", "Year")}" aria-valuetext="${eraYear(ERA.y)}">
     <div class="et">${ERA_SEGS.map(g => `<span class="${ERA.y >= g[0] && ERA.y < g[1] || (g[1] === ERA_MAX && ERA.y === ERA_MAX) ? "on" : ""}" style="left:${pct((g[0] + g[1]) / 2)}%" data-era-go="${g[4]}">${ZH(g[2], phone ? g[5] : g[3])}</span>`).join("")}</div>
+    <div class="er">${escH(phone ? realmShort() : realmLine())}</div>
     ${phone ? "" : `<div class="ef">${ZH(`据 CBDB 2025-10-10 版带年份的记载（从隋代开始才有），按今天的城市归位；地图上每人取离这一年最近的一条，前后放宽 ${ERA.W} 年。点名字看他一生。`, `Dated CBDB records (2025-10-10; they begin with the Sui) under today's cities; per person the one nearest the year, ±${ERA.W} years. Click a name for the life.`)}</div>`}`; }
 function eraRender() { for (const bar of $$("[data-erabar]")) { const phone = !!bar.closest(".m-app"); bar.hidden = !ERA.on; if (ERA.on) { const r = bar.querySelector("[data-era-y]"), focused = r && document.activeElement === r; if (focused) { const keep = bar.querySelector(".eh"), tmp = document.createElement("div"); tmp.innerHTML = eraBarHTML(phone); keep.replaceWith(tmp.querySelector(".eh")); bar.querySelector(".et").replaceWith(tmp.querySelector(".et")); r.setAttribute("aria-valuetext", eraYear(ERA.y)); } else bar.innerHTML = eraBarHTML(phone); } }
   eraRace(true); if (!ERA.on) ERA.dyn = null; else if (ERA.dyn == null) ERA.dyn = eraDyn(ERA.y)[1];
   $$("[data-era]").forEach(b => b.setAttribute("aria-pressed", ERA.on ? "true" : "false")); const m = mRoot && mRoot(); if (m) m.classList.toggle("era-on", ERA.on);
   for (const a of [APPS[0], typeof MAPP !== "undefined" ? MAPP : null]) if (a && a.view) frame(a); }
 function eraSet(y) { ERA.yf = clamp(y, ERA_MIN, ERA_MAX); ERA.y = Math.round(ERA.yf); eraTick(); }
-function eraToggle(on) { ERA.on = on == null ? !ERA.on : on; if (M.layers) { M.layers = false; renderMob(); } if (!ERA.on) eraStop(); if (ERA.on) { if (!D16.people) peopleLoad().then(() => { ERA.idx = null; ERA.at = null; eraRender(); }); } eraRender(); }
+function eraToggle(on) { ERA.on = on == null ? !ERA.on : on; if (M.layers) { M.layers = false; renderMob(); } if (!ERA.on) eraStop(); if (ERA.on) { if (!D16.people) peopleLoad().then(() => { ERA.idx = null; ERA.at = null; eraRender(); }); realmLoad(); } eraRender(); }
 function eraStop() { if (ERA.play) { cancelAnimationFrame(ERA.play); ERA.play = 0; } }
 function eraPlay() { if (ERA.play) { eraStop(); eraRender(); return; } if (ERA.y >= ERA_MAX) { ERA.yf = ERA_MIN; ERA.y = ERA_MIN; } ERA.last = performance.now();
   const step = now => { if (!ERA.on) { eraStop(); return; } const dt = Math.min(.1, (now - ERA.last) / 1000); ERA.last = now; const yf = ERA.yf + dt * 16 * ERA.speed;   // 16 years a second at 1×: Sui to Qing in about 80 s
