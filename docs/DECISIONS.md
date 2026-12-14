@@ -842,3 +842,12 @@
 - 谁定的：用户（12-13 选择卡）；取数规则是 Claude 的技术判断，用户可推翻。
 - 出处：12-13 本线程对话。
 - 相关文件：explorations/design-freeze/build_realm.py、explorations/design-freeze/data/realm.json、explorations/design-freeze/index.html、tests/test_realm.py
+
+### 2026-12-14 · 金色只给游戏时刻，限两种
+- 决定：用户在选择卡上选「允许，只给游戏时刻用两种金」。稀有卡、成就、前三名、年代大字这类游戏时刻可用泥金 #b8913f 和金箔 #f3d58a；平时界面仍只有朱砂一个强调色。
+- 为什么：体检发现线上已有约 70 处金、银、铜色（7 种金），与 DESIGN.md「不用金色」矛盾；金色撑起用户喜欢的游戏感，限场合、限两色可同时保住统一。
+- 推翻了：DESIGN.md 3.2 的「不用金银铜多色」「完成的成就用朱色不用金色」（同一提交已改）。
+- 放弃了：全部改成朱砂深浅。
+- 谁定的：用户（12-14 选择卡）。
+- 出处：12-13 本线程对话；docs/plans/2026-12-13-design-system-v2.md。
+- 相关文件：docs/DESIGN.md、explorations/design-freeze/index.html
