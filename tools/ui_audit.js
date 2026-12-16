@@ -13,7 +13,7 @@
 //
 //   node tools/ui_audit.js                    先用 tools/build_site.py 生成网站（约 50 秒），再全部检查
 //   node tools/ui_audit.js --site <目录>      检查已经生成好的网站
-//   node tools/ui_audit.js --only coach,city  只查名字里带这些词的画面（people、person：古人与我的几页）
+//   node tools/ui_audit.js --only city,rank  只查名字里带这些词的画面（people、person：古人与我的几页）
 //   --out <目录>   输出（默认 shots/ui-audit/，不进仓库）：每屏一张图、report.json、总览图 sheet.png
 //
 // 手机尺寸是「浏览器真正留给网页的那块」，不是屏幕尺寸：地址栏和底部工具栏都扣掉了。为什么这样、
@@ -37,7 +37,6 @@ const VIEWS = [
 const EN_VIEWS = ['se-safari', 'desk'];      // English is longer: checked on the narrowest phone and on a desktop
 
 // Each state is a fresh visitor (new browser profile) opening one address, then maybe a few taps.
-const coach = n => async p => { await p.click('[data-m="skip-ob"]'); await p.waitForTimeout(500); for (let i = 1; i < n; i++) { await p.click('[data-m="coach-next"]'); await p.waitForTimeout(400); } };
 const toSites = async p => { const s = p.locator('.m-app .cv-sites').first(); if (!(await s.count())) throw new Error('城市页上没有「城里有什么」'); await s.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); };
 const toEnd = async p => { await p.evaluate(() => { const sc = document.querySelector('.m-app .m-sheet .m-sc'); if (sc) sc.scrollTop = sc.scrollHeight; }); await p.waitForTimeout(300); };
 const figure = n => async p => { await p.click('[data-mgfseg="f"]'); await p.waitForSelector('.m-app .gf-opt', { timeout: 10000 }); for (let i = 0; i < n; i++) { const o = p.locator('.m-app .gf-opt:not([disabled])').first(); if (!(await o.count())) break; await o.click(); await p.waitForTimeout(300); } };
@@ -50,15 +49,13 @@ const WORLD_STATES = [
 ];
 const PHONE_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
-  { key: 'coach-1', label: '引导 1/3', hash: '', act: coach(1) },
-  { key: 'coach-2', label: '引导 2/3', hash: '', act: coach(2) },
-  { key: 'coach-3', label: '引导 3/3', hash: '', act: coach(3) },
   { key: 'map', label: '地图', hash: '#m/map' },
   { key: 'city-peek', label: '城市（半屏）', hash: '#m/map/330100' },
   { key: 'city-full', label: '城市（全屏）', hash: '#m/map/653200/full' },
   { key: 'city-sites', label: '城里有什么（和田）', hash: '#m/map/653200/full', act: toSites },
   { key: 'city-sites-big', label: '城里有什么（北京）', hash: '#m/map/110000/full', act: toSites },
   { key: 'city-end', label: '城市页拉到底', hash: '#m/map/110000/full', act: toEnd },
+  // 5.37: the first screen asks nothing, so the coach notes (引导 1/3…) are no longer shown to a visitor; their three states went
   { key: 'underfoot', label: '就在你脚下（杭州）', hash: '#m/map/330100/full', act: async p => { await p.waitForSelector('[data-muf="open"]', { timeout: 8000 }); await p.click('[data-muf="open"]'); await p.waitForTimeout(400); } },
   { key: 'search', label: '搜索', hash: '#m/map/v-search' },
   { key: 'rank', label: '榜单', hash: '#m/map/v-rank' },
@@ -82,9 +79,9 @@ const DESK_STATES = [
   { key: 'first-visit', label: '第一次打开', hash: '' },
   { key: 'guess', label: '猜城', hash: '#s-guess' },
   { key: 'figure-done', label: '今日古人（猜完）', hash: '#s-guess', act: async p => { await p.click('[data-gfseg="f"]'); await p.waitForSelector('[data-gs] .gf-opt', { timeout: 10000 }); for (let i = 0; i < 3; i++) { const o = p.locator('[data-gs] .gf-opt:not([disabled])').first(); if (!(await o.count())) break; await o.click(); await p.waitForTimeout(300); } } },
-  { key: 'city', label: '选中一座城', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '653200')); await p.waitForTimeout(1200); } },
+  { key: 'city', label: '选中一座城', hash: '', act: async p => { await p.locator('[data-ob16="skip"]:visible').click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '653200')); await p.waitForTimeout(1200); } },
   ...WORLD_STATES,
-  { key: 'underfoot', label: '就在你脚下（杭州）', hash: '', act: async p => { await p.click('[data-ob16="skip"]'); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '330100')); await p.waitForSelector('[data-uf="open"]', { timeout: 8000 }); await p.click('[data-uf="open"]'); await p.waitForTimeout(500); } },
+  { key: 'underfoot', label: '就在你脚下（杭州）', hash: '', act: async p => { await p.locator('[data-ob16="skip"]:visible').click({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(800); await p.evaluate(() => window.__jsatlas && window.__jsatlas.go('city', '330100')); await p.waitForSelector('[data-uf="open"]', { timeout: 8000 }); await p.click('[data-uf="open"]'); await p.waitForTimeout(500); } },
   ...PAGE_STATES,
 ];
 

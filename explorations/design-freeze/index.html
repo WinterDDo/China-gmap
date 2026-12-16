@@ -649,6 +649,7 @@ kbd { font: 500 var(--fs-1)/1 var(--sans); border: 1px solid var(--rule-strong);
 .app[data-app="desk"] .topbar { gap: 10px; }
 .app[data-app="desk"] .topbar .field { width: 124px; }
 .app[data-app="desk"] .topbar .field kbd { display: none; }
+html[data-site] .app[data-app="desk"] .topbar .field { width: 236px; }   /* 5.37: the search box carries the first question, so it is read whole */
 #s-xiang .phones > div { width: min(350px, 100%); }
 .ar-side .rk-list { gap: 4px; }
 .ar-side .leadline { font-size: 18px; }
@@ -1707,6 +1708,18 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .app[data-app="desk"] .lens-btn { width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--leaf-sunk); box-shadow: 0 2px 0 var(--press); }
 .app[data-app="desk"] .lens-btn[aria-pressed="true"] { background: var(--accent); box-shadow: 0 2px 0 var(--press-red); }
 .app[data-app="desk"] .lens-row .lbl { margin-left: 8px; }
+/* 5.37: the site's lens dock is a labelled bar: every button says what it shows (usaciv's bottom bar, in our tray) */
+.app[data-app="desk"] .lensdock.bar { max-width: none; padding: 7px 8px; border-radius: 26px; }
+.app[data-app="desk"] .lensdock.bar .lens-btn { width: auto; height: 40px; padding: 0 13px 0 6px; border-radius: 20px; display: flex; gap: 5px; align-items: center; color: var(--ink); }
+.app[data-app="desk"] .lensdock.bar .lens-btn svg { width: 26px; height: 26px; }
+.app[data-app="desk"] .lensdock.bar .lens-btn .lb { font: 600 14px/1 var(--serif); white-space: nowrap; }
+.app[data-app="desk"] .lensdock.bar .lens-btn[aria-pressed="true"] { color: var(--accent-ink); }
+.app[data-app="desk"] .lensdock.bar .lens-btn.era { margin-left: 6px; }
+.lens-btn .lb { display: none; } .lensdock.bar .lens-btn .lb { display: inline; }
+.m-lenschips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; }
+.m-lenschips button { all: unset; box-sizing: border-box; flex: none; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px 0 7px; border-radius: 17px; background: var(--leaf-sunk); box-shadow: 0 2px 0 var(--press); font: 600 13.5px/1 var(--serif); color: var(--ink); cursor: pointer; }
+.m-lenschips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 0 var(--press-red); }
+.m-lenschips .medal, .m-lenschips .ic { width: 20px; height: 20px; }
 /* the city note: a hanging scroll. Rods top and bottom, paper between them */
 .app[data-app="desk"] .cpanel { right: 26px; top: 78px; width: 380px; max-height: calc(100% - 92px); padding: 9px 0; border: 0; border-radius: 0; overflow: visible; box-shadow: none;
   background: linear-gradient(var(--paper), var(--paper)) content-box; filter: drop-shadow(0 16px 18px rgba(60,40,20,.26)); }
@@ -2293,7 +2306,7 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 /* ================= state + i18n ================= */
 const S = { lang: "zh", lens: "none", city: SITE ? null : "310000", board: null, year: 2023 };
 const T = {
-  almanac: ["百科", "Almanac"], search: ["搜索城市…", "Search cities…"], share: ["分享", "Share"],
+  almanac: ["百科", "Almanac"], search: ["搜你的家乡：谁在那儿站过？", "Your hometown: who stood there?"], share: ["分享", "Share"],
   yPop: ["人 · 常住人口", "People · population"], yGold: ["钱 · 每月可支配收入", "Money · monthly disposable income"], yFood: ["绿 · 森林占比", "Green · forest share"], yInd: ["产 · 每人每天创造", "Daily · output per person per day"], yCom: ["势 · 三年人口增减", "Momentum · population change in 3 years"],
   lens: ["透镜", "Lens"], lensNone: ["地形", "Terrain"], lensPc: ["人均GDP", "GDP per capita"], lensPop: ["常住人口", "Population"], lensGrowth: ["人口增长", "Pop. change"], lensSv: ["服务业占比", "Services share"],
   colTitle: ["千里江山", "A Thousand Li of Rivers and Mountains"], colSub: ["中华人民共和国 · 二〇二三年数据", "People's Republic of China · 2023 data"],
@@ -2671,8 +2684,8 @@ function drawOverlays(app) {
     const [x, y] = toPx(v, c.x, c.y), m = bannerMetrics(ctx, c, tu, isSel), by = y - TOWN_H[c.tier] * kOf(c) * .55;
     const box = [x - 3 * tu, by - m.h - 1 * tu, m.w + 3 * tu, m.h + 1 * tu];
     if (Lb.free(box) || isSel || BIDS) { Lb.add(box); banners.push([c, x, by]); hasBanner.add(c.id); } }
-  const pills = new Map(); if (z - zOff(app) >= 3.2 && app.cfg.cityView && !L.key && !ERA.on) { if (!D16.peopleP) peopleLoad().then(() => full(app));
-    for (const [c, x, by] of banners) { const txt = bannerYields(c); ctx.font = `600 ${10 * tu}px "Noto Serif SC", serif`; const w = ctx.measureText(txt).width + 10 * tu, [, y] = toPx(v, c.x, c.y), pb = [x - w / 2, y + 5 * u, w, 15 * tu];
+  const pills = new Map(), far = z - zOff(app) < 3.2; if ((SITE || !far) && app.cfg.cityView && !L.key && !ERA.on) {   /* 5.37: on the site even the whole-country flags carry a number, as usaciv's banners do */ if (!D16.peopleP) peopleLoad().then(() => full(app));
+    for (const [c, x, by] of banners) { const txt = far ? bannerShort(c) : bannerYields(c); ctx.font = `600 ${10 * tu}px "Noto Serif SC", serif`; const w = ctx.measureText(txt).width + 10 * tu, [, y] = toPx(v, c.x, c.y), pb = [x - w / 2, y + 5 * u, w, 15 * tu];
       if (Lb.free(pb)) { Lb.add(pb); pills.set(c.id, [txt, x, y + 5 * u]); } } }
   if (app.cfg.cityView && !L.key) drawNear(app, ctx, u, v, z - zOff(app));   // 5.31 sample: the close-up, painted
   // wonders (drawn under towns and banners; they never block a banner)
@@ -2856,7 +2869,7 @@ function glideIntro(app) { const c = BYID.get("320500") || BYID.get("310000"); i
 function viewOn(app, c, zoom) { const a = app.cfg.area(), u = app.u, s = Math.max(app.view.s, app.home.s * zoom); const cx = (a[0] + a[2] / 2) * u, cy = (a[1] + a[3] * .55) * u; return { s, ox: cx - c.x * s, oy: cy - c.y * s }; }
 function updateZoomLabel() { const a = APPS[0]; if (!a || !a.view) return; const z = a.zoom(), i = z < 1.6 ? 0 : z < 2.6 ? 1 : z < 4.5 ? 2 : 3; $$("[data-zoomlv]").forEach(el => el.textContent = T.zoom[EN() ? 1 : 0][i]); }
 
-const DESK = { cityView: true, world: true, w: 1440, h: 900, prov: () => S.city ? null : D16.prov, bannerOnly: () => S.city && D16.person ? routeIds(D16.person, S.city) : !S.city && D16.prov ? new Set(provCities(D16.prov).map(c => c.id)) : null, person: () => S.city && D16.person, area: () => S.city ? [0, 64, 1440 - 416, 836] : [0, 64, 1440, 836],   // 5.19: under the floating bar; the scroll is 380 wide plus its rods
+const DESK = { cityView: true, world: true, w: 1440, h: 900, prov: () => S.city ? null : D16.prov, bannerOnly: () => S.city && D16.person ? routeIds(D16.person, S.city) : !S.city && D16.prov ? new Set(provCities(D16.prov).map(c => c.id)) : null, person: () => S.city && D16.person, area: () => S.city ? [0, 64, 1440 - 416, 836] : [0, 64, 1440, 836], bbox: () => SITE ? [0, 450, 5150, 4800] : [0, 0, FR.w, FR.h],   /* 5.37: on the site China fills the screen (usaciv's whole country edge to edge), not the frame with its seas */   // 5.19: under the floating bar; the scroll is 380 wide plus its rods
   inset: () => ({ x: (S.city ? 1440 - 416 : 1440) - 14, y: 900 - 14, w: 190 }), scale: () => ({ x: (S.city ? 1440 - 416 : 1440) - 214, y: 900 - 22 }),
   blocked: () => [[0, 0, 1440, 68], [0, 900 - 250, 360, 250], [0, 48, 120, 210], ...(S.city ? [[1440 - 416, 48, 416, 852]] : []), [(S.city ? 1440 - 416 : 1440) - 210, 900 - 285, 210, 285], [(S.city ? 1440 - 416 : 1440) - 64, 68, 64, 170]] };
 const PHONE = { w: 390, h: 844, area: () => [0, 134, 390, 844 - 134 - 330], bbox: () => [900, 1500, 5400, 4300], inset: () => ({ x: 390 - 8, y: 844 - 330 - 8, w: 72 }), scale: () => null, blocked: () => [[0, 0, 390, 138], [0, 470, 390, 374], [306, 404, 84, 110]] };
@@ -2896,9 +2909,11 @@ function legendHTML(L) {
     ${L.kind === "seq" ? `<div class="names">${names.map(n => `<span>${n}</span>`).join("")}</div>` : ""}
     <div class="ticks num">${lensLabels(L).map(s => `<span>${s}</span>`).join("")}</div>
     <div class="foot"><span class="nodata"></span><span>${t("noData")} ${nod}</span><span>·</span><span>${L === LENSES.pop && S.year === 2020 ? t("legendFoot").replace("2023", "2020") : t("legendFoot")}</span></div></div>`; }
-function lensButtons() { return Object.keys(LENSES).map(id => `<button class="lens-btn" data-lens="${id}" aria-pressed="${S.lens === id}" title="${t(LENSES[id].name)}" aria-label="${t(LENSES[id].name)}">${lensIcon(id)}</button>`).join(""); }
+function lensButtons(bar) { const LB = { none: ["地形", "Terrain"], month: ["收入", "Income"], pc: ["人均GDP", "GDP/head"], pop: ["人口", "People"], growth: ["人口增减", "Change"], forest: ["森林", "Forest"] }, lab = id => LB[id] ? ZH(...LB[id]) : t(LENSES[id].name);
+  return Object.keys(LENSES).map(id => `<button class="lens-btn" data-lens="${id}" aria-pressed="${S.lens === id}" title="${t(LENSES[id].name)}" aria-label="${t(LENSES[id].name)}">${lensIcon(id)}${bar ? `<span class="lb">${lab(id)}</span>` : ""}</button>`).join("")
+    + (bar ? `<button class="lens-btn era" data-era aria-pressed="${ERA.on}" title="${ZH("拖动年代：看古人当年在哪座城", "Drag the years: who was where, and when")}">${icon("i-history")}<span class="lb">${ZH("古人 · 年代", "People · Years")}</span></button>` : ""); }
 function renderLensDock() { const L = LENSES[S.lens];
-  $$("[data-lensdock]").forEach(el => el.innerHTML = `<div class="lens-row">${lensButtons()}</div><div class="lens-row"><span class="lbl"><b>${t(L.name)}</b><span>${L.key ? L.unit[EN() ? 1 : 0] : (EN() ? "Land cover & elevation" : "地貌与高程")}</span></span></div>${S.lens === "pop" ? `<div class="d-years">${[2020, 2021, 2022, 2023, 2024, 2025].map(y => { const ok = y === 2020 || y === 2023; return `<button class="chip ${S.year === y ? "on" : ""}" data-dyear="${y}" ${ok ? "" : `aria-disabled="true"`} title="${ok ? (y === 2020 ? ZH("七普", "census") : ZH("统计公报", "communiqués")) : ZH("采集中", "being collected")}">${y}${ok ? "" : `<small>${ZH("采集中", "soon")}</small>`}</button>`; }).join("")}</div>` : ""}${legendHTML(L)}`);
+  $$("[data-lensdock]").forEach(el => el.classList.toggle("bar", SITE)); $$("[data-lensdock]").forEach(el => el.innerHTML = `<div class="lens-row">${lensButtons(SITE)}</div><div class="lens-row"><span class="lbl"><b>${t(L.name)}</b><span>${L.key ? L.unit[EN() ? 1 : 0] : (EN() ? "Land cover & elevation" : "地貌与高程")}</span></span></div>${S.lens === "pop" ? `<div class="d-years">${[2020, 2021, 2022, 2023, 2024, 2025].map(y => { const ok = y === 2020 || y === 2023; return `<button class="chip ${S.year === y ? "on" : ""}" data-dyear="${y}" ${ok ? "" : `aria-disabled="true"`} title="${ok ? (y === 2020 ? ZH("七普", "census") : ZH("统计公报", "communiqués")) : ZH("采集中", "being collected")}">${y}${ok ? "" : `<small>${ZH("采集中", "soon")}</small>`}</button>`; }).join("")}</div>` : ""}${legendHTML(L)}`);
   $$("[data-plens]").forEach(el => el.innerHTML = lensButtons());
   $$("[data-lens-demo]").forEach(el => el.innerHTML = lensButtons()); }
 function cityHTML(c, compact) {
@@ -3974,11 +3989,11 @@ function mTask(k) { if (M.tasks[k]) return; M.tasks[k] = true; const n = mDone()
 /* ---------- renderers ---------- */
 function mTabsHTML() { const t = [["map", icon("i-map", ""), ZH("地图", "Map")], ["guess", icon("i-dice", ""), ZH("猜城", "Quiz"), gfNudge() && !GF.done ? "" : 0], ["pk", icon("i-versus", ""), "PK"], ["album", icon("i-cards", ""), ZH("打卡", "Stamps")], ["me", seal("吾乡"), ZH("我的", "Me")]];
   return t.map(([id, ic, lab, dot]) => `<button data-mtab="${id}" aria-current="${M.tab === id}" aria-label="${lab}">${ic}<span>${lab}</span>${dot ? `<i class="dot">${dot}</i>` : dot === "" ? `<i class="dot pip" aria-label="${ZH("今天有新的一位古人", "A new figure today")}"></i>` : ""}</button>`).join(""); }
-function mTopHTML() { const n = mDone(); return `<button class="m-search" data-m="search">${icon("i-search")}<span>${ZH("搜城市 / 区县", "City or county")}</span></button><button class="m-task" data-m="rank" aria-label="${ZH("榜单", "Rankings")}">${icon("i-trend")}${ZH("榜单", "Ranks")}</button><button class="m-task ${n === 3 ? "all" : ""}" data-m="tasks">${seal(n === 3 ? "日印" : "今日")}${ZH(`任务 ${n}/3`, `Today ${n}/3`)}</button>`; }
+function mTopHTML() { const n = mDone(); return `<button class="m-search" data-m="search">${icon("i-search")}<span>${SITE ? ZH("搜家乡 · 谁站过", "Your hometown?") : ZH("搜城市 / 区县", "City or county")}</span></button><button class="m-task" data-m="rank" aria-label="${ZH("榜单", "Rankings")}">${icon("i-trend")}${ZH("榜单", "Ranks")}</button><button class="m-task ${n === 3 ? "all" : ""}" data-m="tasks">${seal(n === 3 ? "日印" : "今日")}${ZH(`任务 ${n}/3`, `Today ${n}/3`)}</button>`; }
 function mPeekHTML() { const c = M.city && BYID.get(M.city);
   if (!c && M.prov) return mProvHTML();
   if (!c) { const f = mFeatured(), h = prideOf(f)[0];
-    return `<div class="m-handle"></div><div class="m-sc m-today"><button class="gf-card" data-mgo="${f.id}"><canvas data-art="${f.id}" width="148" height="148"></canvas><span class="gf-ct"><span class="e">${ZH("今日宝藏城", "TODAY'S GEM")}</span><b>${cname(f)}</b><span>${h ? `${rankBadge(h)} · ${h.m.ph(f)}` : ""}</span></span><i aria-hidden="true">›</i></button>${gfCardHTML()}</div>`; }
+    return `<div class="m-handle"></div><div class="m-sc m-today">${SITE ? mLensChips() : ""}<button class="gf-card" data-mgo="${f.id}"><canvas data-art="${f.id}" width="148" height="148"></canvas><span class="gf-ct"><span class="e">${ZH("今日宝藏城", "TODAY'S GEM")}</span><b>${cname(f)}</b><span>${h ? `${rankBadge(h)} · ${h.m.ph(f)}` : ""}</span></span><i aria-hidden="true">›</i></button>${gfCardHTML()}</div>`; }
   const hs = prideOf(c), h = hs[0], rr = rarity(c), mini = [["gold", c.month, ZH("每月可支配", "monthly")], ["ind", c.day, ZH("每天创造", "per day")], ["com", c.dpop, ZH("三年人口", "3-yr change")], ["food", c.forest, ZH("森林占比", "forest")], ["pop", c.popAny, ZH("常住人口", "people")]].filter(x => x[1] != null).slice(0, 3);
   const pp = M.person && D16.people && D16.people.people[M.person];
   return `<div class="m-handle" data-m="expand"></div><div class="m-sc">${pp ? `<div class="m-pline"><span>${ZH(`地图上是${escH(pp[0])}一生走过的城 · ${lifeStops(pp).length} 站`, `On the map: the cities of ${escH(pp[1] || pp[0])}'s life · ${lifeStops(pp).length} stops`)}</span><button class="btn ghost" data-m="person-back">${ZH("收起", "Clear")}</button></div>` : ""}
@@ -4235,7 +4250,7 @@ Object.assign(M, { recent: [], fav: [], searches: [], lens: "none", year: 2023, 
 const MKEY = "jsatlas.mobile.v1";
 function mSave() { try { localStorage.setItem(MKEY, JSON.stringify({ recent: M.recent, fav: M.fav, searches: M.searches, home: M.home, homeCounty: M.homeCounty || null, big: M.big, eds: M.eds || {}, draw: M.draw || null, seen: M.seen || {}, gems: M.gems || [], went: M.went || [] })); } catch (e) { } }
 const mObSeen = () => { try { if (SITE) localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { } };
-function mLoad() { if (SITE) stLoad(); try { const d = JSON.parse(localStorage.getItem(MKEY) || "null"); if (d && SITE && d.home) { M.home = d.home; M.homeCounty = d.homeCounty || null; M.ob = 3; } if (SITE && localStorage.getItem("jsatlas-ob16")) M.ob = 3;   /* 5.36: answered once (a city, a hometown or "just look around"), never asked again, as on the computer */ if (d) { Object.assign(M, { recent: d.recent || [], fav: d.fav || [], searches: d.searches || [], big: !!d.big, eds: d.eds || {}, draw: d.draw || null, seen: d.seen || {}, gems: d.gems || [], went: d.went || [] }); } } catch (e) { } }
+function mLoad() { if (SITE) stLoad(); try { const d = JSON.parse(localStorage.getItem(MKEY) || "null"); if (d && SITE && d.home) { M.home = d.home; M.homeCounty = d.homeCounty || null; M.ob = 3; } if (SITE && (!ASK_FIRST || localStorage.getItem("jsatlas-ob16"))) M.ob = 3;   /* 5.36: answered once (a city, a hometown or "just look around"), never asked again, as on the computer */ if (d) { Object.assign(M, { recent: d.recent || [], fav: d.fav || [], searches: d.searches || [], big: !!d.big, eds: d.eds || {}, draw: d.draw || null, seen: d.seen || {}, gems: d.gems || [], went: d.went || [] }); } } catch (e) { } }
 function mVisit(id) { M.recent = [id, ...M.recent.filter(x => x !== id)].slice(0, 12); if (!(M.went || []).includes(id)) M.went = [...(M.went || []), id]; mSave(); renderWent(); }
 /* 5.19: how many cities this visitor has opened, in the desktop bar (only in this browser) */
 function renderWent() { $$("[data-went]").forEach(el => { const n = (M.went || []).length; el.hidden = !n; el.innerHTML = `${EN() ? "" : `<i aria-hidden="true">游</i>`}${ZH(`已游 <b>${n}</b> 城`, `<b>${n}</b> explored`)}`; }); }
@@ -4288,6 +4303,8 @@ function mRankHTML() { const R = RANKS.find(r => r[0] === M.rankK), asc = M.rank
     <div class="m-rklist">${list.slice(0, 60).map(row).join("")}</div>${list.length > 60 ? `<p class="note" style="text-align:center">${ZH(`只列前 60 座；用省份筛选看更多`, "Top 60 shown; filter by province for more")}</p>` : ""}`; }
 /* ---- lens & year on the phone ---- */
 const MLENS = [["none", "i-mountain", ["地形", "Terrain"]], ["month", "gold", ["每月收入", "Income"]], ["pc", "ind", ["人均GDP", "GDP/head"]], ["pop", "pop", ["人口", "People"]], ["growth", "com", ["人口增减", "Change"]], ["forest", "food", ["森林", "Forest"]]];
+/* 5.37: what the map can show, said in words on the resting sheet, not only behind the layers button */
+function mLensChips() { return `<div class="m-lenschips" role="toolbar" aria-label="${ZH("地图能看什么", "What the map shows")}">${MLENS.map(([id, ic, lab]) => `<button class="${M.lens === id ? "on" : ""}" data-mlens="${id}" aria-pressed="${M.lens === id}">${YIELDS[ic] ? medalSVG(ic, "sm") : icon(ic)}${ZH(...lab)}</button>`).join("")}<button class="${ERA.on ? "on" : ""}" data-era aria-pressed="${ERA.on}">${icon("i-history")}${ZH("古人 · 年代", "People · Years")}</button></div>`; }
 function mLensHTML() { const L = M.lens === "pop" ? V4LENS[M.year === 2020 ? "pop20" : "pop23"] : LENSES[M.lens];
   return `<div class="m-lensbar">${MLENS.map(([id, ic, lab]) => `<button class="${M.lens === id ? "on" : ""}" data-mlens="${id}" aria-pressed="${M.lens === id}">${YIELDS[ic] ? medalSVG(ic, "sm") : icon(ic)}<span>${ZH(...lab)}</span></button>`).join("")}<button class="era-row ${ERA.on ? "on" : ""}" data-era aria-pressed="${ERA.on}">${icon("i-history")}<span>${ZH("拖动年代：看古人当年在哪座城", "Drag the years: who was where, and when")}</span></button></div>
     ${L && L.key ? `<div class="m-legend"><div class="swatches">${lensColors(L).map((col, i) => `<span style="background:${L.kind === "div" ? col : `rgba(28,22,18,${INK5[i]})`}"></span>`).join("")}</div><div class="ticks num">${lensLabels(L).map((s, i) => i % 2 === 0 ? `<span>${s}</span>` : "<span></span>").join("")}</div>${M.lens === "pop" ? `<div class="m-years">${[2020, 2021, 2022, 2023, 2024, 2025].map(y => `<button data-myear="${y}" class="${y === M.year ? "on" : ""} ${[2020, 2023].includes(y) ? "" : "pend"}" ${[2020, 2023].includes(y) ? "" : `aria-disabled="true"`}>${y}</button>`).join("")}</div>` : ""}<button class="btn ghost m-exp-btn" data-mexp="lens-${M.lens}" style="height:30px">ⓘ ${ZH("怎么读", "How to read")}</button></div>` : ""}`; }
@@ -4608,6 +4625,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") siteCardClos
 /* a city's flag grows a line at closer zooms: people, output, and how many people of the past it holds (the panel's sources) */
 function bannerYields(c) { const pp = D16.people && D16.people.cities && D16.people.cities[c.id];
   return [fmtPopShort(c.popAny) + ZH("人", ""), c.gdp == null ? "—" : fmtYuan(c.gdp), pp ? ZH(`古人 ${pp.n}`, `${pp.n} people of the past`) : null].filter(Boolean).join(" · "); }
+function bannerShort(c) { const pp = D16.people && D16.people.cities && D16.people.cities[c.id]; return [fmtPopShort(c.popAny) + ZH("人", ""), pp ? ZH(`古人 ${pp.n}`, `${pp.n} lives`) : null].filter(Boolean).join(" · "); }
 function drawYieldPill(ctx, txt, x, y, u) { ctx.save(); ctx.font = `600 ${10 * u}px "Noto Serif SC", serif`; const w = ctx.measureText(txt).width + 10 * u, h = 15 * u, x0 = x - w / 2;
   ctx.fillStyle = "rgba(43,35,29,.82)"; ctx.beginPath(); ctx.roundRect(x0, y, w, h, 7.5 * u); ctx.fill(); ctx.fillStyle = "#fbf1e4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x, y + h / 2 + .5 * u); ctx.restore(); }
 /* long official names shortened for the map only (the panel keeps them whole) */
@@ -5137,7 +5155,8 @@ function eraPlay() { if (ERA.play) { eraStop(); eraRender(); return; } if (ERA.y
    where they were. Any touch, key or wheel stops it at once; reduced motion, a link to a city or a person, a returning
    visitor (the question is not asked) and the design document never see it. Afterwards the map is as it was. */
 function eraIntro() { if (!SITE || RM() || eraIntro.done) return; eraIntro.done = true;
-  const asking = () => SITE_WIDE() ? !!(APPS[0] && $("[data-ob16box]:not([hidden])", APPS[0].root)) : M.ob === 0, K = ["pointerdown", "keydown", "wheel"];
+  let first = false; try { first = !localStorage.getItem("jsatlas-intro") && !/[?&](city|person)=/.test(location.search); if (first) localStorage.setItem("jsatlas-intro", "1"); } catch (e) { }
+  const asking = () => first && !S.city && !M.city, K = ["pointerdown", "keydown", "wheel"];   /* 5.37: a first visit, nothing opened yet */
   if (!asking()) return; let touched = false;
   const end = () => { K.forEach(k => removeEventListener(k, hand, true)); if (!ERA.intro) return; ERA.intro = false; eraStop(); ERA.on = false; ERA.speed = 1; ERA.yf = ERA.y = 755; ERA.dyn = null;
     document.documentElement.classList.remove("era-intro"); $$("[data-eraflash]").forEach(el => el.classList.remove("go")); eraRender(); }, hand = () => { touched = true; end(); };
@@ -5302,7 +5321,11 @@ function obDeskHTML() { const q = (D16.obq || "").trim().toLowerCase(), hits = q
     ${hits.length ? `<div class="st-hits">${hits.map(x => `<button class="chip" data-ob16="${x.id}">${cname(x)}</button>`).join("")}</div>` : q ? `<p class="note">${ZH("没找到，试试拼音或县名", "No match; try another spelling")}</p>` : ""}
     <div class="ob-cards">${cards}</div>
     <button class="btn ghost" data-ob16="skip">${ZH("先随便逛逛 →", "Just explore →")}</button><span class="note">${ZH("不注册、不定位，随时可改", "No sign-up, no location")}</span></div>`; }
-function renderOb16() { const a = APPS[0], el = a && $("[data-ob16box]", a.root); if (!el) return; const want = SITE && !dHome() && !D16.ob; el.hidden = !want; if (want && SITE_WIDE() && !el.classList.contains("dock")) el.classList.add("dock", "later"); if (want) { el.innerHTML = obDeskHTML(); paintArts(el); } }
+/* 5.37 (owner 2026-12-16, "第一眼愿意留下，一下就知道能玩什么", after the usaciv comparison): the first screen asks nothing.
+   The whole country shows, a labelled bar says what can be seen, and the question lives in the search box. ASK_FIRST
+   brings the 5.35 question card back in one place. */
+const ASK_FIRST = false;
+function renderOb16() { const a = APPS[0], el = a && $("[data-ob16box]", a.root); if (!el) return; const want = ASK_FIRST && SITE && !dHome() && !D16.ob; el.hidden = !want; if (want && SITE_WIDE() && !el.classList.contains("dock")) el.classList.add("dock", "later"); if (want) { el.innerHTML = obDeskHTML(); paintArts(el); } }
 /* 5.21: /?city=330100 opens Hangzhou on the desktop and on the phone; nothing is saved, the first screen is skipped for this visit only */
 function openFromLink() { const qs = new URLSearchParams(location.search), pid = qs.get("person"); if (SITE && pid && /^\d{1,8}$/.test(pid)) { openPersonFromLink(pid); return; }
   const id = qs.get("city"); if (!SITE || !id || !BYID.has(id)) return;
