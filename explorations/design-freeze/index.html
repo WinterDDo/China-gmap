@@ -1259,6 +1259,17 @@ html[data-site] .m-sheet.peek .m-sc { -webkit-mask-image: linear-gradient(#000 c
 /* 5.33: the first question sits low, so the painted map shows above it from the first second */
 .m-modal.ask { place-items: end center; padding: 60px 12px 14px; background: linear-gradient(to bottom, rgba(232,220,192,0) 30%, rgba(232,220,192,.5)); }
 .m-modal.ask .box { gap: 10px; padding: 18px 14px 12px; border-radius: 18px; background: var(--leaf); box-shadow: var(--shadow), 0 0 0 1px var(--rule); }
+/* 5.35: the question with its four start cards stays in the lower half: no seal, a smaller title, the cards in two rows */
+html[data-site] .m-modal.ask .box { gap: 8px; padding: 14px 12px 8px; }
+html[data-site] .m-modal.ask .box > .seal { display: none; }
+html[data-site] .m-modal.ask .ttl { font-size: 32px; }
+html[data-site] .m-modal.ask .sub { margin: -4px 0 0; }
+html[data-site] .m-modal.ask .field { height: 44px; }
+html[data-site] .m-modal.ask .ob-cards.m { gap: 6px; }
+html[data-site] .m-modal.ask .ob-cards.m .ob-card { padding: 6px; grid-template-columns: 40px 1fr; }
+html[data-site] .m-modal.ask .ob-cards.m .ob-card canvas { width: 40px; height: 40px; }
+html[data-site] .m-modal.ask .ob-cards.m .ob-card span { font-size: 11px; }
+html[data-site] .m-modal.ask .btn.ghost { height: 36px !important; }
 .m-modal .box { width: 100%; display: grid; gap: 14px; justify-items: center; text-align: center; animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
 .m-modal .ttl { font: 400 44px/1.1 var(--brush); }
 .m-modal .sub { color: var(--ink-2); font-size: 14px; }
@@ -1342,9 +1353,30 @@ html[data-site] .m-sheet.peek .m-sc { -webkit-mask-image: linear-gradient(#000 c
 .m-loading b { font: 400 22px/1 var(--brush); }
 /* the website: the loader's words wait for the brush font rather than show a stand-in first, and the loader fades away
    once the first screen's fonts are in (fontsGate) */
-:root[data-site] .m-loading > b, :root[data-site] .m-loading > .note { opacity: 0; transition: opacity .25s var(--ease); }
-:root[data-site] .m-loading.inked > b, :root[data-site] .m-loading.inked > .note { opacity: 1; }
+:root[data-site] .m-loading > b, :root[data-site] .m-loading > .note, :root[data-site] .m-loading > .tl { opacity: 0; transition: opacity .25s var(--ease); }
+:root[data-site] .m-loading.inked > b, :root[data-site] .m-loading.inked > .note, :root[data-site] .m-loading.inked > .tl { opacity: 1; }
 .m-loading.leaving { opacity: 0; transition: opacity .28s var(--ease); pointer-events: none; }
+/* 5.35 (owner 2026-12-14/16, "前两秒就要留下"): the website's first second. A still of the map as it first draws
+   (tools/site/make_posters.js, about 100 KB) is the loading screen itself, picked by language and width in the page's head
+   (tools/build_site.py sets data-still) and fetched first; the live map fades in over it once ready. The words sit low,
+   on a band of paper, so the painting is what you see. The design document never sets data-still: it keeps the plain loader. */
+.m-loading .tl { display: none; } .m-loading .tl span { display: block; }
+:root[data-still] .m-loading { background: var(--ground) center / cover no-repeat; place-content: end center; padding: 0 16px max(10vh, 64px); gap: 8px; }
+:root[data-still] .m-loading::before { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(to bottom, rgba(239,228,202,0), rgba(239,228,202,.86) 45%); pointer-events: none; }
+:root[data-still] .m-loading > * { position: relative; }
+:root[data-still] .m-loading > .seal, :root[data-still] .m-loading > .note { display: none; }
+:root[data-still] .m-loading > b { font: 500 13px/1 var(--sans); letter-spacing: .12em; color: var(--ink-2); order: 2; }
+:root[data-still^="zh"] .m-loading .tl:lang(zh), :root[data-still^="en"] .m-loading .tl:lang(en) { display: block; order: 1; text-align: center; font: 400 clamp(26px, 7.4vw, 40px)/1.3 var(--brush); color: var(--ink); text-shadow: 0 0 14px var(--ground), 0 0 4px var(--ground); }
+:root[data-still^="en"] .m-loading .tl:lang(en) { font: 500 clamp(24px, 6.4vw, 36px)/1.2 var(--brush-en); }
+:root[data-still^="en"] .m-loading > b { display: none; }
+:root[data-still="zh-phone"] [data-mloading] { background-image: url(poster/poster-zh-phone.webp); }
+:root[data-still="en-phone"] [data-mloading] { background-image: url(poster/poster-en-phone.webp); }
+:root[data-still="zh-desk"] [data-dloading] { background-image: url(poster/poster-zh-desk.webp); }
+:root[data-still="en-desk"] [data-dloading] { background-image: url(poster/poster-en-desk.webp); }
+:root[data-still] [data-dloading] { padding-bottom: 9vh; }
+/* the scroll does not unroll over a map that is already showing */
+:root[data-still] .app.opening canvas.map:not(.fade):not(.fxc), :root[data-still] .app.opening .rod { animation: none; }
+:root[data-still] .app.opening .rod { display: none; }
 /* 2026-12-05 morph: the red banner tapped on the map (or the picture on a start card) becomes the city's seal in the
    panel, instead of the panel just appearing (the browser's view transitions; skipped where unsupported or motion is
    reduced). On the map only the seal moves; from the welcome card the page also fades into the map. */
@@ -1844,6 +1876,14 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .eraflash { position: absolute; left: 50%; top: 118px; z-index: 4; transform: translateX(-50%); font: 400 96px/1 var(--brush); color: var(--accent); text-shadow: 0 0 18px rgba(251,246,234,.95), 0 0 4px rgba(251,246,234,.95); opacity: 0; pointer-events: none; white-space: nowrap; }
 :root[data-lang="en"] .eraflash { font-weight: 600; font-size: 72px; }
 .eraflash.go { animation: eraflash 1.6s var(--ease) both; }
+/* 5.35: the first visit plays the years once by itself (eraIntro): only the year, the dynasty and the names on the map,
+   none of the ruler's controls; any touch stops it */
+.eraintro { position: absolute; left: 50%; top: 84px; z-index: 10; transform: translateX(-50%); font: 400 64px/1 var(--brush); color: var(--accent); text-shadow: 0 0 18px rgba(251,246,234,.95), 0 0 4px rgba(251,246,234,.95); pointer-events: none; white-space: nowrap; }
+.m-app .eraintro { top: 112px; font-size: 52px; }
+:root[data-lang="en"] .eraintro { font-weight: 600; font-size: 48px; }
+.era-intro [data-erabar], .era-intro [data-erarace] { display: none !important; }
+.era-intro .m-app .eraflash { display: none; }   /* a phone has room for one line above the question: the dynasty goes beside the year */
+.eraintro i { font-style: normal; font-size: .55em; margin-left: .3em; color: var(--ink); }
 @keyframes eraflash { 0% { opacity: 0; transform: translateX(-50%) scale(1.25); } 18% { opacity: 1; transform: translateX(-50%) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) scale(.96); } }
 .erabar .ey { min-width: 3.4em; }
 .erabar .eb.sp { width: auto; padding: 0 10px; font: 700 12.5px/1 var(--sans); }
@@ -1945,9 +1985,9 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
     <div class="m-stage">
       <div class="m-phone-wrap"><div class="phone"><div class="screen"><div class="app m-app" data-mapp>
         <div class="m-map" data-mmap><canvas class="map" role="img" aria-label="地图"></canvas><canvas class="map fade" style="opacity:0"></canvas></div>
-        <div class="m-status"><span>9:41</span><span>5G ▮▮▮</span></div><div data-mwxtop></div><div class="m-loading" data-mloading><span class="seal" style="--s:46px"><span>图鉴</span></span><b>正在展开地图…</b></div>
+        <div class="m-status"><span>9:41</span><span>5G ▮▮▮</span></div><div data-mwxtop></div><div class="m-loading" data-mloading><span class="seal" style="--s:46px"><span>图鉴</span></span><b>正在展开地图…</b><i class="tl" lang="zh"><span>两千年，四千多位古人</span><span>走过这张图</span></i><i class="tl" lang="en">Two thousand years. Over four thousand lives, on one map.</i></div>
         <div class="m-top" data-mtop></div>
-        <div class="m-zoom" data-mzoom><button class="m-lang" data-set-lang-toggle data-lang-other aria-label="Switch to English" lang="en">EN</button><button data-m="layers" aria-label="图层"><svg class="ic" aria-hidden="true"><use href="#i-lens"/></svg></button><button data-mzoomb="in" aria-label="放大"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button data-mzoomb="out" aria-label="缩小"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button></div><div class="erabar" data-erabar hidden></div><div class="erarace" data-erarace hidden></div><div class="eraflash" data-eraflash aria-hidden="true"></div>
+        <div class="m-zoom" data-mzoom><button class="m-lang" data-set-lang-toggle data-lang-other aria-label="Switch to English" lang="en">EN</button><button data-m="layers" aria-label="图层"><svg class="ic" aria-hidden="true"><use href="#i-lens"/></svg></button><button data-mzoomb="in" aria-label="放大"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button data-mzoomb="out" aria-label="缩小"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button></div><div class="erabar" data-erabar hidden></div><div class="erarace" data-erarace hidden></div><div class="eraflash" data-eraflash aria-hidden="true"></div><div class="eraintro" data-eraintro aria-hidden="true" hidden></div>
         <section class="m-sheet" data-msheet aria-live="polite"></section>
         <div class="m-view" data-mview hidden></div>
         <nav class="m-tabs" data-mtabs aria-label="玩法"></nav>
@@ -1968,7 +2008,7 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
     <div class="sec-head"><span class="seal"><span>壹</span></span><h2 data-t="secDesk">桌面主界面</h2><span class="sub" data-t="secDeskSub">1440 × 900，等比缩放显示，可直接操作</span><button class="btn" data-v5="replay" style="margin-left:auto"><svg class="ic sm" aria-hidden="true"><use href="#i-play"/></svg><span data-t="replay">重播开场</span></button></div>
     <div class="device desk" id="desk"><div class="screen"><div class="app" data-app="desk">
       <canvas class="map grab" tabindex="0" aria-label="地图"></canvas><canvas class="map fade" style="opacity:0"></canvas>
-      <div class="m-loading" data-dloading style="z-index:40"><span class="seal" style="--s:54px"><span>图鉴</span></span><b>正在展开地图…</b><span class="note">第一次打开要下载地形，约 2 MB</span></div>
+      <div class="m-loading" data-dloading style="z-index:40"><span class="seal" style="--s:54px"><span>图鉴</span></span><b>正在展开地图…</b><span class="note">第一次打开要下载地形，约 2 MB</span><i class="tl" lang="zh"><span>两千年，四千多位古人</span><span>走过这张图</span></i><i class="tl" lang="en">Two thousand years. Over four thousand lives, on one map.</i></div>
       <header class="topbar">
         <div class="brand-lock"><span class="seal"><span>图鉴</span></span><span class="wordmark"><b>江山图鉴</b><i>JIANGSHAN ATLAS</i></span></div>
         <nav class="nav" data-v4nav="map"></nav>
@@ -1982,7 +2022,7 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
       </header>
       <div class="colophon" data-colophon></div>
       <nav class="crumb16" data-crumb aria-label="位置"></nav><div class="insc16" data-insc hidden></div>
-      <div class="mapctl"><button class="btn icon" data-zoom="in" aria-label="放大" title="放大"><svg class="ic sm"><use href="#i-plus"/></svg></button><button class="btn icon" data-zoom="out" aria-label="缩小" title="缩小"><svg class="ic sm"><use href="#i-minus"/></svg></button><button class="btn icon" data-zoom="home" aria-label="全国" title="全国"><svg class="ic sm"><use href="#i-compass"/></svg></button><button class="btn icon" data-era aria-pressed="false" aria-label="拖动年代" title="拖动年代"><svg class="ic sm"><use href="#i-history"/></svg></button></div><div class="erabar" data-erabar hidden></div><div class="erarace" data-erarace hidden></div><div class="eraflash" data-eraflash aria-hidden="true"></div>
+      <div class="mapctl"><button class="btn icon" data-zoom="in" aria-label="放大" title="放大"><svg class="ic sm"><use href="#i-plus"/></svg></button><button class="btn icon" data-zoom="out" aria-label="缩小" title="缩小"><svg class="ic sm"><use href="#i-minus"/></svg></button><button class="btn icon" data-zoom="home" aria-label="全国" title="全国"><svg class="ic sm"><use href="#i-compass"/></svg></button><button class="btn icon" data-era aria-pressed="false" aria-label="拖动年代" title="拖动年代"><svg class="ic sm"><use href="#i-history"/></svg></button></div><div class="erabar" data-erabar hidden></div><div class="erarace" data-erarace hidden></div><div class="eraflash" data-eraflash aria-hidden="true"></div><div class="eraintro" data-eraintro aria-hidden="true" hidden></div>
       <div class="zoomlv" data-zoomlv></div>
       <section class="leaf lensdock" data-lensdock></section>
       <aside class="leaf cpanel" data-panel hidden></aside>
@@ -4022,9 +4062,10 @@ function mMeHTML() { const h = M.home && BYID.get(M.home); const days = SITE ? l
     <details class="m-faq"><summary>${ZH("帮助 · 常见问题", "Help · FAQ")}</summary><p><b>${ZH("数字从哪来？", "Where do numbers come from?")}</b>${ZH("各市统计公报、人口普查和卫星数据；每个数字点 ⓘ 能看到原文。", "City communiqués, the census and satellite data; tap ⓘ on any number.")}</p><p><b>${ZH("要注册吗？", "Do I sign up?")}</b>${ZH("不用。家乡和打卡只存在这台手机上。", "No. Everything stays on this phone.")}</p><p><b>${ZH("能加到桌面吗？", "Add to home screen?")}</b>${SITE ? ZH("可以：浏览器菜单 → 添加到主屏幕。", "Yes: browser menu → Add to Home Screen.") : ZH("可以：浏览器菜单 → 添加到主屏幕；看过的城没网也能打开。", "Yes: browser menu → Add to Home Screen; viewed cities open offline.")}</p></details>`; }
 function mOnboardHTML() { const q = M.q.trim().toLowerCase(), sub = new Map(), hits = !q ? [] : SEARCH ? mFind(q).filter(r => { if (sub.has(r[4])) return false; sub.set(r[4], r[5] === "x" ? r[0] : ""); return BYID.has(r[4]); }).slice(0, 6).map(r => BYID.get(r[4])) : CITIES.filter(x => x.n.includes(q) || (x.full || "").includes(q) || (x.en || "").toLowerCase().startsWith(q)).slice(0, 6);
   if (M.ob === 0 && EN()) return obLang() + obPhoneEN();
-  if (M.ob === 0) return obLang() + `<div class="box"><span class="seal" style="--s:54px"><span>图鉴</span></span><div class="ttl">${ZH("你从哪儿来？", "Where are you from?")}</div><p class="sub">${ZH("选你的家乡，看看它在全国排第几", "Pick your hometown and see where it ranks")}</p>
+  if (M.ob === 0) return obLang() + `<div class="box"><span class="seal" style="--s:54px"><span>图鉴</span></span><div class="ttl">${ZH("谁在你的城站过？", "Who stood in your city?")}</div><p class="sub">${ZH("点一座城，或者搜你的家乡", "Pick a city, or find your hometown")}</p>
     <label class="field">${icon("i-search")}<input data-mq value="${M.q.replace(/"/g, "&quot;")}" placeholder="${ZH("城市、县名或拼音，比如 阆中…", "City, county or pinyin…")}" aria-label="${ZH("搜索家乡", "Search hometown")}" autocomplete="off"></label>
     ${hits.length ? `<div class="st-hits">${hits.map(x => `<button class="chip" data-mob="${x.id}" data-mobc="${sub.get(x.id) || ""}">${tierImg(x)}${cname(x)}${sub.get(x.id) ? `<span class="note">${ZH(`含${sub.get(x.id)}`, `incl. ${sub.get(x.id)}`)}</span>` : ""}</button>`).join("")}</div>` : q ? `<p class="note" style="margin:0">${ZH("没找到，试试拼音或县名", "No match; try pinyin or a county")}</p>` : ""}
+    ${SITE && !q ? `<div class="ob-cards m">${START_M.filter(id => BYID.has(id)).map(id => startCard(id, "data-mob16")).join("")}</div>` : ""}
     ${SITE ? "" : `<span class="eyebrow">${ZH("最近出圈的城", "Trending lately")}</span><div class="st-hits">${TREND.filter(id => BYID.has(id)).map(id => `<button class="chip" data-mob="${id}">${cname(BYID.get(id))}</button>`).join("")}</div>`}
     <span class="note">${ZH("不注册、不定位，随时可改", "No sign-up, no location; change any time")}</span><button class="btn ghost" data-m="skip-ob" style="height:44px">${ZH("先随便逛逛", "Just look around")}</button></div>`;
   if (M.ob === 2) { const c = BYID.get(M.home); return `<div class="box">${helloHTML(c, M.homeCounty)}<span class="eyebrow">${ZH("你的家乡卡", "Your hometown card")}</span><div data-mobcard>${cardHTML(c, { cls: "deal flipped" })}</div>${drawable(c) ? `<button class="btn" data-m="gx-draw" style="height:44px;justify-content:center;border-radius:22px">${icon("i-dice", "")}${ZH("抽一张，换三个亮点", "Draw: three other things about it")}</button>` : ""}<button class="btn primary" data-m="ob-done">${ZH("收下，开始逛 →", "Keep it and explore →")}</button><button class="btn ghost" data-m="share" style="height:44px">${icon("i-share")}${ZH("先晒一下", "Share it first")}</button></div>`; }
@@ -4868,7 +4909,7 @@ const FIRST_FACES = ['400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '700 
 function fontsEarly() { if (!SITE || !document.fonts) return; HOLD.on = true;
   for (const ld of document.querySelectorAll("[data-mloading], [data-dloading]")) { const t = ld.textContent; document.fonts.load('22px "Ma Shan Zheng"', t).then(() => ld.classList.add("inked"), () => ld.classList.add("inked")); setTimeout(() => ld.classList.add("inked"), 2500); }
   // the first screen is written by these functions: their own text holds every character it can show, in both languages
-  const txt = [mOnboardHTML, obPhoneEN, mTabsHTML, mPeekHTML, renderOb16].map(String).join("").replace(/[\x00-\x7f]+/g, "") + "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz%+-.,·→";
+  const txt = [mOnboardHTML, obPhoneEN, mTabsHTML, mPeekHTML, renderOb16, obDeskHTML].map(String).join("") + JSON.stringify(START_PEOPLE).replace(/[\x00-\x7f]+/g, "") + "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz%+-.,·→";
   FIRST_FACES.forEach(f => document.fonts.load(f, txt).catch(() => null)); }
 const fontWait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
 /* the map's labels are drawn on a canvas, which does not wait for a font: ask for them before the first drawing. A
@@ -4941,7 +4982,7 @@ function drawProvince(app, ctx, u, v, pid, hover, alpha = 1) { const p = provRec
   ctx.save(); ctx.globalAlpha = alpha; const q = new Path2D(); q.rect(0, 0, W, H); q.addPath(p.path, m); ctx.fillStyle = "rgba(236,226,200,.56)"; ctx.fill(q, "evenodd");
   strokeMap(ctx, v, p.path, "rgba(246,239,224,.9)", 5 * u); strokeMap(ctx, v, p.path, "#b23a2b", 2.2 * u * (.6 + .4 * alpha)); ctx.restore(); }
 /* ---------- historical people (CBDB 2025-10-10, data/people.json, loaded when first needed) ---------- */
-function peopleLoad() { if (D16.peopleP) return D16.peopleP; return D16.peopleP = fetch("data/people.json").then(r => r.ok ? r.json() : null).then(d => { D16.people = d; return d; }).catch(() => (D16.people = false)); }
+function peopleLoad(low) { if (D16.peopleP) return D16.peopleP; return D16.peopleP = fetch("data/people.json", low ? { priority: "low" } : undefined).then(r => r.ok ? r.json() : null).then(d => { D16.people = d; return d; }).catch(() => (D16.people = false)); }
 const KIND16 = { 籍: ["籍贯或出生地", "Native place or birthplace"], 居: ["住过", "Lived here"], 官: ["在此做官", "Served here"], 葬: ["葬于此", "Buried here"] };
 /* ---------- 5.34 拖动年代 (owner 2026-12-13): drag a year, and the map shows which people of the past were in which city then.
    Only CBDB records that carry a year (2025-10-10 release), filed under today's cities as everywhere else on the map.
@@ -5053,6 +5094,7 @@ function eraTick() { const at = eraAt(ERA.y), d = eraDyn(ERA.y);
   for (const bar of $$("[data-erabar]")) { if (bar.hidden) continue; const ey = bar.querySelector(".ey"); if (!ey) continue; ey.textContent = eraYear(ERA.y); bar.querySelector(".ed").textContent = ZH(d[1], d[2]);
     const en = bar.querySelector(".en"); if (en) en.textContent = eraSum(at); const er = bar.querySelector(".er"); if (er) er.textContent = bar.closest(".m-app") ? realmShort() : realmLine(); const r = bar.querySelector("[data-era-y]"); if (r && document.activeElement !== r) r.value = ERA.y; if (r) r.setAttribute("aria-valuetext", eraYear(ERA.y));
     bar.querySelectorAll(".et span").forEach((sp, i) => { const g = ERA_SEGS[i]; sp.classList.toggle("on", ERA.y >= g[0] && (ERA.y < g[1] || (g[1] === ERA_MAX && ERA.y === ERA_MAX))); }); }
+  for (const el of $$("[data-eraintro]")) { el.hidden = !ERA.intro; if (ERA.intro) { const d = eraDyn(ERA.y); el.innerHTML = eraYear(ERA.y) + (el.closest(".m-app") ? `<i>${ZH(d[1], d[2])}</i>` : ""); } }
   eraRace(); eraFlash(); eraAnimate(400); }
 function eraLine(x) { const where = BYID.get(x.city), f = y => y < 0 ? ZH(`前 ${-y}`, `${-y} BC`) : String(y), yr = x.y1 === x.y2 ? eraYear(x.y1) : ZH(`${f(x.y1)}–${f(x.y2)} 年`, `${f(x.y1)}–${f(x.y2)}`);
   return ZH(`${eraName(x.pid)}：${yr}在${cname(where)}${x.old && x.old !== where.n ? `（当时叫${x.old}）` : ""}`, `${eraName(x.pid)}: in ${cname(where)}, ${yr}`); }
@@ -5066,7 +5108,7 @@ function eraBarHTML(phone) { const at = eraAt(ERA.y), d = eraDyn(ERA.y), pct = y
     <div class="et">${ERA_SEGS.map(g => `<span class="${ERA.y >= g[0] && ERA.y < g[1] || (g[1] === ERA_MAX && ERA.y === ERA_MAX) ? "on" : ""}" style="left:${pct((g[0] + g[1]) / 2)}%" data-era-go="${g[4]}">${ZH(g[2], phone ? g[5] : g[3])}</span>`).join("")}</div>
     <div class="er">${escH(phone ? realmShort() : realmLine())}</div>
     ${phone ? "" : `<div class="ef">${ZH(`据 CBDB 2025-10-10 版带年份的记载（从隋代开始才有），按今天的城市归位；地图上每人取离这一年最近的一条，前后放宽 ${ERA.W} 年。点名字看他一生。`, `Dated CBDB records (2025-10-10; they begin with the Sui) under today's cities; per person the one nearest the year, ±${ERA.W} years. Click a name for the life.`)}</div>`}`; }
-function eraRender() { for (const bar of $$("[data-erabar]")) { const phone = !!bar.closest(".m-app"); bar.hidden = !ERA.on; if (ERA.on) { const r = bar.querySelector("[data-era-y]"), focused = r && document.activeElement === r; if (focused) { const keep = bar.querySelector(".eh"), tmp = document.createElement("div"); tmp.innerHTML = eraBarHTML(phone); keep.replaceWith(tmp.querySelector(".eh")); bar.querySelector(".et").replaceWith(tmp.querySelector(".et")); r.setAttribute("aria-valuetext", eraYear(ERA.y)); } else bar.innerHTML = eraBarHTML(phone); } }
+function eraRender() { for (const el of $$("[data-eraintro]")) el.hidden = !ERA.intro; for (const bar of $$("[data-erabar]")) { const phone = !!bar.closest(".m-app"); bar.hidden = !ERA.on; if (ERA.on) { const r = bar.querySelector("[data-era-y]"), focused = r && document.activeElement === r; if (focused) { const keep = bar.querySelector(".eh"), tmp = document.createElement("div"); tmp.innerHTML = eraBarHTML(phone); keep.replaceWith(tmp.querySelector(".eh")); bar.querySelector(".et").replaceWith(tmp.querySelector(".et")); r.setAttribute("aria-valuetext", eraYear(ERA.y)); } else bar.innerHTML = eraBarHTML(phone); } }
   eraRace(true); if (!ERA.on) ERA.dyn = null; else if (ERA.dyn == null) ERA.dyn = eraDyn(ERA.y)[1];
   $$("[data-era]").forEach(b => b.setAttribute("aria-pressed", ERA.on ? "true" : "false")); const m = mRoot && mRoot(); if (m) m.classList.toggle("era-on", ERA.on);
   for (const a of [APPS[0], typeof MAPP !== "undefined" ? MAPP : null]) if (a && a.view) frame(a); }
@@ -5075,8 +5117,21 @@ function eraToggle(on) { ERA.on = on == null ? !ERA.on : on; if (M.layers) { M.l
 function eraStop() { if (ERA.play) { cancelAnimationFrame(ERA.play); ERA.play = 0; } }
 function eraPlay() { if (ERA.play) { eraStop(); eraRender(); return; } if (ERA.y >= ERA_MAX) { ERA.yf = ERA_MIN; ERA.y = ERA_MIN; } ERA.last = performance.now();
   const step = now => { if (!ERA.on) { eraStop(); return; } const dt = Math.min(.1, (now - ERA.last) / 1000); ERA.last = now; const yf = ERA.yf + dt * 16 * ERA.speed;   // 16 years a second at 1×: Sui to Qing in about 80 s
-    if (yf >= ERA_MAX) { eraSet(ERA_MAX); eraStop(); eraRender(); return; } const y0 = ERA.y; ERA.yf = yf; ERA.y = Math.round(yf); if (ERA.y !== y0) eraTick(); ERA.play = requestAnimationFrame(step); };
+    if (yf >= ERA_MAX) { eraSet(ERA_MAX); eraStop(); eraRender(); if (ERA.intro) setTimeout(() => eraIntro.end && eraIntro.end(), 900); return; } const y0 = ERA.y; ERA.yf = yf; ERA.y = Math.round(yf); if (ERA.y !== y0) eraTick(); ERA.play = requestAnimationFrame(step); };
   ERA.play = requestAnimationFrame(step); eraRender(); }
+/* 5.35 (owner 2026-12-14/16, "前三秒就被惊艳"): on a first visit, while the start question is up, the years play once
+   by themselves, Sui to Qing in about four seconds: the year, the dynasty flashing, the people of the past popping up
+   where they were. Any touch, key or wheel stops it at once; reduced motion, a link to a city or a person, a returning
+   visitor (the question is not asked) and the design document never see it. Afterwards the map is as it was. */
+function eraIntro() { if (!SITE || RM() || eraIntro.done) return; eraIntro.done = true;
+  const asking = () => SITE_WIDE() ? !!(APPS[0] && $("[data-ob16box]:not([hidden])", APPS[0].root)) : M.ob === 0, K = ["pointerdown", "keydown", "wheel"];
+  if (!asking()) return; let touched = false;
+  const end = () => { K.forEach(k => removeEventListener(k, hand, true)); if (!ERA.intro) return; ERA.intro = false; eraStop(); ERA.on = false; ERA.speed = 1; ERA.yf = ERA.y = 755; ERA.dyn = null;
+    document.documentElement.classList.remove("era-intro"); $$("[data-eraflash]").forEach(el => el.classList.remove("go")); eraRender(); }, hand = () => { touched = true; end(); };
+  eraIntro.end = end; K.forEach(k => addEventListener(k, hand, true));
+  Promise.all([peopleLoad(), realmLoad()]).then(([d]) => { if (touched || !d || !asking() || ERA.on) return end();
+    ERA.idx = null; ERA.at = null; ERA.intro = true; ERA.on = true; ERA.speed = 22; ERA.yf = ERA.y = ERA_MIN; ERA.dyn = null;
+    document.documentElement.classList.add("era-intro"); eraRender(); eraPlay(); }); }
 /* a mark opens the person, as from a city's list: the city first, then his life; the ruler stays where it was */
 function eraOpen(h, phone) { eraStop(); const { pid, city } = h.era; ERA.on = false; eraRender(); if (phone) { mSelect(city); setTimeout(() => mPersonGo(pid), 450); } else { selectCity(city); setTimeout(() => personGo(pid), 500); } }
 function bindEra() {
@@ -5212,9 +5267,21 @@ function noteHTML(c) { const kind = kindOf(c), pv = pvOf(c), nk = (countiesOf(c)
     <div class="jn-acts jn-foot"><button class="btn primary" data-d16="arc">${ZH("看完整档案 ›", "Full archive ›")}</button><button class="btn${D16.flows ? " on" : ""}" data-d16="flows" aria-pressed="${D16.flows}">${icon("i-map")}${ZH("人从哪来", "Where people come from")}</button></div>`; }
 /* ---------- the first screen of the website: where you are from (Chinese) or where to start (English) ---------- */
 const START16 = ["110000", "310000", "610100", "510100", "330100", "450300"];
+/* 5.35 (owner 2026-12-14/16): the start cards say who of the past stood there, not what the city earns. Picked by hand
+   from data/people.json (CBDB): well known, and the kind of record (居 lived, 官 served, 籍 born) is one a reader would
+   agree with; names as people.json writes them. tests/test_first_screen.py checks every pair against people.json. */
+const START_PEOPLE = { "110000": [["30151", "居", "朱棣", "Zhu Di"], ["30080", "官", "纪昀", "Ji Yun"]], "310000": [["29876", "籍", "钱大昕", "Qian Daxin"], ["109158", "居", "黄公望", "Huang Gongwang"]],
+  "610100": [["32540", "居", "李白", "Li Bai"], ["3915", "官", "杜甫", "Du Fu"]], "510100": [["3915", "居", "杜甫", "Du Fu"], ["7211", "官", "范成大", "Fan Chengda"]],
+  "330100": [["32227", "官", "白居易", "Bai Juyi"], ["3767", "官", "苏轼", "Su Shi"]], "450300": [["7211", "官", "范成大", "Fan Chengda"], ["3130", "官", "张九龄", "Zhang Jiuling"]] };
+function startPeople(id) { const L = START_PEOPLE[id]; if (!L) return ""; const groups = [];
+  for (const [, k, zh, en] of L) { const g = groups.find(x => x[0] === k); if (g) g[1].push([zh, en]); else groups.push([k, [[zh, en]]]); }
+  return groups.map(([k, ns]) => { const z = ns.map(n => `<b>${n[0]}</b>`).join("、"), e = ns.map(n => `<b>${n[1]}</b>`).join(" and ");
+    return k === "籍" ? ZH(`${z}的家乡`, `home of ${e}`) : k === "官" ? ZH(`${z}做过官`, `${e} served here`) : ZH(`${z}住过`, `${e} lived here`); }).join(" · "); }
+const START_M = ["610100", "330100", "510100", "450300"];   // 5.35: the phone shows four, so the map keeps its top half
+function startCard(id, attr) { const c = BYID.get(id), h = prideOf(c)[0]; return `<button class="ob-card" ${attr}="${id}"><canvas data-art="${id}" width="148" height="148"></canvas><b>${cname(c)}</b><span>${startPeople(id) || (h ? h.m.ph(c) : "")}</span></button>`; }
 function obDeskHTML() { const q = (D16.obq || "").trim().toLowerCase(), hits = q ? (SEARCH ? mFind(q).map(r => r[4]).filter((x, i, a) => BYID.has(x) && a.indexOf(x) === i).slice(0, 6).map(id => BYID.get(id)) : CITIES.filter(x => x.n.includes(q) || (x.en || "").toLowerCase().startsWith(q)).slice(0, 6)) : [];
-  const cards = START16.filter(id => BYID.has(id)).map(id => { const c = BYID.get(id), h = prideOf(c)[0]; return `<button class="ob-card" data-ob16="${id}"><canvas data-art="${id}" width="148" height="148"></canvas><b>${cname(c)}</b><span>${h ? h.m.ph(c) : ""}</span></button>`; }).join("");
-  return `<div class="ob16-box"><span class="seal" style="--s:46px"><span>图鉴</span></span><h2 class="brush">${ZH("你从哪儿来？", "Where shall we start?")}</h2><p>${ZH("选你的家乡，地图一路飞过去：先到省，再到城", "Pick a city and the map flies there: first the province, then the city")}</p>
+  const cards = START16.filter(id => BYID.has(id)).map(id => startCard(id, "data-ob16")).join("");
+  return `<div class="ob16-box"><span class="seal" style="--s:46px"><span>图鉴</span></span><h2 class="brush">${ZH("谁在你的城站过？", "Who stood in your city?")}</h2><p>${ZH("两千年的古人都在这张图上。点一座城，或者搜你的家乡", "Two thousand years of lives are on this map. Pick a city, or find your hometown")}</p>
     <label class="field">${icon("i-search")}<input data-obq16 value="${escH(D16.obq || "")}" placeholder="${ZH("城市、县名或拼音，比如 阆中", "Find a city you've visited")}" autocomplete="off" aria-label="${ZH("搜索", "Search")}"></label>
     ${hits.length ? `<div class="st-hits">${hits.map(x => `<button class="chip" data-ob16="${x.id}">${cname(x)}</button>`).join("")}</div>` : q ? `<p class="note">${ZH("没找到，试试拼音或县名", "No match; try another spelling")}</p>` : ""}
     <div class="ob-cards">${cards}</div>
@@ -5275,18 +5342,21 @@ function mPersonGo(id) { window.jsItem && jsItem("p", id); window.jsCount && jsC
   if (!RM()) { const step = now => { frame(MAPP); if (now - D16.t0 < 2200 && M.person === id) requestAnimationFrame(step); }; requestAnimationFrame(step); } snd("flip"); }
 /* 5.25: the first screen offers the other language, named in that language, before anything else is asked */
 const obLang = () => `<button class="m-oblang" data-set-lang-toggle lang="${EN() ? "zh" : "en"}">${EN() ? "中文" : "English"}</button>`;
-function obPhoneEN() { return `<div class="box"><span class="seal" style="--s:54px"><span>图鉴</span></span><div class="ttl">Where shall we start?</div><p class="sub">Pick a city and the map flies there</p>
+function obPhoneEN() { return `<div class="box"><span class="seal" style="--s:54px"><span>图鉴</span></span><div class="ttl">Who stood in your city?</div><p class="sub">Pick a city, or find your hometown</p>
     <label class="field">${icon("i-search")}<input data-mq value="${escH(M.q)}" placeholder="Find a city you've visited" aria-label="Search" autocomplete="off"></label>
     ${M.q.trim() ? `<div class="st-hits">${CITIES.filter(x => (x.en || "").toLowerCase().startsWith(M.q.trim().toLowerCase())).slice(0, 6).map(x => `<button class="chip" data-mob16="${x.id}">${cname(x)}</button>`).join("") || `<p class="note" style="margin:0">No match; try another spelling</p>`}</div>` : ""}
-    <div class="ob-cards m">${START16.filter(id => BYID.has(id)).map(id => { const c = BYID.get(id), h = prideOf(c)[0]; return `<button class="ob-card" data-mob16="${id}"><canvas data-art="${id}" width="148" height="148"></canvas><b>${cname(c)}</b><span>${h ? h.m.ph(c) : ""}</span></button>`; }).join("")}</div>
+    <div class="ob-cards m">${START_M.filter(id => BYID.has(id)).map(id => startCard(id, "data-mob16")).join("")}</div>
     <button class="btn ghost" data-m="skip-ob" style="height:44px">Just explore →</button></div>`; }
 
 async function main() {
   makeApp($("[data-app=desk]"), DESK); makeApp($("[data-app=phone]"), PHONE); initV4(); bindV4(); initV5(); bindV5(); bindGF(); initV6(); initMob();
   langInit(); scaleScreens(); bind(); bindD16(); bindEra(); renderI18n(); fontsEarly();
+  // 5.35: a first visit (no start question answered, no link to a city or person) will play the years: ask for the people early
+  try { if (SITE && !RM() && !localStorage.getItem("jsatlas-ob16") && !/[?&](city|person)=/.test(location.search)) peopleLoad(true); } catch (e) { }
   try { await load(); } catch (e) { $(".lede").textContent = "数据加载失败：" + e.message; const ml = $("[data-mloading]"); const dl = $("[data-dloading]"); if (dl) dl.innerHTML = `<span class="seal" style="--s:54px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">${e.message}</span><button class="btn primary" onclick="location.reload()">重试</button>`; if (ml) ml.innerHTML = `<span class="seal" style="--s:46px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">检查一下网络，再试一次</span><button class="btn primary" onclick="location.reload()" style="height:44px">重试</button>`; return; }
   const labels = await fontsReady(), labelsIn = await fontsLabels(labels); HOLD.dirty = false; LAZY.on = HOLD.on && !SITE_WIDE(); fxInit(APPS[0]); refresh(); renderOb16(); renderD16(); renderWent(); v5Observe(); openFromLink(); langNotice(LANGAUTO);
   await fontsGate(labels, labelsIn);
+  eraIntro();
   // the second visit opens at once and the map works offline (tools/site/sw.js); asked for once the first screen is up
   if (SITE && "serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
     setTimeout(() => { navigator.serviceWorker.register("sw.js").catch(() => null);   // keep the fonts this visit already has, so a visit with no network still writes in them

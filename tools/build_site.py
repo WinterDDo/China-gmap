@@ -67,10 +67,13 @@ FONT_VERSION = "5.3.1"
 # trimming they do: fonts/latin.css holds its latin and latin-ext files, loaded by the map and by the English pages.
 LATIN_FONTS = {"eb-garamond": ["500", "600", "500-italic"]}
 BLOCK_FACES = ("Ma Shan Zheng", "Noto Serif SC")    # font-display: block (a moment blank, never a stand-in); the rest swap
-LOADER_WORDS = "图鉴正在展开地图…"                   # the loading screen, in the brush font: its file is preloaded
+LOADER_WORDS = "图鉴正在展开地图…两千年四千多位古人走过这张图"   # the loading screen, in the brush font: its file is preloaded
+# 5.35: the first-second posters (tools/site/make_posters.js), one per language and screen width, served from poster/
+POSTERS = [f"poster-{l}-{f}.webp" for l in ("zh", "en") for f in ("phone", "desk")]
+POSTER_PEOPLE = (4000, 5000)   # the loading screen says "四千多位古人 / over four thousand lives": data/people.json must agree
 GOOGLE_NAME = {"ma-shan-zheng": "Ma Shan Zheng", "noto-sans-sc": "Noto Sans SC", "noto-serif-sc": "Noto Serif SC"}
 # the functions that write the app's first screen: their text holds every character it can show (same list as fontsEarly)
-FIRST_SCREEN = ["mOnboardHTML", "obPhoneEN", "mTabsHTML", "mPeekHTML", "renderOb16"]
+FIRST_SCREEN = ["mOnboardHTML", "obPhoneEN", "mTabsHTML", "mPeekHTML", "renderOb16", "obDeskHTML", "START_PEOPLE"]   # START_PEOPLE: the start cards' names (5.35)
 ASCII = "".join(chr(c) for c in range(0x20, 0x7f))
 WOFF2_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 GOOGLE = re.compile(r'<link rel="preconnect" href="https://fonts\.(googleapis|gstatic)\.com"[^>]*>\s*|<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">')
@@ -250,9 +253,30 @@ def page(src_html, webp_too=None, intro=""):
     body = body.replace('<div class="doc">', intro + '<div class="doc">', 1)
     head = ("<!doctype html>\n<html lang=\"zh-CN\" data-site>\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
-            f"<title>{TITLE}</title>\n<meta name=\"description\" content=\"{DESCRIPTION}\">\n" + HEAD_EXTRA +
+            f"<title>{TITLE}</title>\n<meta name=\"description\" content=\"{DESCRIPTION}\">\n" + HEAD_EXTRA + poster_head(src_html) +
             "<link rel=\"stylesheet\" href=\"fonts/fonts.css\">\n<link rel=\"stylesheet\" href=\"fonts/latin.css\">\n")
     return head + body
+
+
+def poster_head(src_html):
+    """A small script for the page's head (5.35): it picks the language the page will pick (the page's own rule, copied
+    out of it here so there is one source) and the phone or desk form (the page's own breakpoint), marks the page with
+    data-still, and asks for that poster first, before the page's 800 KB have been read."""
+    def grab(pattern):
+        m = re.search(pattern, src_html, re.S)
+        assert m, f"the page's language rule changed shape: {pattern[:40]}"
+        return m.group(0)
+    rule = "".join([grab(r"const LANGKEY = [^\n]*\n"), grab(r"const ZH_TZ = [^\n]*\n"),
+                    grab(r"function langSignals\(\) \{.*?\n  return \{[^\n]*\}; \}\n"),
+                    grab(r"function pickLang\(sig, saved\) \{.*?return \[\"en\", \"overseas\"\]; \}\n")])
+    wide = re.search(r'const SITE_WIDE = \(\) => matchMedia\("(\(min-width: \d+px\))"\)', src_html)
+    assert wide, "the page's wide-screen breakpoint (SITE_WIDE) changed shape"
+    return ("<script>(function () {\n" + rule +
+            "let saved = null; try { saved = localStorage.getItem(LANGKEY); } catch (e) { }\n"
+            f"const l = pickLang(langSignals(), saved)[0], f = matchMedia(\"{wide.group(1)}\").matches ? \"desk\" : \"phone\";\n"
+            "document.documentElement.setAttribute(\"data-still\", l + \"-\" + f);\n"
+            "const k = document.createElement(\"link\"); k.rel = \"preload\"; k.as = \"image\"; k.href = \"poster/poster-\" + l + \"-\" + f + \".webp\"; k.fetchPriority = \"high\"; document.head.appendChild(k);\n"
+            "})();</script>\n")
 
 
 def font_faces(css_path, family, chars):
@@ -281,7 +305,7 @@ def core_groups(page_html):
     """The four groups of characters the core font files hold, each a sorted string; later groups leave out earlier ones."""
     first = ""
     for name in FIRST_SCREEN:
-        m = re.search(r"function " + name + r"\(.*?(?=\n(?:async )?function |\nconst |\n/\*)", page_html, flags=re.S)
+        m = re.search(r"(?:function " + name + r"\(|const " + name + r" = ).*?(?=\n(?:async )?function |\nconst |\n/\*)", page_html, flags=re.S)
         assert m, f"the first screen's function {name} was not found in the page"
         first += m.group(0)
     cities = json.load(open(os.path.join(SRC, "data", "cities.json"), encoding="utf-8"))
@@ -517,6 +541,11 @@ def build(out, with_fonts=True):
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page(html, intro=city_pages.intro_html(D)))
     for f in STATIC + VERIFY + PRIVATE:
         shutil.copy2(os.path.join(ROOT, "tools", "site", f), os.path.join(out, f))
+    n_people = len(json.load(open(os.path.join(SRC, "data", "people.json"), encoding="utf-8"))["people"])
+    assert POSTER_PEOPLE[0] <= n_people < POSTER_PEOPLE[1], f"people.json has {n_people} people: update the loading screen's words"
+    os.makedirs(os.path.join(out, "poster"), exist_ok=True)
+    for f in POSTERS:
+        shutil.copy2(os.path.join(ROOT, "tools", "site", f), os.path.join(out, "poster", f))
     open(os.path.join(out, "robots.txt"), "w", encoding="utf-8").write(robots())
     open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8").write(manifest())
     open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8").write(sitemap(pages))
