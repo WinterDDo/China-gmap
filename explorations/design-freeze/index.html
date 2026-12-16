@@ -1755,6 +1755,8 @@ i.plate { display: inline-block; white-space: nowrap; font-style: normal; font: 
 .jn-person span { font: 500 10px/1.3 var(--sans); color: var(--ink-3); }
 .jn-person em { grid-column: auto; margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 9.5px/1.3 var(--sans); color: var(--accent); font-style: normal; }
 .jn-person:hover, .jn-person:focus-visible { transform: translateY(-2px); background: var(--paper); box-shadow: inset 0 0 0 1.2px var(--accent), 0 3px 0 var(--press); }
+/* 5.36: English names are longer: wider tiles, two lines, so "Yan Zhenqing" is not cut to "Yan Zh…" */
+:root:lang(en) .jn-person { width: 92px; } :root:lang(en) .jn-person b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .jn-person:active { transform: translateY(2px); box-shadow: inset 0 0 0 1.2px var(--accent), 0 1px 0 var(--press); }
 /* 5.27 就在你脚下: the door under the famous few, and the list by era */
 .uf-door { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--leaf-sunk); box-shadow: 0 3px 0 var(--press); cursor: pointer; }
@@ -3638,7 +3640,7 @@ function cardArt(cv, c) { const ctx = cv.getContext("2d"), W = cv.width, H = cv.
   for (const r of pins) { const kk = r[1][0], x = clamp(r[2] * sc + ox, 9 * u, W - 9 * u), y = clamp(r[3] * sc + oy, 9 * u, H - 9 * u), rad = 7.5 * u; ctx.save(); ctx.shadowColor = "rgba(0,0,0,.3)"; ctx.shadowBlur = 3 * u; ctx.fillStyle = TG[kk][0]; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = "#fbf1e4"; ctx.lineWidth = 1.1 * u; ctx.stroke();
     ctx.fillStyle = "#fbf1e4"; ctx.font = `${rad * 1.15}px "Ma Shan Zheng", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(kk === "5A" ? "景" : kk, x, y + rad * .06); ctx.restore(); } }
 function paintArts(root) { if (!root || !CITIES) return; $$("canvas[data-art]", root).forEach(cv => { const c = BYID.get(cv.dataset.art); if (c) cardArt(cv, c); }); }
-function cardHTML(c, o = {}) { const ed = o.ed != null ? o.ed : edOf(c), rr = ed, hs = prideOf(c).slice(0, 3), fs = o.faces || facesOf(c).slice(0, 3), cs = countiesOf(c), pl = plateOf(c);
+function cardHTML(c, o = {}) { const ed = o.ed != null ? o.ed : edOf(c), rr = ed, hs = prideOf(c).slice(0, 3), fs = o.faces || [o.lead, ...facesOf(c)].filter(Boolean).slice(0, 3), cs = countiesOf(c), pl = plateOf(c);
   const body = o.statsHTML != null ? `<div class="cd-stats">${o.statsHTML}</div>` : `<div class="cd-body">${fs.map(f => `<div class="cd-prd">${faceSeal(f)}<b${o.fresh && o.fresh.includes(f.id) ? ` class="nwb"><span>${f.b}</span><em class="nw">${ZH("新", "new")}</em>` : `>${f.b}`}</b><small>${f.s}</small></div>`).join("")}${cs.length ? `<p class="cd-roll${fs.length ? (fs.length > 2 ? " one" : "") : " solo"}">${cs.map(r => shortCounty(c, r)).join(" · ")}</p>` : ""}</div>`;
   return `<div class="card5 ${EDS[ed][4]} ${o.cls || ""}" data-card="${c.id}"><div class="cd-in"><div class="cd-front">
     <div class="cd-top"><span class="cd-nm">${cname(c)}</span>${seal(c.n.slice(0, 2))}</div>
@@ -3982,8 +3984,8 @@ function mPeekHTML() { const c = M.city && BYID.get(M.city);
   return `<div class="m-handle" data-m="expand"></div><div class="m-sc">${pp ? `<div class="m-pline"><span>${ZH(`地图上是${escH(pp[0])}一生走过的城 · ${lifeStops(pp).length} 站`, `On the map: the cities of ${escH(pp[1] || pp[0])}'s life · ${lifeStops(pp).length} stops`)}</span><button class="btn ghost" data-m="person-back">${ZH("收起", "Clear")}</button></div>` : ""}
     <div class="m-head">${seal(c.n.slice(0, 2))}<div><b>${cname(c)}</b><span>${[pvOf(c) !== cname(c) ? pvOf(c) : kindOf(c), plateOf(c) ? `<i class="plate">${plateOf(c)}</i>` : ""].filter(Boolean).join(" · ")}${rr > 0 ? ` · <span class="m-chip r${rr}">${ZH(...RAR[rr])}</span>` : ""}</span></div>${mFavBtn(c)}</div>
     ${c.id === M.home ? helloHTML(c, M.homeCounty) + countyPickHTML(c, M.county, "data-mcounty", true) : M.county ? countyPickHTML(c, M.county, "data-mcounty", false) : ""}
-    ${c.id === M.home || M.county ? "" : bestHTML(c)}${c.id === M.home || M.county ? "" : `<div class="jn-mets">${metsHTML(c, ["popAny", "month", "day"])}</div>`}
-    ${gemsHTML(c)}${mPeopleHTML(c, 3)}
+    ${mPeopleHTML(c, 3)}${c.id === M.home || M.county ? "" : bestHTML(c)}${c.id === M.home || M.county ? "" : `<div class="jn-mets">${metsHTML(c, ["popAny", "month", "day"])}</div>`}
+    ${gemsHTML(c)}
     ${drawable(c) ? `<button class="gx-pill" data-m="gx-draw">${icon("i-dice", "")}${ZH("抽卡", "Draw")}${seenOf(c).length ? `<i>${ZH("已翻出 ", "")}${seenOf(c).length}${POOL && POOL !== "pending" ? " / " + poolOf(c).length : ""}</i>` : ""}</button>` : ""}
     <div class="m-acts"><button class="btn primary" data-m="expand">${ZH("看完整档案 ▲", "Full archive ▲")}</button><button class="btn" data-m="stamp">${seal("打卡", 20)}${AL.got.includes(c.id) ? ZH("已打卡", "Stamped") : ZH("打卡", "Stamp")}</button><button class="btn" data-m="topk">${icon("i-versus")}PK</button></div></div>`; }
 function mFullHTML() { const c = BYID.get(M.city); if (!c) return ""; const rr = rarity(c), km = c.coastKm;
@@ -4068,7 +4070,7 @@ function mOnboardHTML() { const q = M.q.trim().toLowerCase(), sub = new Map(), h
     ${SITE && !q ? `<div class="ob-cards m">${START_M.filter(id => BYID.has(id)).map(id => startCard(id, "data-mob16")).join("")}</div>` : ""}
     ${SITE ? "" : `<span class="eyebrow">${ZH("最近出圈的城", "Trending lately")}</span><div class="st-hits">${TREND.filter(id => BYID.has(id)).map(id => `<button class="chip" data-mob="${id}">${cname(BYID.get(id))}</button>`).join("")}</div>`}
     <span class="note">${ZH("不注册、不定位，随时可改", "No sign-up, no location; change any time")}</span><button class="btn ghost" data-m="skip-ob" style="height:44px">${ZH("先随便逛逛", "Just look around")}</button></div>`;
-  if (M.ob === 2) { const c = BYID.get(M.home); return `<div class="box">${helloHTML(c, M.homeCounty)}<span class="eyebrow">${ZH("你的家乡卡", "Your hometown card")}</span><div data-mobcard>${cardHTML(c, { cls: "deal flipped" })}</div>${drawable(c) ? `<button class="btn" data-m="gx-draw" style="height:44px;justify-content:center;border-radius:22px">${icon("i-dice", "")}${ZH("抽一张，换三个亮点", "Draw: three other things about it")}</button>` : ""}<button class="btn primary" data-m="ob-done">${ZH("收下，开始逛 →", "Keep it and explore →")}</button><button class="btn ghost" data-m="share" style="height:44px">${icon("i-share")}${ZH("先晒一下", "Share it first")}</button></div>`; }
+  if (M.ob === 2) { const c = BYID.get(M.home); return `<div class="box">${helloHTML(c, M.homeCounty)}<span class="eyebrow">${ZH("你的家乡卡", "Your hometown card")}</span><div data-mobcard>${cardHTML(c, { cls: "deal flipped", lead: peopleFace(c) })}</div>${drawable(c) ? `<button class="btn" data-m="gx-draw" style="height:44px;justify-content:center;border-radius:22px">${icon("i-dice", "")}${ZH("抽一张，换三个亮点", "Draw: three other things about it")}</button>` : ""}<button class="btn primary" data-m="ob-done">${ZH("收下，开始逛 →", "Keep it and explore →")}</button><button class="btn ghost" data-m="share" style="height:44px">${icon("i-share")}${ZH("先晒一下", "Share it first")}</button></div>`; }
   return ""; }
 /* 5.26: the coach marks find what they point at on the page (the tabs, the task button) instead of fixed spots on a
    844-tall phone, and the note is kept inside the screen: on a short phone with the browser's bars showing, step 3 used
@@ -4089,7 +4091,11 @@ function placeCoach(box) { const st = COACH[M.coach - 1], ring = $(".ring", box)
   const below = H - (R.y + R.h), above = R.y, down = below < th + 16 + pad && above > below;   // "down": the note sits above, its arrow points down
   const x = clamp(cx - tw / 2, pad, W - tw - pad), y = clamp(down ? R.y - 12 - th : R.y + R.h + 12, pad, H - th - pad);
   tip.className = "tip " + (down ? "down" : "up"); Object.assign(tip.style, { left: x + "px", top: y + "px" }); tip.style.setProperty("--ax", clamp(cx - x - 7, 14, tw - 28) + "px"); }
-addEventListener("resize", () => { const cb = M.coach && $("[data-mcoach]", mRoot() || document); if (cb && cb.innerHTML) placeCoach(cb); });   // the browser's bars slide in and out
+addEventListener("resize", () => { const cb = M.coach && $("[data-mcoach]", mRoot() || document); if (cb && cb.innerHTML) placeCoach(cb); });
+/* 5.36: the first touch anywhere but the note's own button puts the note away: a visitor who taps a town has learnt step 1,
+   and the note used to stay on top of the city, the list and the person page until 下一步 was pressed */
+document.addEventListener("pointerdown", e => { if (!M.coach || e.target.closest('[data-m="coach-next"]')) return; const r = mRoot(); if (!r || !r.contains(e.target)) return;
+  M.coach = 0; const cb = $("[data-mcoach]", r); if (cb) cb.innerHTML = ""; }, true);   // the browser's bars slide in and out
 function mShareHTML(kind) { const c = BYID.get(M.city || M.home || "540400");
   if (M.shareKind === "share-quiz") return `<div class="box"><span class="eyebrow">${ZH("晒成绩", "Share your score")}</span><pre class="m-quizshare">${quizShareText()}</pre><button class="btn primary" data-mshare="quiz-copy" style="height:48px;justify-content:center">${icon("i-link")}${ZH("复制成绩，发到群里比一比", "Copy your score")}</button><span class="note">${ZH("不剧透答案，只显示对错格子", "No spoilers: only right/wrong squares")}</span><button class="btn ghost" data-m="close-modal" style="height:44px">${ZH("关闭", "Close")}</button></div>`;
   return `<div class="box"><span class="eyebrow">${ZH("晒一晒", "Share")}</span><div class="m-share"><div data-mshareprev><div class="frame" style="aspect-ratio:3/4"><div class="screen" style="width:450px;height:600px"><div class="xhs" data-mxhs></div></div></div></div>
@@ -4174,7 +4180,7 @@ function initMob() { const el = $("[data-mmap]"); if (!el) return;
     if (b.dataset.mtab) { M.tab = b.dataset.mtab; M.view = null; if (M.tab !== "map") M.sheet = "peek"; renderMob("count"); mPush(); snd("tick"); if (MAPP) { MAPP.hoverPref = -1; full(MAPP); } return; }
     if (b.dataset.mgo) { M.tab = "map"; mSelect(b.dataset.mgo, 2.6, b.dataset.mcty); return; }
     if (b.dataset.mob) { mObPick(b.dataset.mob, b.dataset.mobc); return; }
-    if (b.dataset.mob16) { const art = b.querySelector("canvas"); mMorph(art, art && [0, 0, art.width, art.height], () => { M.ob = 3; M.coach = 0; M.q = ""; mSelect(b.dataset.mob16); langFlush(); }, false); return; }
+    if (b.dataset.mob16) { const art = b.querySelector("canvas"); mObSeen(); mMorph(art, art && [0, 0, art.width, art.height], () => { M.ob = 3; M.coach = 0; M.q = ""; mSelect(b.dataset.mob16); langFlush(); }, false); return; }
     if (b.dataset.mperson) { mPersonGo(b.dataset.mperson); return; }
     if (b.dataset.muf) { if (b.dataset.muf === "open") M.sheet = "full"; ufAct(b.dataset.muf, M, () => { renderMob(); const sc = $(".m-sheet .m-sc", mRoot()); if (sc && /^(open|close|role)/.test(b.dataset.muf)) sc.scrollTop = 0; }); return; }
     if (b.dataset.mstop) { const c = BYID.get(b.dataset.mstop); if (c && MAPP) { M.sheet = "peek"; renderMob(); flyTo(MAPP, mTarget(c, 3), RM() ? 0 : 800); } return; }
@@ -4193,7 +4199,7 @@ function initMob() { const el = $("[data-mmap]"); if (!el) return;
     else if (k === "gx-close") { GXT.forEach(clearTimeout); M.gx = null; if (M.ob === 2) { M.ob = 3; M.coach = 1; M.sheet = "peek"; mSelect(M.home); } else renderMob(); }
     else if (k === "gx-share") { const g = M.gx; GXT.forEach(clearTimeout); M.shareEd = { city: g.city, ed: g.ed, hand: g.hand }; M.city = g.city; M.gx = null; if (M.ob === 2) { M.ob = 3; M.coach = 0; } M.shareKind = "share"; M.modal = "share"; renderMob(); }
     else if (k === "tasks") { M.tab = "me"; renderMob(); mPush(); }
-    else if (k === "ob-done") { M.ob = 3; M.coach = 1; M.sheet = "peek"; mSelect(M.home); langFlush(); } else if (k === "skip-ob") { M.ob = 3; M.coach = 1; renderMob(); if (MAPP) flyTo(MAPP, { ...MAPP.home }, 500); langFlush(); }
+    else if (k === "ob-done") { mObSeen(); M.ob = 3; M.coach = 1; M.sheet = "peek"; mSelect(M.home); langFlush(); } else if (k === "skip-ob") { mObSeen(); M.ob = 3; M.coach = 1; renderMob(); if (MAPP) flyTo(MAPP, { ...MAPP.home }, 500); langFlush(); }
     else if (k === "person-back") { M.person = null; M.page = null; renderMob(); mPush(); if (MAPP && M.city) flyTo(MAPP, mTarget(BYID.get(M.city), 2.6), RM() ? 0 : 700); }
     else if (k === "coach-next") { M.coach = M.coach >= 3 ? 0 : M.coach + 1; renderMob(); }
     else if (k === "onboard" || k === "restart") { Object.assign(M, { tab: "map", ob: 0, home: null, homeCounty: null, county: null, city: null, sheet: "peek", coach: 0, q: "", modal: null }); renderMob(); if (MAPP) flyTo(MAPP, { ...MAPP.home }, 600); } });
@@ -4228,7 +4234,8 @@ let SEARCH = null;
 Object.assign(M, { recent: [], fav: [], searches: [], lens: "none", year: 2023, view: null, rankK: "month", rankProv: "", rankAsc: false, exp: null, fix: null, wx: false, wxGuide: false, big: false, loaded: false });
 const MKEY = "jsatlas.mobile.v1";
 function mSave() { try { localStorage.setItem(MKEY, JSON.stringify({ recent: M.recent, fav: M.fav, searches: M.searches, home: M.home, homeCounty: M.homeCounty || null, big: M.big, eds: M.eds || {}, draw: M.draw || null, seen: M.seen || {}, gems: M.gems || [], went: M.went || [] })); } catch (e) { } }
-function mLoad() { if (SITE) stLoad(); try { const d = JSON.parse(localStorage.getItem(MKEY) || "null"); if (d && SITE && d.home) { M.home = d.home; M.homeCounty = d.homeCounty || null; M.ob = 3; } if (d) { Object.assign(M, { recent: d.recent || [], fav: d.fav || [], searches: d.searches || [], big: !!d.big, eds: d.eds || {}, draw: d.draw || null, seen: d.seen || {}, gems: d.gems || [], went: d.went || [] }); } } catch (e) { } }
+const mObSeen = () => { try { if (SITE) localStorage.setItem("jsatlas-ob16", "1"); } catch (e) { } };
+function mLoad() { if (SITE) stLoad(); try { const d = JSON.parse(localStorage.getItem(MKEY) || "null"); if (d && SITE && d.home) { M.home = d.home; M.homeCounty = d.homeCounty || null; M.ob = 3; } if (SITE && localStorage.getItem("jsatlas-ob16")) M.ob = 3;   /* 5.36: answered once (a city, a hometown or "just look around"), never asked again, as on the computer */ if (d) { Object.assign(M, { recent: d.recent || [], fav: d.fav || [], searches: d.searches || [], big: !!d.big, eds: d.eds || {}, draw: d.draw || null, seen: d.seen || {}, gems: d.gems || [], went: d.went || [] }); } } catch (e) { } }
 function mVisit(id) { M.recent = [id, ...M.recent.filter(x => x !== id)].slice(0, 12); if (!(M.went || []).includes(id)) M.went = [...(M.went || []), id]; mSave(); renderWent(); }
 /* 5.19: how many cities this visitor has opened, in the desktop bar (only in this browser) */
 function renderWent() { $$("[data-went]").forEach(el => { const n = (M.went || []).length; el.hidden = !n; el.innerHTML = `${EN() ? "" : `<i aria-hidden="true">游</i>`}${ZH(`已游 <b>${n}</b> 城`, `<b>${n}</b> explored`)}`; }); }
@@ -4421,6 +4428,11 @@ function facesOf(c) { const out = [], st = standingOf(c); if (st) out.push({ k: 
   const fd = foodItems(c); if (fd.length) out.push({ k: "吃", col: "#3d7a4f", b: fd.map(f => EN() && f[1] ? f[1] : f[0]).join(ZH("、", ", ")), s: [...new Set(fd.map(f => f[2] === "标" ? ZH("国家地理标志", "geographical indication") : ZH("国家级非遗", "national intangible heritage")))].join(" · "), go: null });
   for (const r of prideItems(c)) if (!EN() || r[4]) out.push({ k: r[1][0] === "5A" ? "景" : r[1][0], col: TG[r[1][0]][0], b: prName(r), s: r[1].map(k => ZH(...TG[k][1])).join(" · "), go: r[2] != null ? [r[2], r[3]] : null });
   return out; }
+/* 5.36: the hometown card leads with the people of the past, the promise of the first question 「谁在你的城站过？」
+   (a visitor who searched 南充 got population, vinegar and a former residence, and no one from the past) */
+function peopleFace(c) { const cp = D16.people && cityPeople(c); if (!cp || !cp.top.length) return null; const P_ = D16.people.people;
+  const nm = cp.top.slice(0, 3).map(([id]) => P_[id]).filter(Boolean).map(p => EN() && p[1] ? p[1].replace(/\s*\(.*\)$/, "") : p[0].replace(/（.*）$/, ""));
+  return { k: "古", col: "var(--accent)", b: nm.join(ZH("、", ", ")), s: ZH(`${cp.n} 位古人在这里出生、做官、住过`, `${cp.n} people of the past were born, served or lived here`), go: null }; }
 const faceSeal = f => `<i class="tg" style="background:${f.col}">${f.k}</i>`;
 const tgSeal = r => { const k = r[1][0], ch = k === "5A" ? "景" : k; return `<i class="tg" style="background:${TG[k][0]}">${ch}</i>`; };
 const prName = r => EN() && r[4] ? r[4] : r[0];
@@ -4652,7 +4664,8 @@ const LANGWHY = { link: ["链接里指定了中文", "The link asked for English
   region: ["按你所在的地区（中国大陆、港澳台）显示中文", "Shown in Chinese for visitors in mainland China, Hong Kong, Macau or Taiwan"], browser: ["你的浏览器用中文，所以显示中文", "Your browser prefers Chinese"], overseas: ["按你所在的地区显示英文", "Showing English based on your location"] };
 function langInit() { let saved = null; try { saved = localStorage.getItem(LANGKEY); } catch (e) { }
   const [l, why] = pickLang(langSignals(), saved); S.lang = l; LANGAUTO = why === "saved" || why === "link" ? null : why; }
-function langNotice(why) { const old = document.querySelector(".lang-note"); if (old) old.remove(); if (!why) return; if (document.querySelector("[data-ob16box]:not([hidden])") || (SITE && document.querySelector(".site-on [data-mmodal]:not([hidden])"))) { langNotice.pending = why; return; } const el = document.createElement("div"); el.className = "lang-note"; el.setAttribute("role", "status");
+function langNotice(why) { const old = document.querySelector(".lang-note"); if (old) old.remove(); if (!why) return; if (document.querySelector("[data-ob16box]:not([hidden])") || (SITE && document.querySelector(".site-on [data-mmodal]:not([hidden])"))) { langNotice.pending = why; return; } try { if (SITE && localStorage.getItem("jsatlas-langnote")) return; if (SITE) localStorage.setItem("jsatlas-langnote", "1"); } catch (e) { }   /* 5.36: said once; on the second visit it covered the ranks for 12 seconds */
+  const el = document.createElement("div"); el.className = "lang-note"; el.setAttribute("role", "status");
   const other = EN() ? "zh" : "en", w = LANGWHY[why] || LANGWHY.overseas;
   el.innerHTML = `<span>${EN() ? w[1] : w[0]}</span><button class="btn" data-lang-switch="${other}">${other === "en" ? "Switch to English" : "切换到中文"}</button><button class="btn ghost" data-lang-keep aria-label="${ZH("就用这个", "Keep")}">${EN() ? "Keep English" : "就用中文"}</button>`;
   document.body.appendChild(el); clearTimeout(langNotice.t); langNotice.t = setTimeout(() => el.remove(), 12000); }
@@ -5140,10 +5153,13 @@ function bindEra() {
     if (b.hasAttribute("data-era-play")) { eraPlay(); return; } if (b.hasAttribute("data-era-speed")) { ERA.speed = ERA.speed === 1 ? 3 : ERA.speed === 3 ? 8 : 1; b.textContent = ERA.speed + "×"; return; } if (b.dataset.eraGo) { eraStop(); eraSet(+b.dataset.eraGo); } });
   document.addEventListener("input", e => { const r = e.target.closest("[data-era-y]"); if (!r) return; eraStop(); eraSet(+r.value); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && ERA.on && !e.target.closest("input:not([data-era-y]), textarea")) eraToggle(false); }); }
+/* 5.36: an English reader saw 唐 and 前蜀 beside the names; the dynasty in English, else nothing (the years still show) */
+const DYN_EN = { 清: "Qing", 明: "Ming", 宋: "Song", 唐: "Tang", 元: "Yuan", 中华民国: "Republic", 辽: "Liao", 隋: "Sui", 五代: "Five Dynasties", 东汉: "Eastern Han", 东晋: "Eastern Jin", 西汉: "Western Han", 西晋: "Western Jin", 三国魏: "Wei", 三国吴: "Wu", 三国蜀: "Shu", 南唐: "Southern Tang", 北魏: "Northern Wei", 南齐: "Southern Qi", 金: "Jin (Jurchen)", 吴越: "Wuyue", 前蜀: "Former Shu", 后蜀: "Later Shu", 北周: "Northern Zhou", 后周: "Later Zhou", 陈: "Chen", 南梁: "Liang", 汉前: "Pre-Qin" };
+const dynName = p => !p[4] || p[4] === "未详" ? "" : EN() ? DYN_EN[p[4]] || "" : p[4];
 function lifeYears(p) { return p[2] || p[3] ? `${p[2] ?? "?"}–${p[3] ?? "?"}` : ""; }
 function cityPeople(c) { const d = D16.people; if (!d || !d.cities[c.id]) return null; return d.cities[c.id]; }
 function peopleHTML(c, n = 5) { if (D16.people === null) { peopleLoad().then(() => { renderPanels(false); if (M.city) renderMob(); }); return ""; } const cp = cityPeople(c); if (!cp) return "";   /* 5.21: after loading, the phone sheet is redrawn too */
-  const P_ = D16.people.people, rows = cp.top.slice(0, n).map(([id, ks]) => { const p = P_[id]; if (!p) return ""; const kinds = [...ks].map(k => ZH(...KIND16[k])); return `<button class="jn-person" data-person="${id}" title="${escH([p[0], p[4], lifeYears(p), kinds.join(ZH("、", ", "))].filter(Boolean).join(" · "))}"><i aria-hidden="true">${escH([...p[0]][0] || "")}</i><b>${escH(EN() && p[1] ? p[1] : p[0])}</b><span>${escH(p[4] || lifeYears(p))}</span><em>${escH(kinds[0] || "")}</em></button>`; }).join("");
+  const P_ = D16.people.people, rows = cp.top.slice(0, n).map(([id, ks]) => { const p = P_[id]; if (!p) return ""; const kinds = [...ks].map(k => ZH(...KIND16[k])); return `<button class="jn-person" data-person="${id}" title="${escH([p[0], p[4], lifeYears(p), kinds.join(ZH("、", ", "))].filter(Boolean).join(" · "))}"><i aria-hidden="true">${escH([...p[0]][0] || "")}</i><b>${escH(EN() && p[1] ? p[1].replace(/\s*\(.*\)$/, "") : p[0].replace(/（.*）$/, ""))}</b><span>${escH(dynName(p) || lifeYears(p))}</span><em>${escH(kinds[0] || "")}</em></button>`; }).join("");
   return `<div class="jn-sec"><h4>${ZH("和这座城有关的历史人物", "People of the past tied to this city")}<small>${ZH(`共 ${cp.n} 位`, `${cp.n} in all`)}</small></h4><div class="jn-people">${rows}</div>${ufDoor(c, cp)}<p class="jn-cite">${ZH("据中国历代人物传记资料库（CBDB）2025-10-10 版，CC BY-NC-SA 4.0；这几位按维基百科语种数挑，点名字看他一生走过的城", "From the China Biographical Database (CBDB), 2025-10-10 release, CC BY-NC-SA 4.0; these few by Wikipedia languages. Click a name for the cities of a life")}${SITE ? ` <a href="${EN() ? "en" : "zh"}/people/">${ZH("古人与我：那一年谁在哪里，谁和你去过同样的城 ›", "People of the past and you: who was where, who walked your cities ›")}</a>` : ""}</p></div>`; }
 /* 5.27 就在你脚下: everyone CBDB ties to the city, in the order of history, never by fame (data/underfoot/<id>.json, built with people.json).
    The famous few above lead the way in; the list is where the people nobody has heard of are. A city without the file shows no door. */
@@ -5208,7 +5224,7 @@ function personHTML(c, id = D16.person, pg = D16.page, phone = false) { const p 
   const li = (s, i) => { const k = BYID.get(s.id), first = s.es.find(e => yr(e) != null), told = book && s.es.some(e => e[6] && e[6].l.length), n = s.u ? "" : main.indexOf(s) + 1;
     return `${s.u && !(stops[i - 1] || {}).u ? `<li class="jn-und"><h5>${ZH("年份不详", "Undated")}</h5></li>` : ""}<li${s.id === c.id ? ' class="here"' : ""}><button ${book ? `data-page="${i}"` : `data-goto-stop="${s.id}"`}><i${s.u ? ' class="u"' : ""}>${n}</i><b>${escH(cname(k))}</b><span>${escH([...new Set(s.es.map(e => e[5] ? ZH(e[5], ZH(...KIND16[e[1]])) : ZH(...KIND16[e[1]])))].slice(0, 2).join(ZH("；", "; ")))}${first ? ` · ${yr(first)}` : ""}</span>${told ? `<u aria-hidden="true">›</u>` : ""}</button></li>`; };
   return `<div class="jn-sec"><button class="lnk jn-back" data-d16="city">‹ ${(phone ? M : D16).uf ? ZH("回到名单", "Back to the list") : ZH(`回到${cname(c)}`, `Back to ${cname(c)}`)}</button>
-    <div class="jn-who"><b class="brush">${escH(EN() && p[1] ? p[1] : p[0])}</b><span>${escH([p[4], lifeYears(p)].filter(Boolean).join(" · "))}</span></div>
+    <div class="jn-who"><b class="brush">${escH(EN() && p[1] ? p[1] : p[0])}</b><span>${escH([dynName(p), lifeYears(p)].filter(Boolean).join(" · "))}</span></div>
     ${book ? `<div class="jn-book"><p>${ZH("一生可以一站一站读：怎么来的，在这儿做了什么，后来去了哪里。", "A life to read stop by stop: how each stay began, what happened there, where it led. ")}${hasWild(p) ? ZH("有原文的句子能点开看出处；找不到原文的当野史读，标着「来源可能不实」。", "Lines with a source open to the original words; lines without one are told as lore and marked “May be untrue”.") : ZH("每句都有出处。", "Every line has its source.")}</p><button class="btn primary" data-page="0">${ZH("从第一站读起", "Start at the first stop")} ›</button></div>` : ""}
     <h4>${ZH(`一生走过的城 · ${main.length} 站`, `Cities of a life · ${main.length} stops`)}${stops.length > main.length ? `<small>${ZH(`另有 ${stops.length - main.length} 处年份不详`, `+ ${stops.length - main.length} undated`)}</small>` : ""}</h4><ol class="jn-stops">${stops.map(li).join("")}</ol>
     <p class="jn-cite">${ZH("据 CBDB 2025-10-10 版记载，按今天的城市归位；只记到省、坐标可疑的地点不上图。CC BY-NC-SA 4.0", "As recorded by CBDB (2025-10-10), filed under today's cities; places known only to the province, or with doubtful points, are left out. CC BY-NC-SA 4.0")} · <a class="lnk" href="https://cbdb.fas.harvard.edu/cbdbapi/person.php?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">${ZH(`CBDB 原记录 ${escH(id)} ↗`, `CBDB record ${escH(id)} ↗`)}</a></p></div>`; }
@@ -5263,7 +5279,7 @@ function noteHTML(c) { const kind = kindOf(c), pv = pvOf(c), nk = (countiesOf(c)
   if (D16.person) return head + `<div class="cp-body jn">${personHTML(c)}</div>`;
   if (D16.uf && ufData(c.id)) return head + `<div class="cp-body jn">${ufHTML(c, D16)}</div>`;
   const src = c.src && c.src.title ? `<p class="jn-cite">${ZH(`数字出自《${c.src.title}》（${c.src.bureau || ""}）等，点数字看原句`, `Numbers from ${c.src.title} (${c.src.bureau || ""}) and others; click a number for the sentence`)} · <button class="lnk" data-open-almanac>${ZH("全部出处", "All sources")}</button></p>` : "";
-  return head + `<div class="cp-body jn">${c.id === dHome() ? `<div class="block homeblk">${helloHTML(c, S.homeCounty)}</div>` : ""}${bestHTML(c)}<div class="jn-mets">${metsHTML(c)}</div>${gemsHTML(c)}${peopleHTML(c)}${src}</div>
+  return head + `<div class="cp-body jn">${c.id === dHome() ? `<div class="block homeblk">${helloHTML(c, S.homeCounty)}</div>` : ""}${peopleHTML(c)}${bestHTML(c)}<div class="jn-mets">${metsHTML(c)}</div>${gemsHTML(c)}${src}</div>
     <div class="jn-acts jn-foot"><button class="btn primary" data-d16="arc">${ZH("看完整档案 ›", "Full archive ›")}</button><button class="btn${D16.flows ? " on" : ""}" data-d16="flows" aria-pressed="${D16.flows}">${icon("i-map")}${ZH("人从哪来", "Where people come from")}</button></div>`; }
 /* ---------- the first screen of the website: where you are from (Chinese) or where to start (English) ---------- */
 const START16 = ["110000", "310000", "610100", "510100", "330100", "450300"];

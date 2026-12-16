@@ -851,3 +851,13 @@
 - 谁定的：用户选方向（12-14 方案、12-16「继续」）；做法是 Claude 的技术判断，用户可推翻。上线前给用户看对照图 `/mnt/project-files/sheets/first-seconds-5.35.jpg`。
 - 出处：本线程对话（session_01DGeZrbC2cWU1gbP9hMsLGf）。
 - 相关文件：explorations/design-freeze/index.html、tools/build_site.py、tools/site/make_posters.js、tests/test_first_screen.py
+
+## 2026-12-16 · 城页和家乡卡先给古人（5.36）
+
+- 做了什么：手机城页、电脑侧栏里「和这座城有关的历史人物」挪到城名下面第一块（原来在「最厉害的一件事」、数字、宝藏点之后）；家乡卡三行里第一行换成三位古人和人数。
+- 为什么：5.35 起首页问「谁在你的城站过？」，扮新访客试玩时，点完城或搜完家乡，第一眼看到的是森林覆盖率、人口、醋，问题没有被回答；电脑上古人要往下滚才看到。
+- 同时：教学气泡第一次点别处就收起；手机答过一次开头问题（选城、认家乡或「先随便逛逛」）就不再问，和电脑一致；「按地区显示中文」提示只说一次；英文里朝代写英文，没有对照的朝代只写年份。
+- 没改：「就在你脚下」名单仍按年代排、不按名气（5.27 的决定），名气靠前的几位已经在上面那排。
+- 谁定的：用户 12-16 要求「把自己当用户…直到满足大多数类型用户的好奇心」；具体改法是 Claude 的判断，上线前给用户看对照图 /mnt/project-files/sheets/new-visitor-round1-5.36.jpg。
+- 出处：本线程对话（session_01DGeZrbC2cWU1gbP9hMsLGf）。
+- 相关文件：explorations/design-freeze/index.html
