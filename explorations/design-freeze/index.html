@@ -2648,6 +2648,7 @@ function renderBase(app) {
   const r2 = app.zoom() > 1.8 ? dayRaster2(!!L.key) : null;
   if (r2) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(r2.cv, v.ox, v.oy, r2.cv.width * r2.km * v.s, r2.cv.height * r2.km * v.s); ctx.restore(); } else drawRaster(ctx, v, dayRaster(!!L.key));
   ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = .4; ctx.fillStyle = paperPattern(ctx); ctx.fillRect(0, 0, W, H); ctx.restore();
+  if (gridOn(app, L)) drawGrid(app, ctx, u, v);   // 5.38: 计里画方, one painted cell at a time
   fillMap(ctx, v, P.lakes, "#c9d9cf"); strokeMap(ctx, v, P.lakes, "rgba(50,85,95,.6)", .6 * u);
   if (L.key) { const cols = lensColors(L).map(hex); withMap(ctx, v, () => { P.prefs.forEach((p, i) => { const k = lensClass(L, PREF_CITY[i]);
       ctx.fillStyle = k < 0 ? "rgba(58,46,38,.05)" : L.kind === "div" ? `rgba(${cols[k].join(",")},${k === 2 ? 0 : .62})` : `rgba(28,22,18,${INK5[k]})`; ctx.fill(p.path); }); });
@@ -2687,7 +2688,7 @@ function drawOverlays(app) {
   const pills = new Map(), far = z - zOff(app) < 3.2; if ((SITE || !far) && app.cfg.cityView && !L.key && !ERA.on) {   /* 5.37: on the site even the whole-country flags carry a number, as usaciv's banners do */ if (!D16.peopleP) peopleLoad().then(() => full(app));
     for (const [c, x, by] of banners) { const txt = far ? bannerShort(c) : bannerYields(c); ctx.font = `600 ${10 * tu}px "Noto Serif SC", serif`; const w = ctx.measureText(txt).width + 10 * tu, [, y] = toPx(v, c.x, c.y), pb = [x - w / 2, y + 5 * u, w, 15 * tu];
       if (Lb.free(pb)) { Lb.add(pb); pills.set(c.id, [txt, x, y + 5 * u]); } } }
-  if (app.cfg.cityView && !L.key) drawNear(app, ctx, u, v, z - zOff(app));   // 5.31 sample: the close-up, painted
+  if (app.cfg.cityView && !L.key && !gridOn(app, L)) drawNear(app, ctx, u, v, z - zOff(app));   // 5.31 sample: the close-up, painted
   // wonders (drawn under towns and banners; they never block a banner)
   for (const wd of (app.cfg.noWonders ? [] : WONDERS)) { const [x, y] = toPx(v, wd.x, wd.y); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const kk = k * 1.15;
     drawWonder(ctx, wd.draw, x, y, kk); Lb.add([x - 11 * kk, y - 14 * kk, 22 * kk, 15 * kk]); app.hits.push({ x, y: y - 5 * kk, r: 11 * kk, wonder: wd });
@@ -2717,6 +2718,44 @@ function drawOverlays(app) {
   if (app.cfg.cityView && !L.key) { drawWaterNames(app, ctx, v, u, z - zOff(app), Lb); siteLayer(app, ctx, u, v, z, Lb, tu, cvOn ? SEL : null); countyLayer(app, ctx, u, v, z, Lb, tu, cvOn ? SEL : null); }
   if (app.cfg.over) app.cfg.over(app, ctx, u, v); if (app.cfg.person && app.cfg.person()) drawLife(app, ctx, u, v, app.cfg.person()); drawInset(app, ctx, u); drawScale(ctx, v, u, app);
 }
+/* 5.38 计里画方: the user found the scattered close-up marks messy and liked usaciv's tidy cells. Zoomed in, the land is
+   cut into a fixed km grid (squares, as on the Song 禹迹图; ?grid=hex tries hexagons); each cell takes the land cover most
+   of it has (ESA WorldCover, 2 km), a flat wash of that colour and one centred mark of one size: a peak where the
+   cell's relief passes 400 m + 10 m per km of cell, else trees, fields, roofs, reeds. Cell size steps 6/12/24/48 km so a cell stays 26-52
+   css px. Like the close-up, nothing here is a fact on the map. */
+const GRID_MODE = (new URLSearchParams(location.search).get("grid") || "square"), GRID_KM = [6, 12, 24, 48], GRID_C = new Map();
+const gridOn = (app, L) => GRID_MODE !== "off" && !!app.cfg.cityView && !L.key && !!LC2 && app.zoom() > 1.8;
+function gridCell(km, X, Y) { const key = km + "|" + Math.round(X * 10) + "|" + Math.round(Y * 10); let c = GRID_C.get(key); if (c !== undefined) return c;
+  if (GRID_C.size > 60000) GRID_C.clear();
+  const n = {}, w4 = DEM.w, h4 = DEM.h; let land = 0, tot = 0, lo = 1e9, hi = -1e9;
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const x = X + (i - 2) * km * .19, y = Y + (j - 2) * km * .19; tot++;
+    const gx = (x / DEM.km) | 0, gy = (y / DEM.km) | 0; if (gx < 0 || gy < 0 || gx >= w4 || gy >= h4 || MASK[gy * w4 + gx] !== 1) continue; land++;
+    const e = DEM.z[gy * w4 + gx]; if (e < lo) lo = e; if (e > hi) hi = e;
+    const lx = (x / LC2.km) | 0, ly = (y / LC2.km) | 0, k = lx >= 0 && ly >= 0 && lx < LC2.w && ly < LC2.h ? LC2.d[ly * LC2.w + lx] : 0; if (k && k !== 80) n[k] = (n[k] || 0) + 1; }
+  if (land < tot * .4) { GRID_C.set(key, null); return null; }
+  let cls = 0, best = 0; if ((n[50] || 0) >= 4) cls = 50; else for (const k in n) if (n[k] > best) { best = n[k]; cls = +k; }
+  c = { cls: cls || 30, peak: hi - lo > 400 + km * 10 && cls !== 50 && cls !== 40, snow: hi > 4600 || cls === 70, r: nearHash(Math.round(X * 7 + Y * 131)) };
+  GRID_C.set(key, c); return c; }
+function drawGrid(app, ctx, u, v) {
+  const W = app.base.width, H = app.base.height, sc = v.s / u, km = GRID_KM.find(k => k * sc >= 26) || 48, L = km * v.s, hex = GRID_MODE === "hex";
+  const a0 = clamp((app.zoom() - 1.8) / .6, 0, 1); if (!a0) return;
+  const cells = [];
+  if (hex) { const R = km * .62, cw = Math.sqrt(3) * R, rh = 1.5 * R;
+    for (let row = Math.floor(-v.oy / v.s / rh) - 1; v.oy + row * rh * v.s < H + L; row++) for (let col = Math.floor(-v.ox / v.s / cw) - 1; v.ox + col * cw * v.s < W + L; col++) cells.push([col * cw + (row & 1 ? cw / 2 : 0), row * rh, R]); }
+  else for (let Y = Math.floor(-v.oy / v.s / km) * km; v.oy + Y * v.s < H + L; Y += km) for (let X = Math.floor(-v.ox / v.s / km) * km; v.ox + X * v.s < W + L; X += km) cells.push([X + km / 2, Y + km / 2, km / 2]);
+  const shape = (X, Y, R) => { ctx.beginPath(); if (hex) for (let k = 0; k < 6; k++) { const an = Math.PI / 180 * (60 * k - 30), [x, y] = toPx(v, X + R * Math.cos(an), Y + R * Math.sin(an)); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } else { const [x, y] = toPx(v, X - R, Y - R); ctx.rect(x, y, 2 * R * v.s, 2 * R * v.s); } ctx.closePath(); };
+  ctx.save(); ctx.setTransform(v.s, 0, 0, v.s, v.ox, v.oy); ctx.clip(P.provAll); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = a0; const marks = [];
+  for (const [X, Y, R] of cells) { const c = gridCell(km, X, Y); if (!c) continue; const col = mix(DAY.lc[c.cls] || DAY.paper, DAY.paper, .25);
+    shape(X, Y, R); ctx.fillStyle = `rgba(${col.map(Math.round).join(",")},.72)`; ctx.fill(); ctx.strokeStyle = "rgba(120,70,48,.30)"; ctx.lineWidth = .7 * u; ctx.stroke();
+    const [x, y] = toPx(v, X, Y); marks.push([y, x, c]); }
+  marks.sort((a, b) => a[0] - b[0]); const m = L * .36;
+  for (const [y, x, c] of marks) { const yb = y + m * .55;
+    if (c.peak) nearPeak(ctx, x, yb, m * 1.25, c.snow, c.r); else if (c.cls === 10 || c.cls === 20 || c.cls === 95) nearTrees(ctx, x, yb, m * .95, c.r);
+    else if (c.cls === 40) nearFields(ctx, x, yb, m, c.r); else if (c.cls === 50) nearRoofs(ctx, x, yb, m * .8, c.r);
+    else if (c.cls === 90) { ctx.strokeStyle = "rgba(60,100,80,.75)"; ctx.lineWidth = .9 * u; for (let q = -2; q <= 2; q++) { ctx.beginPath(); ctx.moveTo(x + q * m * .22, y + m * .3); ctx.quadraticCurveTo(x + q * m * .28, y - m * .05, x + q * m * .38, y - m * .35); ctx.stroke(); } }
+    else if (c.cls === 30 || c.cls === 60) { ctx.strokeStyle = "rgba(110,120,60,.7)"; ctx.lineWidth = .9 * u; for (let q = -1; q <= 1; q++) { ctx.beginPath(); ctx.moveTo(x, y + m * .25); ctx.lineTo(x + q * m * .3, y - m * .3); ctx.stroke(); } } }
+  ctx.restore(); }
 /* 5.31 近景 (Sichuan sample, then the whole country at the owner's word): zoomed in past ~4.5×, the stretched terrain gets small painted marks in the
    Qianli Jiangshan manner, chosen per 4 km cell from what is already loaded: elevation and local relief (DEM) and
    land cover (ESA WorldCover): azurite-and-malachite peaks with snow above ~4,500 m, tree clumps, field strips,
