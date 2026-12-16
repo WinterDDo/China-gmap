@@ -181,7 +181,7 @@ def test_core_fonts_hold_the_first_screen_and_take_those_characters_from_fontsou
     loader = build_site.core_fonts(str(tmp_path), page)
     groups = build_site.core_groups(page)
     assert groups[0] == "".join(sorted(set(build_site.LOADER_WORDS)))          # the loading screen's own small file
-    assert "你" in groups[1] and "哪" in groups[1] and "江" not in groups[1]    # the first screen's welcome; place names next
+    assert "谁" in groups[1] and "站" in groups[1] and "江" not in groups[1]    # the first screen's question (5.35: 谁在你的城站过); place names next
     assert "江" in groups[2] and len(set("".join(groups))) == sum(map(len, groups))
     assert all(len(t) <= 400 for _, _, t in asked)                            # the service takes a few hundred at a time
     css = fonts.joinpath("fonts.css").read_text(encoding="utf-8")
