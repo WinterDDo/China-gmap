@@ -2719,11 +2719,11 @@ function drawOverlays(app) {
   if (app.cfg.over) app.cfg.over(app, ctx, u, v); if (app.cfg.person && app.cfg.person()) drawLife(app, ctx, u, v, app.cfg.person()); drawInset(app, ctx, u); drawScale(ctx, v, u, app);
 }
 /* 5.38 计里画方: the user found the scattered close-up marks messy and liked usaciv's tidy cells. Zoomed in, the land is
-   cut into a fixed km grid (squares, as on the Song 禹迹图; ?grid=hex tries hexagons); each cell takes the land cover most
+   cut into a fixed km grid of hexagons (the user chose them over 计里画方 squares, 12-16; ?grid=square / ?grid=off for the others); each cell takes the land cover most
    of it has (ESA WorldCover, 2 km), a flat wash of that colour and one centred mark of one size: a peak where the
-   cell's relief passes 400 m + 10 m per km of cell, else trees, fields, roofs, reeds. Cell size steps 6/12/24/48 km so a cell stays 26-52
+   cell's relief passes 400 m + 10 m per km of cell (350 m on the plateau, above 3,600 m), else trees, fields, roofs, reeds. Cell size steps 6/12/24/48 km so a cell stays 26-52
    css px. Like the close-up, nothing here is a fact on the map. */
-const GRID_MODE = (new URLSearchParams(location.search).get("grid") || "square"), GRID_KM = [6, 12, 24, 48], GRID_C = new Map();
+const GRID_MODE = (new URLSearchParams(location.search).get("grid") || "hex"), GRID_KM = [6, 12, 24, 48], GRID_C = new Map();
 const gridOn = (app, L) => GRID_MODE !== "off" && !!app.cfg.cityView && !L.key && !!LC2 && app.zoom() > 1.8;
 function gridCell(km, X, Y) { const key = km + "|" + Math.round(X * 10) + "|" + Math.round(Y * 10); let c = GRID_C.get(key); if (c !== undefined) return c;
   if (GRID_C.size > 60000) GRID_C.clear();
@@ -2733,8 +2733,10 @@ function gridCell(km, X, Y) { const key = km + "|" + Math.round(X * 10) + "|" + 
     const e = DEM.z[gy * w4 + gx]; if (e < lo) lo = e; if (e > hi) hi = e;
     const lx = (x / LC2.km) | 0, ly = (y / LC2.km) | 0, k = lx >= 0 && ly >= 0 && lx < LC2.w && ly < LC2.h ? LC2.d[ly * LC2.w + lx] : 0; if (k && k !== 80) n[k] = (n[k] || 0) + 1; }
   if (land < tot * .4) { GRID_C.set(key, null); return null; }
+  { const r = km * .45, gx0 = Math.max(0, ((X - r) / DEM.km) | 0), gx1 = Math.min(w4 - 1, ((X + r) / DEM.km) | 0), gy0 = Math.max(0, ((Y - r) / DEM.km) | 0), gy1 = Math.min(h4 - 1, ((Y + r) / DEM.km) | 0);   // relief over every DEM cell, not 25 points
+    for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) { const i = gy * w4 + gx; if (MASK[i] !== 1) continue; const e = DEM.z[i]; if (e < lo) lo = e; if (e > hi) hi = e; } }
   let cls = 0, best = 0; if ((n[50] || 0) >= 4) cls = 50; else for (const k in n) if (n[k] > best) { best = n[k]; cls = +k; }
-  c = { cls: cls || 30, peak: hi - lo > 400 + km * 10 && cls !== 50 && cls !== 40, snow: hi > 4600 || cls === 70, r: nearHash(Math.round(X * 7 + Y * 131)) };
+  c = { cls: cls || 30, peak: cls === 70 || ((hi - lo > 400 + km * 10 || (hi > 3600 && hi - lo > 350)) && cls !== 50 && cls !== 40), snow: hi > 4600 || cls === 70, r: nearHash(Math.round(X * 7 + Y * 131)) };
   GRID_C.set(key, c); return c; }
 function drawGrid(app, ctx, u, v) {
   const W = app.base.width, H = app.base.height, sc = v.s / u, km = GRID_KM.find(k => k * sc >= 26) || 48, L = km * v.s, hex = GRID_MODE === "hex";
