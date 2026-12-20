@@ -2721,9 +2721,8 @@ function drawOverlays(app) {
 /* 5.38 计里画方: the user found the scattered close-up marks messy and liked usaciv's tidy cells. Zoomed in, the land is
    cut into a fixed km grid of hexagons (the user chose them over 计里画方 squares, 12-16; ?grid=square / ?grid=off for the others); each cell takes the land cover most
    of it has (ESA WorldCover, 2 km), a flat wash of that colour and one centred mark of one size: a peak where the
-   cell's relief passes 400 m + 10 m per km of cell (350 m on the plateau, above 3,600 m), else trees, fields, roofs, reeds. Cell size steps 6/12/24/48 km so a cell stays 26-52
-   css px. Like the close-up, nothing here is a fact on the map. */
-const GRID_MODE = (new URLSearchParams(location.search).get("grid") || "hex"), GRID_KM = [6, 12, 24, 48], GRID_C = new Map();
+   cell's relief passes 400 m + 10 m per km of cell (350 m on the plateau, above 3,600 m), else trees, fields, roofs, reeds. Cell size steps 8/16/32/64/128 km so a cell stays 80+ css px (see drawGrid for what each cell draws). Like the close-up, nothing here is a fact on the map. */
+const GRID_MODE = (new URLSearchParams(location.search).get("grid") || "hex"), GRID_KM = [8, 16, 32, 64, 128], GRID_C = new Map();
 const gridOn = (app, L) => GRID_MODE !== "off" && !!app.cfg.cityView && !L.key && !!LC2 && app.zoom() > 1.8;
 function gridCell(km, X, Y) { const key = km + "|" + Math.round(X * 10) + "|" + Math.round(Y * 10); let c = GRID_C.get(key); if (c !== undefined) return c;
   if (GRID_C.size > 60000) GRID_C.clear();
@@ -2736,27 +2735,51 @@ function gridCell(km, X, Y) { const key = km + "|" + Math.round(X * 10) + "|" + 
   { const r = km * .45, gx0 = Math.max(0, ((X - r) / DEM.km) | 0), gx1 = Math.min(w4 - 1, ((X + r) / DEM.km) | 0), gy0 = Math.max(0, ((Y - r) / DEM.km) | 0), gy1 = Math.min(h4 - 1, ((Y + r) / DEM.km) | 0);   // relief over every DEM cell, not 25 points
     for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) { const i = gy * w4 + gx; if (MASK[i] !== 1) continue; const e = DEM.z[i]; if (e < lo) lo = e; if (e > hi) hi = e; } }
   let cls = 0, best = 0; if ((n[50] || 0) >= 4) cls = 50; else for (const k in n) if (n[k] > best) { best = n[k]; cls = +k; }
-  c = { cls: cls || 30, peak: cls === 70 || ((hi - lo > 400 + km * 10 || (hi > 3600 && hi - lo > 350)) && cls !== 50 && cls !== 40), snow: hi > 4600 || cls === 70, r: nearHash(Math.round(X * 7 + Y * 131)) };
+  const fr = k => (n[k] || 0) / land, thr = 400 + km * 6;
+  c = { cls: cls || 30, hi, rel: hi - lo, thr, mtn: cls === 70 || ((hi - lo > thr || (hi > 3600 && hi - lo > 300)) && cls !== 50), snow: hi > 4600 || cls === 70,
+    ft: fr(10) + fr(20) * .5 + fr(95), fc: fr(40), fb: fr(50), fw: fr(90), seed: Math.round(X * 7 + Y * 131) };
   GRID_C.set(key, c); return c; }
 function drawGrid(app, ctx, u, v) {
-  const W = app.base.width, H = app.base.height, sc = v.s / u, km = GRID_KM.find(k => k * sc >= 26) || 48, L = km * v.s, hex = GRID_MODE === "hex";
+  /* 12-20: one identical mark in every cell read as wallpaper ("密集恐惧症"). usaciv's cells are big and each holds a
+     different mix. So: cells ~60+ css px; a cell shows what it actually has, in proportion: trees by tree share,
+     field strips by crop share, roofs by built share; real peaks only on the highest cell among its neighbours, the
+     rest of a mountain is soft hills on about half its cells; grass, bare ground and the other half stay open. */
+  const W = app.base.width, H = app.base.height, sc = v.s / u, km = GRID_KM.find(k => k * sc >= 80) || GRID_KM[GRID_KM.length - 1], hex = GRID_MODE === "hex";
   const a0 = clamp((app.zoom() - 1.8) / .6, 0, 1); if (!a0) return;
-  const cells = [];
-  if (hex) { const R = km * .62, cw = Math.sqrt(3) * R, rh = 1.5 * R;
-    for (let row = Math.floor(-v.oy / v.s / rh) - 1; v.oy + row * rh * v.s < H + L; row++) for (let col = Math.floor(-v.ox / v.s / cw) - 1; v.ox + col * cw * v.s < W + L; col++) cells.push([col * cw + (row & 1 ? cw / 2 : 0), row * rh, R]); }
-  else for (let Y = Math.floor(-v.oy / v.s / km) * km; v.oy + Y * v.s < H + L; Y += km) for (let X = Math.floor(-v.ox / v.s / km) * km; v.ox + X * v.s < W + L; X += km) cells.push([X + km / 2, Y + km / 2, km / 2]);
-  const shape = (X, Y, R) => { ctx.beginPath(); if (hex) for (let k = 0; k < 6; k++) { const an = Math.PI / 180 * (60 * k - 30), [x, y] = toPx(v, X + R * Math.cos(an), Y + R * Math.sin(an)); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } else { const [x, y] = toPx(v, X - R, Y - R); ctx.rect(x, y, 2 * R * v.s, 2 * R * v.s); } ctx.closePath(); };
+  const R = hex ? km * .62 : km / 2, cw = Math.sqrt(3) * R, rh = 1.5 * R, cells = [];
+  if (hex) for (let row = Math.floor(-v.oy / v.s / rh) - 1; v.oy + row * rh * v.s < H + km * v.s; row++) for (let col = Math.floor(-v.ox / v.s / cw) - 1; v.ox + col * cw * v.s < W + km * v.s; col++) cells.push([col * cw + (row & 1 ? cw / 2 : 0), row * rh, row, col]);
+  else for (let Y = Math.floor(-v.oy / v.s / km) * km; v.oy + Y * v.s < H + km * v.s; Y += km) for (let X = Math.floor(-v.ox / v.s / km) * km; v.ox + X * v.s < W + km * v.s; X += km) cells.push([X + km / 2, Y + km / 2]);
+  const nb = (X, Y, row) => hex ? [[cw, 0], [-cw, 0], [cw / 2, rh], [-cw / 2, rh], [cw / 2, -rh], [-cw / 2, -rh]].map(([dx, dy]) => [X + dx, Y + dy]) : [[km, 0], [-km, 0], [0, km], [0, -km]].map(([dx, dy]) => [X + dx, Y + dy]);
+  const shape = (X, Y) => { ctx.beginPath(); if (hex) for (let k = 0; k < 6; k++) { const an = Math.PI / 180 * (60 * k - 30), [x, y] = toPx(v, X + R * Math.cos(an), Y + R * Math.sin(an)); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } else { const [x, y] = toPx(v, X - R, Y - R); ctx.rect(x, y, 2 * R * v.s, 2 * R * v.s); } ctx.closePath(); };
   ctx.save(); ctx.setTransform(v.s, 0, 0, v.s, v.ox, v.oy); ctx.clip(P.provAll); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = a0; const marks = [];
-  for (const [X, Y, R] of cells) { const c = gridCell(km, X, Y); if (!c) continue; const col = mix(DAY.lc[c.cls] || DAY.paper, DAY.paper, .25);
-    shape(X, Y, R); ctx.fillStyle = `rgba(${col.map(Math.round).join(",")},.72)`; ctx.fill(); ctx.strokeStyle = "rgba(120,70,48,.30)"; ctx.lineWidth = .7 * u; ctx.stroke();
-    const [x, y] = toPx(v, X, Y); marks.push([y, x, c]); }
-  marks.sort((a, b) => a[0] - b[0]); const m = L * .36;
-  for (const [y, x, c] of marks) { const yb = y + m * .55;
-    if (c.peak) nearPeak(ctx, x, yb, m * 1.25, c.snow, c.r); else if (c.cls === 10 || c.cls === 20 || c.cls === 95) nearTrees(ctx, x, yb, m * .95, c.r);
-    else if (c.cls === 40) nearFields(ctx, x, yb, m, c.r); else if (c.cls === 50) nearRoofs(ctx, x, yb, m * .8, c.r);
-    else if (c.cls === 90) { ctx.strokeStyle = "rgba(60,100,80,.75)"; ctx.lineWidth = .9 * u; for (let q = -2; q <= 2; q++) { ctx.beginPath(); ctx.moveTo(x + q * m * .22, y + m * .3); ctx.quadraticCurveTo(x + q * m * .28, y - m * .05, x + q * m * .38, y - m * .35); ctx.stroke(); } }
-    else if (c.cls === 30 || c.cls === 60) { ctx.strokeStyle = "rgba(110,120,60,.7)"; ctx.lineWidth = .9 * u; for (let q = -1; q <= 1; q++) { ctx.beginPath(); ctx.moveTo(x, y + m * .25); ctx.lineTo(x + q * m * .3, y - m * .3); ctx.stroke(); } } }
+  ctx.globalAlpha = a0; ctx.lineCap = "round"; ctx.lineJoin = "round"; const Rp = R * v.s, tiles = [];
+  for (const [X, Y] of cells) { const c = gridCell(km, X, Y); if (!c) continue; const col = mix(DAY.lc[c.cls] || DAY.paper, DAY.paper, .3);
+    shape(X, Y); ctx.fillStyle = `rgba(${col.map(Math.round).join(",")},.86)`; ctx.fill(); ctx.strokeStyle = "rgba(120,80,55,.22)"; ctx.lineWidth = .8 * u; ctx.stroke();
+    const top = c.mtn && nb(X, Y).every(([a, b]) => { const o = gridCell(km, a, b); return !o || o.hi <= c.hi; });
+    // one composed vignette per cell, picked by what the cell mostly is; neighbours differ through the seeded variant
+    const kind = c.fb > .3 ? "town" : c.mtn && top ? "range" : c.mtn ? (nearHash(c.seed) < .45 ? "slope" : c.ft > .3 ? "copse" : "open") : c.fw > .3 ? "marsh" : c.ft > .45 ? "grove" : c.fc > .35 ? "farm" : c.ft > .2 ? "copse" : c.rel > 150 && nearHash(c.seed) < .4 ? "hills" : "open";
+    const [x, y] = toPx(v, X, Y); tiles.push([y, kind, x, c, col, X, Y]); }
+  tiles.sort((a, b) => a[0] - b[0]);
+  const tree = (x, y, s, t, pine) => { if (pine) { ctx.fillStyle = t < .5 ? "#2f5e48" : "#3b6d52"; ctx.beginPath(); ctx.moveTo(x, y - s * 1.3); ctx.lineTo(x - s * .45, y); ctx.lineTo(x + s * .45, y); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(30,45,30,.35)"; ctx.lineWidth = .6 * u; ctx.stroke(); return; }
+    ctx.strokeStyle = "rgba(70,50,30,.6)"; ctx.lineWidth = Math.max(.7 * u, s * .1); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - s * .5); ctx.stroke();
+    ctx.fillStyle = t < .12 ? "#c0a04e" : t < .5 ? "#3d7d58" : t < .85 ? "#2f6a4e" : "#5f8f55"; ctx.beginPath(); ctx.ellipse(x, y - s * .8, s * .42, s * .5, 0, 0, 7); ctx.fill(); ctx.strokeStyle = "rgba(30,50,35,.35)"; ctx.lineWidth = .6 * u; ctx.stroke(); };
+  const mound = (x, y, s, col, snow) => { const c2 = col.map(t => t * .74); ctx.fillStyle = `rgb(${c2.map(Math.round).join(",")})`; ctx.beginPath(); ctx.moveTo(x - s, y); ctx.bezierCurveTo(x - s * .55, y - s * .8, x + s * .45, y - s * .85, x + s, y); ctx.closePath(); ctx.fill(); ctx.strokeStyle = "rgba(60,50,35,.4)"; ctx.lineWidth = .8 * u; ctx.stroke();
+    if (snow) { ctx.fillStyle = "rgba(246,243,236,.95)"; ctx.beginPath(); ctx.moveTo(x - s * .32, y - s * .5); ctx.bezierCurveTo(x - s * .2, y - s * .64, x + s * .1, y - s * .66, x + s * .3, y - s * .52); ctx.quadraticCurveTo(x, y - s * .42, x - s * .32, y - s * .5); ctx.fill(); }
+    ctx.strokeStyle = "rgba(255,250,235,.45)"; ctx.lineWidth = 1 * u; ctx.beginPath(); ctx.moveTo(x - s * .7, y - s * .25); ctx.bezierCurveTo(x - s * .45, y - s * .55, x - s * .1, y - s * .62, x + s * .1, y - s * .6); ctx.stroke(); };
+  const roof = (x, y, w, t) => { ctx.fillStyle = "#ece2cc"; ctx.fillRect(x - w / 2, y - w * .45, w, w * .45); ctx.strokeStyle = "rgba(60,45,30,.5)"; ctx.lineWidth = .6 * u; ctx.strokeRect(x - w / 2, y - w * .45, w, w * .45); ctx.fillStyle = t < .6 ? "#4f5a63" : "#8a3b2e"; ctx.beginPath(); ctx.moveTo(x - w * .65, y - w * .45); ctx.quadraticCurveTo(x, y - w * 1.05, x + w * .65, y - w * .45); ctx.closePath(); ctx.fill(); };
+  for (const [y, kind, x, c, col, X, Y] of tiles) { const r = rng(c.seed), s = Rp, vr = r(), flip = r() < .5 ? -1 : 1, hiPine = c.hi > 2200;
+    if (kind === "range") { const pk = [[-.42, .28, .55], [.4, .3, .6], [0, .34, .95]]; if (vr < .33) pk.push([.15 * flip, .1, .45]); for (const [dx, dy, k] of pk) nearPeak(ctx, x + dx * s * flip, y + dy * s, s * k, c.snow && k > .5, r()); }
+    else if (kind === "slope") { mound(x - .28 * s * flip, y + .12 * s, s * (.42 + vr * .1), col, c.snow); mound(x + .22 * s * flip, y + .36 * s, s * .5, col, c.snow && vr < .5); const n = c.ft > .3 ? 3 + (vr * 3 | 0) : 0; for (let k = 0; k < n; k++) tree(x + (r() - .5) * s * 1.1, y + s * (.3 + r() * .3), s * .16, r(), hiPine); }
+    else if (kind === "hills") { mound(x - .3 * s * flip, y + .1 * s, s * .45, col); mound(x + .25 * s * flip, y + .35 * s, s * .55, col); if (c.ft > .15) for (let k = 0; k < 3; k++) tree(x + (r() - .5) * s * .9, y + (.2 + r() * .35) * s, s * .15, r(), hiPine); }
+    else if (kind === "grove") { const n = 5 + (vr * 3 | 0); for (let k = 0; k < n; k++) { const a = k / n * 6.283 + vr, d = k === 0 ? 0 : s * (.22 + r() * .18); tree(x + Math.cos(a) * d * 1.2, y + .25 * s + Math.sin(a) * d * .7, s * (.2 + r() * .06), r(), hiPine); } }
+    else if (kind === "copse") { for (let k = 0; k < 3; k++) tree(x + (k - 1) * s * .22 + (r() - .5) * s * .1, y + s * (.15 + (k % 2) * .12), s * .2, r(), hiPine); }
+    else if (kind === "farm") { ctx.save(); shape(X, Y); ctx.clip(); ctx.translate(x, y); ctx.rotate((vr - .5) * .5); const P2 = ["rgba(150,170,90,.75)", "rgba(206,178,92,.75)", "rgba(176,150,80,.65)", "rgba(126,156,86,.7)"];
+      for (let k = 0; k < 4; k++) { const ox = (k % 2 ? .02 : -.62) * s, oy = (k < 2 ? -.5 : .02) * s, w = s * .6, h = s * .48; ctx.fillStyle = P2[(k + (vr * 4 | 0)) % 4]; ctx.fillRect(ox, oy, w, h);
+        ctx.strokeStyle = "rgba(110,90,50,.35)"; ctx.lineWidth = .7 * u; for (let q = 1; q < 4; q++) { ctx.beginPath(); if (k % 2) { ctx.moveTo(ox + w * q / 4, oy); ctx.lineTo(ox + w * q / 4, oy + h); } else { ctx.moveTo(ox, oy + h * q / 4); ctx.lineTo(ox + w, oy + h * q / 4); } ctx.stroke(); } }
+      ctx.restore(); if (vr > .55) { roof(x + s * .3 * flip, y + s * .12, s * .22, r()); tree(x + s * .45 * flip, y + s * .1, s * .16, r()); } }
+    else if (kind === "town") { for (let k = 0; k < 5; k++) roof(x + ((k % 3) - 1) * s * .3 + (k > 2 ? s * .15 : 0), y + (k > 2 ? .35 : .05) * s, s * .24, r()); }
+    else if (kind === "marsh") { ctx.fillStyle = "rgba(160,196,186,.8)"; ctx.beginPath(); ctx.ellipse(x - s * .15 * flip, y + s * .2, s * .38, s * .16, 0, 0, 7); ctx.fill(); ctx.strokeStyle = "rgba(60,100,80,.75)"; ctx.lineWidth = 1 * u; for (let q = 0; q < 5; q++) { const qx = x + s * (.15 + q * .08) * flip; ctx.beginPath(); ctx.moveTo(qx, y + s * .3); ctx.quadraticCurveTo(qx + s * .03, y + s * .1, qx + s * .07, y - s * .05); ctx.stroke(); } }
+    else if (vr < .35) { ctx.strokeStyle = "rgba(120,130,70,.65)"; ctx.lineWidth = .9 * u; for (let q = -1; q <= 1; q++) { ctx.beginPath(); ctx.moveTo(x, y + s * .2); ctx.lineTo(x + q * s * .1, y - s * .05); ctx.stroke(); } } }
   ctx.restore(); }
 /* 5.31 近景 (Sichuan sample, then the whole country at the owner's word): zoomed in past ~4.5×, the stretched terrain gets small painted marks in the
    Qianli Jiangshan manner, chosen per 4 km cell from what is already loaded: elevation and local relief (DEM) and
