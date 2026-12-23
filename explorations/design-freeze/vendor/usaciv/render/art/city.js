@@ -379,37 +379,32 @@ class Painter {
 
 // --- landmarks -----------------------------------------------------------------------------------------------------
 
-/** A white church with a gabled nave along A and a steeple at its front (lower right) end. */
+/** jiangshan: a pagoda in place of the white church: five tiers of white walls under dark flared eaves, a gold finial. */
 function drawChurch(p, x, y, sz, accent) {
-  const g = p.g;
-  const roof = mix([88, 92, 104], accent, 0.35);
-  const F = foot(x, y, sz, sz * 0.55);
-  const hw = sz * 0.62;
-  p.shadow(F, hw + sz * 0.4);
-  gable(g, F, hw, sz * 0.48, P.white, roof, 0, p.detail >= 1 ? p.px(0.5) : 0);
-  // steeple: a square tower, a belfry band and a spire in the state colour, a gold finial
-  const [tx, ty] = iso(sz * 0.95, 0);
-  const t = sz * 0.3, th = sz * 1.55, sh = sz * 1.15;
-  const Ft = foot(x + tx, y + ty, t, t);
-  p.shadow(Ft, th + sh * 0.6);
-  const top = p.box(Ft, 0, th, P.white);
-  if (p.detail >= 1) {
-    const [, E, S, W] = Ft.map((q) => up(q, th * 0.72));
-    const bh = th * 0.14;
-    fillPoly(g, [W, S, up(S, bh), up(W, bh)], "rgba(60,52,44,.7)");
-    fillPoly(g, [S, E, up(E, bh), up(S, bh)], "rgba(30,26,22,.75)");
+  const g = p.g, eave = [58, 62, 70];
+  p.shadow(foot(x, y, sz * 0.5, sz * 0.5), sz * 2.6);
+  let z = 0;
+  for (let k = 0; k < 5; k++) {
+    const w = sz * (0.5 - k * 0.07), h = sz * (k ? 0.36 : 0.48), F = foot(x, y, w, w);
+    p.box(F, z, h, k % 2 ? [236, 228, 210] : [244, 238, 224]);
+    z += h;
+    const R = foot(x, y, w * 1.55, w * 1.55).map((q) => up(q, z)), T = foot(x, y, w * 0.8, w * 0.8).map((q) => up(q, z + sz * 0.12));
+    fillPoly(g, [R[3], R[2], T[2], T[3]], css(shade(eave, 0.18)));
+    fillPoly(g, [R[2], R[1], T[1], T[2]], css(shade(eave, -0.15)));
+    fillPoly(g, [R[0], R[3], T[3], T[0]], css(shade(eave, 0.05)));
+    z += sz * 0.12;
   }
-  const tip = [x + tx, y + ty - th - sh];
-  fillPoly(g, [top.W, top.S, tip], css(shade(accent, 0.12)));
-  fillPoly(g, [top.S, top.E, tip], css(shade(accent, -0.3)));
-  g.beginPath();
-  g.arc(tip[0], tip[1], Math.max(p.px(0.7), sz * 0.07), 0, Math.PI * 2);
-  g.fillStyle = "#f0d27a";
-  g.fill();
+  const tip = up([x, y], z + sz * 0.45);
+  g.strokeStyle = "#c9a24a"; g.lineWidth = Math.max(p.px(0.8), sz * 0.06);
+  g.beginPath(); g.moveTo(x, up([x, y], z)[1]); g.lineTo(tip[0], tip[1]); g.stroke();
+  g.beginPath(); g.arc(tip[0], tip[1], Math.max(p.px(0.7), sz * 0.07), 0, Math.PI * 2); g.fillStyle = "#f0d27a"; g.fill();
 }
 
 /** A water tower: four legs, a white tank with a band in the state colour and a conical cap. */
 function drawWaterTower(p, x, y, sz, accent) {
+  // jiangshan: a temple hall with a dark hipped roof in place of the American water tower
+  { const F = foot(x, y, sz * 0.9, sz * 0.6); p.shadow(F, sz * 1.4); gable(p.g, F, sz * 0.9, sz * 0.55, [236, 226, 206], [62, 66, 74], 0, p.detail >= 1 ? p.px(0.5) : 0);
+    const [cx, cy] = up([x, y], sz * 0.3); p.g.fillStyle = "rgba(150,52,40,.85)"; p.g.fillRect(cx - sz * 0.12, cy, sz * 0.24, sz * 0.22); return; }
   const g = p.g;
   const z = sz * 1.9, rx = sz * 0.62, ry = rx * 0.5, th = sz * 0.7;
   g.beginPath();
