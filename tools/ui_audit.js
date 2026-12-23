@@ -73,6 +73,9 @@ const PAGE_STATES = [
   { key: 'people-been', label: '古人与我 · 我去过的城', path: l => `${l}/people/#been`, act: async p => { for (let i = 0; i < 3; i++) { await p.click('[data-add]'); await p.waitForTimeout(200); } } },
   { key: 'people-sit', label: '古人与我 · 人生处境', path: l => `${l}/people/#sit-exile` },
   { key: 'person', label: '一位古人（苏轼）', path: l => `${l}/person/3767/` },
+  // the plain city pages (tools/city_pages.py): where search visitors land; 韶关 has no numbers, people and the nearby stack
+  { key: 'city-page', label: '城市单页（韶关）', path: l => `${l}/city/440200/` },
+  { key: 'city-page-stamped', label: '城市单页 · 盖印后', path: l => `${l}/city/440200/`, act: async p => { await p.click('[data-stamp-btn]'); await p.waitForTimeout(900); } },
 ];
 PHONE_STATES.push(...PAGE_STATES);
 const DESK_STATES = [

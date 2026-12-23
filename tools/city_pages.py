@@ -117,6 +117,7 @@ HTML_LANG = {"zh": "zh-Hans", "en": "en"}
 OG_LOCALE = {"zh": "zh_CN", "en": "en_US"}
 TOP_PEOPLE = 10          # the phone's full city sheet lists ten
 CAP = 12                 # places and heritage items per kind; the lists are incomplete anyway and are never counted
+NEAR_N = 8               # 附近的城: the nearest cities, any province
 MUNI = ("11", "12", "31", "50", "81", "82")
 
 
@@ -579,16 +580,18 @@ def numbers_html(c, lang):
                     f'<div class="body"><h3>{E(T(lang, *lab))}</h3><span class="rank{" top" if r <= 10 else ""}">'
                     f'{T(lang, f"全国第 {r}", f"#{r} in China")}<small> / {n}</small></span>'
                     f'<p class="how">{E(how)} {E(census)}</p>{quote_html(c, lang, ev[1])}</div></li>')
-    if not rows:
-        return (f'<section class="card"><h2>{T(lang, "五个数", "Five numbers")}</h2><p class="none">'
-                + T(lang, "这座城的 2023 年统计数字，还没有找到能对上公报原句的，所以这里先空着。",
-                    "None of this city's 2023 figures has been matched to a sentence in its communiqué yet, so this stays empty.")
-                + "</p></section>\n")
+    if not rows:        # owner, 2026-12-23: an empty card is not the first thing a visitor reads; missing_note() says it at the end
+        return ""
     note = ""
     if missing:
         note = f'<p class="none">{T(lang, "暂缺（还没有对得上公报原句的数字）：", "Not shown (no matching sentence yet): ")}{E(T(lang, "、", ", ").join(missing))}</p>'
     return (f'<section class="card"><h2>{T(lang, "五个数", "Five numbers")}<small>{T(lang, "2023 年统计公报 · 全国排名", "2023 communiqués · national rank")}</small></h2>'
             f'<ol class="mets">{"".join(rows)}</ol>{note}</section>\n')
+
+
+def missing_note(lang):
+    """The page's last line when none of the five numbers has its sentence yet (missing is named, never filled)."""
+    return (f'<p class="none tail">{T(lang, "这座城 2023 年的统计数字，还没有找到能对上公报原句的，所以没有列出。", "None of this city\'s 2023 figures has been matched to a sentence in its communiqué yet, so none are shown.")}</p>\n')
 
 
 def places_html(pl, lang):
@@ -636,7 +639,8 @@ def cbdb_credit(lang, up):
              f'<a href="{up}about.html">About</a>')
 
 
-def people_html(c, lang, ppl, up):
+def people_html(c, lang, ppl, up, linked=frozenset()):
+    """linked: the CBDB ids that have a page of their own (tools/person_pages.py choose()); their cards open it."""
     cp = ppl["cities"].get(c["id"])
     if not cp:
         return ""
@@ -648,7 +652,8 @@ def people_html(c, lang, ppl, up):
         kinds = T(lang, "、", ", ").join(T(lang, *KIND16[k]) for k in ks if k in KIND16)
         nm = p[1] if lang == "en" and p[1] else p[0]
         meta = " · ".join(x for x in [f'<span lang="zh-Hans">{E(p[4])}</span>' if lang == "en" and p[4] else E(p[4] or ""), E(life_years(p, lang))] if x)
-        lis.append(f'<li><i aria-hidden="true">{E(p[0][:1])}</i><b>{E(nm)}</b>{f"<small lang=zh-Hans>{E(p[0])}</small>" if lang == "en" else ""}'
+        name = f'<a href="{up}{lang}/person/{pid}/">{E(nm)}</a>' if str(pid) in linked else E(nm)
+        lis.append(f'<li{' class="go"' if str(pid) in linked else ""}><i aria-hidden="true">{E(p[0][:1])}</i><b>{name}</b>{f"<small lang=zh-Hans>{E(p[0])}</small>" if lang == "en" else ""}'
                    f'<span>{meta}</span><em>{E(kinds)}</em></li>')
     if not lis:
         return ""
@@ -664,7 +669,168 @@ def counties_html(c, lang, cv):
         return ""
     names = [r[5] or r[1] if lang == "en" else r[1] for r in rs]
     return (f'<section class="card"><h2>{T(lang, "下辖区县", "Counties")}<small>{T(lang, f"{len(rs)} 个", f"{len(rs)}")}</small></h2>'
-            f'<ul class="chips">{"".join(f"<li>{E(n)}</li>" for n in names)}</ul></section>\n')
+            f'<p class="plain">{E(T(lang, "、", ", ").join(names))}</p></section>\n')
+
+
+# ------------------------------------------------------------------ the next city, and "I have been here" (owner, 2026-12-23)
+# Real visitors land on one city page from a search and stop there; the one who stayed longest went on to the next
+# cities over the provincial border by way of the directory. So: the nearest cities, any province, high on the page as
+# a stack of cards to flick through (plain links without the script); and a stamp for "I have been here", kept in this
+# browser in the list that 古人与我 and the map's 我的江山 already read (jsatlas-been). Nothing about it is sent, not even a
+# count: the owner decided on 2026-12-05 that the cities a visitor has been to stay in their browser (docs/DECISIONS.md).
+
+COMPASS = [("东", "east"), ("东北", "northeast"), ("北", "north"), ("西北", "northwest"),
+           ("西", "west"), ("西南", "southwest"), ("南", "south"), ("东南", "southeast")]
+
+
+def full_name(c, lang, D):
+    """The name a page or card calls a city: 青海's 海南州 and 吉林's 吉林市 by their full names in Chinese, so they are not
+    read as the provinces; in English the disambiguated name (Suzhou (Jiangsu))."""
+    return c["full"] if lang == "zh" and c["n"] in D["prov_names"] and c["kind"] not in ("municipality", "sar") else cname(c, lang, True)
+
+
+HOOK = {"遗": ("名胜：", "Heritage: "), "5A": ("名胜：", "Heritage: "), "保": ("名胜：", "Heritage: "),
+        "非遗": ("非遗：", "Heritage: "), "标": ("特产：", "Local product: ")}
+
+
+def near_of(c, cities, n=NEAR_N):
+    """The n cities nearest to c on the map's frame (Albers equal-area, km), nearest first; ties by id."""
+    return sorted((x for x in cities if x["id"] != c["id"]), key=lambda x: (math.hypot(x["x"] - c["x"], x["y"] - c["y"]), x["id"]))[:n]
+
+
+def way(a, b):
+    """((方向, direction), km) from a to b: one of eight directions (the frame's y grows southwards) and the straight
+    distance between the two cities' points, to 5 km under 100 km and to 10 km above."""
+    dx, dy = b["x"] - a["x"], a["y"] - b["y"]
+    d = math.hypot(dx, dy)
+    k = js_round(math.degrees(math.atan2(dy, dx)) / 45) % 8
+    return COMPASS[k], (max(5, js_round(d / 5) * 5) if d < 100 else js_round(d / 10) * 10)
+
+
+def near_html(c, lang, D, up):
+    cards = []
+    for x in near_of(c, D["cities"]):
+        (dz, de), km = way(c, x)
+        pv = D["prov"].get(x["prov"])
+        pn = (pv["en"] if lang == "en" else pv["zh"]) if pv and x["kind"] not in ("municipality", "sar") else ""
+        where = T(lang, f"往{dz}约 {km} 公里", f"about {km} km {de}")
+        # the same best-known place in both languages; without an English name it stays in Chinese, as in the lists below
+        place = next(((k, it) for k, _ in PLACE_KINDS for it in D["places"][x["id"]][k]), None)
+        cp = D["people"]["cities"].get(x["id"])
+        who = []
+        for pid, _ in (cp["top"] if cp else [])[:2]:
+            p = D["people"]["people"].get(str(pid))
+            if p:
+                who.append(E(p[1]) if lang == "en" and p[1] else E(p[0]) if lang == "zh" else f'<span lang=zh-Hans>{E(p[0])}</span>')
+        hooks = ""
+        if place:
+            k, it = place
+            hooks += (f'<em>{T(lang, *HOOK[k])}<span{"" if lang == "zh" or it[1] else " lang=zh-Hans"}>{E(it[1] if lang == "en" and it[1] else it[0])}</span></em>')
+        if who:
+            hooks += f'<em>{T(lang, "古人：", "People: ")}{T(lang, "、", ", ").join(who)}</em>'
+        cards.append(f'<a class="nc" href="{up}{lang}/city/{x["id"]}/" draggable="false"><span class="seal" aria-hidden="true"><span>{E(x["n"][:2])}</span></span>'
+                     f'<span class="nt"><b>{E(full_name(x, lang, D))}</b><small>{E(" · ".join(v for v in (pn, where) if v))}</small>{hooks}</span>'
+                     f'<i class="go" aria-hidden="true">›</i></a>')
+    if not cards:
+        return ""
+    return (f'<section class="card near"><h2>{T(lang, "附近的城", "Nearby cities")}<small>{T(lang, "按直线距离，不分省", "As the crow flies, across provinces")}</small></h2>'
+            f'<div class="deck" data-deck>{"".join(cards)}</div>'
+            f'<div class="deck-ctl" data-deck-ctl hidden><button type="button" class="pill ghost" data-deck-next>{T(lang, "换一张", "Next card")} ↻</button>'
+            f'<span class="n" data-deck-n></span><span class="sr" aria-live="polite" data-deck-sr></span></div></section>\n')
+
+
+def stamp_html(c, lang, up):
+    """Hidden until the page's script runs: without it there is nothing to keep the stamp in."""
+    unit = '<span data-stamp-unit></span>' if lang == "en" else ""
+    return (f'<div class="stamp" data-stamp="{c["id"]}" hidden><button type="button" class="pill ghost stampbtn" aria-pressed="false" data-stamp-btn'
+            f' aria-label="{T(lang, "我去过这里", "I have been here")}">'
+            f'<span class="ink" aria-hidden="true"><span>到此</span></span><span data-stamp-lab>{T(lang, "去过这里？盖个印", "Been here? Stamp it")}</span></button>'
+            f'<span class="sr" data-stamp-sr aria-live="polite"></span><p class="tally" data-stamp-tally hidden>'
+            f'<span class="cnt" aria-hidden="true">{T(lang, "你去过 ", "You have been to ")}<span class="roll" data-roll></span>{T(lang, " 座城", " ")}{unit}</span>'
+            f'<a href="{up}{lang}/people/#been">{T(lang, "哪位古人和你走过同样的城", "Who of the past walked the same cities")} →</a>'
+            f'<small>{T(lang, "只记在这台设备的浏览器里，不上传", "Kept only in this browser on this device; nothing is sent")}</small></p></div>')
+
+
+PAGE_JS = r"""  // the stamp: this city goes into "the cities I have been to" (jsatlas-been), the list 古人与我 and the map's 我的江山 read
+  var K = "jsatlas-been", st = d.querySelector("[data-stamp]"), mem = null;
+  function get() {                // six-digit ids only, each once, whatever else the list holds
+    var a = mem;
+    if (!a) { try { a = JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) { a = []; } }
+    return Array.isArray(a) ? a.filter(function (x, i) { return typeof x === "string" && /^\d{6}$/.test(x) && a.indexOf(x) === i; }) : [];
+  }
+  function put(a) { try { localStorage.setItem(K, JSON.stringify(a)); mem = null; } catch (e) { mem = a; } }   // storage blocked: this visit only
+  if (st) {
+    var id = st.getAttribute("data-stamp"), btn = st.querySelector("[data-stamp-btn]"), lab = st.querySelector("[data-stamp-lab]"), ink = st.querySelector(".ink"),
+      tally = st.querySelector("[data-stamp-tally]"), roll = st.querySelector("[data-roll]"), sr = st.querySelector("[data-stamp-sr]"), unit = st.querySelector("[data-stamp-unit]");
+    var odo = function (n, anim) {          // an odometer: one column of 0-9 per digit, each slides to its digit
+      var s = String(n), i, c;
+      if (roll.children.length !== s.length) { roll.innerHTML = ""; anim = false;
+        for (i = 0; i < s.length; i++) { c = d.createElement("span"); c.className = "dg"; c.innerHTML = "<span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span>"; roll.appendChild(c); } }
+      for (i = 0; i < s.length; i++) { c = roll.children[i].firstChild; if (!anim || RM) { c.style.transition = "none"; }
+        c.style.transform = "translateY(" + (-s.charAt(i)) + "em)"; if (!anim || RM) { void c.offsetWidth; c.style.transition = ""; } }
+    };
+    var draw = function (anim) {
+      var b = get(), on = b.indexOf(id) >= 0;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      lab.textContent = on ? (EN ? "Stamped" : "盖过了") : (EN ? "Been here? Stamp it" : "去过这里？盖个印");
+      tally.hidden = !b.length; if (!b.length) { sr.textContent = anim ? (EN ? "Stamp taken off" : "已取消") : ""; return; }
+      odo(b.length, anim);
+      if (unit) unit.textContent = b.length === 1 ? "city" : "cities";
+      sr.textContent = !anim ? "" : EN ? "You have been to " + b.length + (b.length === 1 ? " city" : " cities") : "你去过 " + b.length + " 座城";
+    };
+    var burst = function () {
+      if (RM) return;
+      ink.classList.remove("thud"); void ink.offsetWidth; ink.classList.add("thud");
+      for (var k = 0; k < 10; k++) { var p = d.createElement("i"), a = k / 10 * 6.283 + Math.random() * .5, r = 22 + Math.random() * 16;
+        p.className = "spark"; p.style.setProperty("--dx", (Math.cos(a) * r).toFixed(1) + "px"); p.style.setProperty("--dy", (Math.sin(a) * r).toFixed(1) + "px");
+        ink.appendChild(p); setTimeout(function (q) { return function () { if (q.parentNode) q.parentNode.removeChild(q); }; }(p), 700); }
+    };
+    btn.addEventListener("click", function () {      // nothing is sent: not even a count (owner, 2026-12-05)
+      var b = get(), on = b.indexOf(id) >= 0;
+      if (on) b = b.filter(function (x) { return x !== id; }); else { b.push(id); burst(); }
+      put(b); draw(true);
+    });
+    st.hidden = false; draw(false);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) draw(false); });   // back from 古人与我, where cities can be taken off
+  }
+  // the nearby cities: a stack; flick the top card away or press 换一张 and it goes to the back; tap it to go there
+  var deck = d.querySelector("[data-deck]"), ctl = d.querySelector("[data-deck-ctl]");
+  if (deck && ctl && deck.children.length > 1) {
+    var cards = [].slice.call(deck.children), n = cards.length, top = 0, cnt = ctl.querySelector("[data-deck-n]"), dsr = ctl.querySelector("[data-deck-sr]"), busy = 0;
+    var lay = function () {
+      cards.forEach(function (c, i) { var k = (i - top + n) % n; c.style.setProperty("--k", k); c.style.zIndex = n - k;
+        c.classList.toggle("far", k > 2); c.tabIndex = k ? -1 : 0; if (k) c.setAttribute("aria-hidden", "true"); else c.removeAttribute("aria-hidden"); });
+      cnt.textContent = (top + 1) + " / " + n;
+    };
+    var next = function (dir) {
+      if (busy) return; var c = cards[top];
+      var go = function () { c.classList.remove("out-l", "out-r"); c.style.transform = ""; top = (top + 1) % n; lay(); busy = 0;
+        dsr.textContent = cnt.textContent + " " + cards[top].querySelector("b").textContent; };
+      if (RM) { go(); return; }
+      busy = 1; c.style.transform = ""; c.classList.add(dir < 0 ? "out-l" : "out-r"); setTimeout(go, 240);
+    };
+    deck.classList.add("stack", "still"); ctl.hidden = false; lay();       // "still": the stack forms without a fan-out on load
+    void deck.offsetWidth; deck.classList.remove("still");
+    ctl.querySelector("[data-deck-next]").addEventListener("click", function () { next(-1); });
+    var x0 = 0, dx = 0, t0 = 0, drag = 0, moved = 0;
+    deck.addEventListener("pointerdown", function (e) { if (busy || !cards[top].contains(e.target) || e.button > 0) return;
+      drag = 1; moved = 0; dx = 0; x0 = e.clientX; t0 = Date.now(); cards[top].classList.add("drag"); });
+    deck.addEventListener("pointermove", function (e) { if (!drag) return; if (e.pointerType === "mouse" && !e.buttons) { end(); return; } dx = e.clientX - x0;
+      if (Math.abs(dx) > 8 && !moved) { moved = 1; try { deck.setPointerCapture(e.pointerId); } catch (x) { } }
+      if (moved) cards[top].style.transform = "translateX(" + dx + "px) rotate(" + (dx / 18).toFixed(2) + "deg)"; });
+    var end = function () { if (!drag) return; drag = 0; var c = cards[top], v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+      c.classList.remove("drag"); if (moved && (Math.abs(dx) > 70 || (v > .5 && Math.abs(dx) > 24))) next(dx < 0 ? -1 : 1); else c.style.transform = ""; };
+    window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);   // let go outside the cards too
+    deck.addEventListener("click", function (e) { if (moved) { e.preventDefault(); moved = 0; } }, true);   // a flick is not a tap
+  }
+"""
+
+
+def page_script(lang):
+    """The city page's one script: the stamp and the stack of nearby cities. Plain ES5, like the other pages."""
+    return ("<script>\n(function () {\n"
+            f'  var d = document, EN = {"true" if lang == "en" else "false"}, RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);\n'
+            + PAGE_JS + "})();\n</script>\n")
 
 
 def city_url(lang, cid):
@@ -750,7 +916,7 @@ def city_page(c, lang, D):
     has_people = bool(ppl["cities"].get(c["id"]))
     thin = is_thin(c, pl, has_people)
     parts = title_parts(c, lang, pl, has_people)
-    nm = c["full"] if lang == "zh" and c["n"] in D["prov_names"] and c["kind"] not in ("municipality", "sar") else cname(c, lang, True)
+    nm = full_name(c, lang, D)
     title = T(lang, f"{nm}：{parts or '城市档案'} · 江山图鉴", f"{nm}: {parts or 'city profile'} · Jiangshan Atlas")
     path = city_url(lang, c["id"])
     alts = {l: city_url(l, c["id"]) for l in LANGS}
@@ -766,16 +932,19 @@ def city_page(c, lang, D):
     body = (f'<main>\n{crumbs}\n<section class="hero card"><span class="seal big" aria-hidden="true"><span>{E(c["n"][:2])}</span></span>'
             f'<div><h1>{E(cname(c, lang))}</h1><p class="other" lang="{HTML_LANG["en" if lang == "zh" else "zh"]}">{E(other_name or "")}</p>'
             f'<p class="meta">{E(" · ".join(x for x in meta if x))}</p></div>'
-            f'<a class="pill primary open" href="{open_href}">{T(lang, "在地图上打开", "Open on the map")} →</a></section>\n'
-            + ribbon_html(c, lang) + numbers_html(c, lang) + places_html(pl, lang) + people_html(c, lang, ppl, up) + counties_html(c, lang, cv))
+            f'<a class="pill primary open" href="{open_href}">{T(lang, "在地图上打开", "Open on the map")} →</a>{stamp_html(c, lang, up)}</section>\n'
+            + ribbon_html(c, lang) + near_html(c, lang, D, up)        # the next city just under the first screen, never a long scroll away
+            + numbers_html(c, lang) + places_html(pl, lang) + people_html(c, lang, ppl, up, D.get("person_ids", frozenset())) + counties_html(c, lang, cv))
     if sibs or show_prov:
         body += (f'<section class="card"><h2>{T(lang, f"{prov_name}的其他城市", f"Other cities in {prov_name}") if show_prov else T(lang, "其他城市", "Other cities")}</h2>'
                  f'<ul class="chips links">{city_links(sibs, lang, up)}</ul>'
                  + (f'<p><a class="pill" href="{up}{lang}/province/{c["prov"]}/">{T(lang, f"{prov_name}全部城市", f"All of {prov_name}")} →</a></p>' if show_prov else "")
                  + "</section>\n")
+    if not any(c.get(k) is not None and k in c["prk"] and evidence(c, k) for k, *_ in METS):
+        body += missing_note(lang)
     body += "</main>\n"
     page = (head(lang, title, describe(c, lang, prov_name, pl, ppl), path, alts, thin, 3)
-            + "<body>\n" + topbar(lang, 3, f'{up}{"zh" if lang == "en" else "en"}/city/{c["id"]}/') + body + footer(lang, 3) + "</body>\n</html>\n")
+            + "<body>\n" + topbar(lang, 3, f'{up}{"zh" if lang == "en" else "en"}/city/{c["id"]}/') + body + page_script(lang) + footer(lang, 3) + "</body>\n</html>\n")
     return page, thin
 
 
@@ -853,6 +1022,8 @@ def build(out, data_dir=SRC):
     """Write every page under out; returns [(path, {lang: path} or None, indexable)] for the sitemap."""
     import shutil
     D = load(data_dir)
+    import person_pages           # here, not at the top: it imports this module
+    D["person_ids"] = frozenset(person_pages.choose(D))      # the people with a page of their own, linked from each city
     for lang in LANGS:            # pages of a city no longer in the data must not linger with old numbers
         shutil.rmtree(os.path.join(out, lang), ignore_errors=True)
     shutil.copy2(os.path.join(ROOT, "tools", "site", "pages.css"), os.path.join(out, "pages.css"))
@@ -884,7 +1055,7 @@ def build(out, data_dir=SRC):
 
 def brush_chars(D):
     """Every character the pages set in the brush font (names, seals, ribbon labels), so brush.css can stay small."""
-    s = set("江山图鉴全部座城国第前%·0123456789 ")
+    s = set("江山图鉴全部座城国第前%·0123456789 到此")
     s.update(chr(i) for i in range(0x21, 0x7f))
     for c in D["cities"]:
         s.update(c["n"] + (c.get("full") or "") + (c.get("en") or "") + (c.get("enDis") or ""))

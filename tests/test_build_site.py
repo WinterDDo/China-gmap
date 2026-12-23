@@ -330,9 +330,12 @@ def test_missing_numbers_are_named_as_missing_never_shown_as_0(site):
     zero = re.compile(r'<span class="md"[^>]*><span><b>¥?0(?:\.0+)?</b>')     # a signed "−0.0 万人" (乌海: −421) is a real change, as the app shows it
     for _, f in plain_pages(site):
         assert not zero.search(text_of(f)), f
-    # 成都's 2023 numbers have no sentence yet: the block says so and shows no number
+    # 成都's 2023 numbers have no sentence yet: no empty card up top (owner, 2026-12-23); the page's last line says so
     cd = text_of(site / "zh" / "city" / "510100" / "index.html")
-    assert 'class="met"' not in cd and "还没有找到能对上公报原句的" in cd
+    assert 'class="met"' not in cd and "五个数" not in cd
+    assert re.search(r'<p class="none tail">这座城 2023 年的统计数字，还没有找到能对上公报原句的[^<]*</p>\n</main>', cd)
+    assert re.search(r'<p class="none tail">None of this city\'s 2023 figures[^<]*</p>\n</main>', text_of(site / "en" / "city" / "510100" / "index.html"))
+    assert 'class="none tail"' not in text_of(site / "zh" / "city" / "330100" / "index.html")      # 杭州 has its numbers
     # a city with some numbers and not others names what is missing
     D = city_pages.load()
     part = next(c for c in D["cities"] if city_pages.evidence(c, "popAny") and not city_pages.evidence(c, "month"))
@@ -354,6 +357,89 @@ def test_a_page_with_fewer_than_two_of_its_three_parts_is_kept_out_of_search(sit
             assert (("历史人物" if lang == "zh" else "famous people") in title) == has["people"], (lang, title)
             desc = re.search(r'<meta name="description" content="([^"]*)"', page).group(1)
             assert (("原句" if lang == "zh" else "source sentence") in desc) == has["met"], (lang, f.parent.name)
+
+
+def test_people_with_a_page_of_their_own_open_it_and_the_rest_stay_plain(site):
+    import person_pages
+    D = city_pages.load()
+    linked = set(person_pages.choose(D))
+    sg = text_of(site / "zh" / "city" / "440200" / "index.html")          # 韶关: 张九龄 has a page, 刘钧 has none
+    assert '<li class="go"><i aria-hidden="true">张</i><b><a href="../../../zh/person/3130/">张九龄</a></b>' in sg
+    assert "<b>刘钧</b>" in sg
+    for cid in ("440200", "330100", "370800", "510100"):
+        top = [str(pid) for pid, _ in D["people"]["cities"][cid]["top"][:city_pages.TOP_PEOPLE] if str(pid) in D["people"]["people"]]
+        for lang in ("zh", "en"):
+            ol = re.search(r'<ol class="people">(.*?)</ol>', text_of(site / lang / "city" / cid / "index.html")).group(1)
+            assert re.findall(r'/person/(\d+)/', ol) == [pid for pid in top if pid in linked], (cid, lang)
+            assert ol.count('<li class="go">') == sum(pid in linked for pid in top)
+
+
+def test_counties_are_names_not_buttons(site):
+    sg = text_of(site / "zh" / "city" / "440200" / "index.html")
+    sec = re.search(r"<h2>下辖区县.*?</section>", sg, re.S).group(0)
+    assert '<ul class="chips">' not in sec and "<p class=\"plain\">武江区、浈江区、" in sec
+
+
+def test_each_city_page_offers_the_nearest_cities_across_provinces(site):
+    D = city_pages.load()
+    by = {c["id"]: c for c in D["cities"]}
+    for lang in ("zh", "en"):
+        for f in (site / lang / "city").glob("*/index.html"):
+            page = text_of(f)
+            ids = re.findall(r'<a class="nc" href="\.\./\.\./\.\./' + lang + r'/city/(\d{6})/"', page)
+            c = by[f.parent.name]
+            assert len(ids) == city_pages.NEAR_N and c["id"] not in ids and len(set(ids)) == len(ids), f
+            d = [((by[i]["x"] - c["x"]) ** 2 + (by[i]["y"] - c["y"]) ** 2) ** .5 for i in ids]
+            assert d == sorted(d), f
+            nearer = sum(1 for x in D["cities"] if x["id"] != c["id"] and ((x["x"] - c["x"]) ** 2 + (x["y"] - c["y"]) ** 2) ** .5 < d[-1])
+            assert nearer <= city_pages.NEAR_N - 1, f               # nothing nearer was skipped
+            # the cards come straight after the hero, before anything else about the city
+            assert page.index('class="card near"') < min(page.index(k) for k in ('<ol class="people">', '<ul class="places">', 'class="met"', "</main>") if k in page)
+    # 韶关: Hunan's 郴州 and Jiangxi's 赣州 are among its nearest; the card says where and how far
+    sg = text_of(site / "zh" / "city" / "440200" / "index.html")
+    near = re.search(r'<div class="deck" data-deck>(.*?)</div>', sg).group(1)
+    assert "zh/city/431000/" in near and "zh/city/360700/" in near
+    assert "<b>郴州</b><small>湖南 · 往西北约 120 公里</small>" in near and "名胜：<span>东江湖旅游区</span>" in near
+    en = re.search(r'<div class="deck" data-deck>(.*?)</div>', text_of(site / "en" / "city" / "440200" / "index.html")).group(1)
+    assert "<b>Chenzhou</b><small>Hunan · about 120 km northwest</small>" in en and '<span lang=zh-Hans>东江湖旅游区</span>' in en
+    # 青海's 海南州 and 吉林's 吉林市 go by their full names, as on their own pages, not as the provinces
+    xn = re.search(r'<div class="deck" data-deck>(.*?)</div>', text_of(site / "zh" / "city" / "630100" / "index.html")).group(1)
+    assert "zh/city/632500/" in xn and "<b>海南藏族自治州</b>" in xn and "<b>海南</b>" not in xn
+    # a card names what its one place is: an intangible tradition is not a 名胜
+    hk = re.search(r'<div class="deck" data-deck>(.*?)</div>', text_of(site / "zh" / "city" / "440300" / "index.html")).group(1)
+    assert "zh/city/810000/" in hk and "非遗：<span>粤剧</span>" in hk and "名胜：<span>粤剧" not in hk      # 香港, from 深圳
+    # without the script the cards are a row of plain links; the controls appear only with it
+    assert '<div class="deck-ctl" data-deck-ctl hidden>' in sg
+
+
+def test_way_points_the_eight_directions_on_the_maps_frame():
+    o = {"x": 0, "y": 0}
+    assert city_pages.way(o, {"x": 0, "y": -50}) == (("北", "north"), 50)         # y grows southwards
+    assert city_pages.way(o, {"x": 30, "y": 30}) == (("东南", "southeast"), 40)
+    assert city_pages.way(o, {"x": -2, "y": 0.5}) == (("西", "west"), 5)            # never "0 km"
+    assert city_pages.way(o, {"x": -2, "y": 1}) == (("西南", "southwest"), 5)
+    assert city_pages.way(o, {"x": -300, "y": 4}) == (("西", "west"), 300)
+    assert city_pages.way(o, {"x": 104, "y": 0})[1] == 100
+
+
+def test_the_been_here_stamp_is_kept_in_this_browser_with_the_people_pages_list(site):
+    sg = text_of(site / "zh" / "city" / "440200" / "index.html")
+    # hidden until the script runs (nothing to keep it in without it); nothing about it is sent, not even a count:
+    # the cities a visitor has been to stay in their browser (owner, 2026-12-05)
+    assert '<div class="stamp" data-stamp="440200" hidden>' in sg and 'aria-pressed="false"' in sg
+    script = re.search(r"<script>\n\(function \(\) \{\n  var d = document, EN = false.*?</script>", sg, re.S).group(0)
+    assert 'var K = "jsatlas-been"' in script and "jsatlas-been" in text_of(ROOT / "tools" / "person_pages.py")
+    assert not re.search(r"jsCount|jsItem|fetch\(|sendBeacon|XMLHttpRequest|va\(", script)
+    assert "prefers-reduced-motion" in script and "try {" in script
+    assert 'href="../../../zh/people/#been"' in sg and "只记在这台设备的浏览器里，不上传" in sg
+    en = text_of(site / "en" / "city" / "440200" / "index.html")
+    assert "Kept only in this browser on this device; nothing is sent" in en and 'href="../../../en/people/#been"' in en
+    # the about page says so, and 「清除本机数据」 in the map clears it with the rest
+    about = text_of(site / "about.html")
+    assert "在城市页上盖的「到此」印" in about and "the cities you stamp on a city page" in about
+    app = text_of(ROOT / "explorations" / "design-freeze" / "index.html")
+    assert re.search(r'k === "clear-yes".*localStorage\.removeItem\(BEEN_KEY\)', app)
+    assert set("到此") <= city_pages.brush_chars(city_pages.load())          # the ink on the stamp is in the brush font
 
 
 def test_people_of_the_past_before_the_common_era_read_as_years_bc(site):
