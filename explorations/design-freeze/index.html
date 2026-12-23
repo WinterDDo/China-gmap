@@ -2805,9 +2805,9 @@ function ucWorld() { if (UC.w) return UC.w; if (!UC.hex || !DEM || !LC2 || !MASK
     let best = 0, bc = 30; if ((n[50] || 0) >= 8) bc = 50; else for (const c in n) if (n[c] > best) { best = n[c]; bc = +c; }
     cover[i] = ESA_UC[bc] || 5; forest[i] = tot ? tr / tot : 0;
     const mean = k ? sum / k : 0, sd = k ? Math.sqrt(Math.max(0, sq / k - mean * mean)) : 0; elev[i] = mean; elevMax[i] = mx;
-    relief[i] = mx > 6000 && sd > 300 ? 3 : sd >= 260 || (mean > 3500 && sd >= 200) ? 2 : sd >= 85 ? 1 : 0; }
+    relief[i] = mx > 6000 && sd > 320 ? 3 : sd >= 260 || (mean > 3500 && sd >= 230) ? 2 : sd >= 85 ? 1 : 0; }
   const raw = { elev, elev_max: elevMax, owner, margin: 0, china: true };
-  const coverRGB = [null, [79, 122, 53], [47, 95, 58], [67, 109, 54], [184, 162, 106], [159, 179, 90], [168, 184, 98], [194, 182, 92], [79, 127, 104], [140, 135, 128], [185, 171, 148], [232, 238, 242]];
+  const coverRGB = [null, [84, 128, 100], [58, 104, 88], [72, 118, 96], [182, 168, 120], [156, 174, 116], [164, 178, 118], [196, 184, 124], [98, 142, 124], [176, 164, 146], [204, 190, 160], [236, 238, 234]];   // jiangshan tones
   return UC.w = { grid: g, water, cover, relief, pct: { forest }, raw, cityByCell: new Map(), coverRGB }; }
 function drawArt(app, ctx, u, v) { if (!UC.mod) { if (!UC.fail) ucLoad(); return drawGrid(app, ctx, u, v); } const w = ucWorld(); if (!w) return;
   const a0 = clamp((app.zoom() - 1.8) / .6, 0, 1); if (!a0) return; const g = w.grid, W = app.base.width, H = app.base.height, s = v.s / u, Rpx = g.R * s;
@@ -2819,6 +2819,7 @@ function drawArt(app, ctx, u, v) { if (!UC.mod) { if (!UC.fail) ucLoad(); return
     c = c.map(x => x * (1 + (nearHash(i) - .5) * .08)); ctx.fillStyle = `rgb(${c.map(Math.round).join(",")})`; ctx.beginPath(); const X = g.cx(i), Y = g.cy(i);
     for (let k = 0; k < 6; k++) { const [dx, dy] = g.corners[k]; k ? ctx.lineTo(X + dx * 1.01, Y + dy * 1.01) : ctx.moveTo(X + dx * 1.01, Y + dy * 1.01); } ctx.fill(); }
   try { UC.mod.drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod: UC.lod.lodFor(Rpx) }); } catch (e) { console.warn("tile art", e); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = .3 * a0; ctx.fillStyle = paperPattern(ctx); ctx.fillRect(0, 0, W, H);   // the scroll's paper over the paint
   ctx.restore(); }
 /* 5.31 近景 (Sichuan sample, then the whole country at the owner's word): zoomed in past ~4.5×, the stretched terrain gets small painted marks in the
    Qianli Jiangshan manner, chosen per 4 km cell from what is already loaded: elevation and local relief (DEM) and

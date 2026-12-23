@@ -496,8 +496,8 @@ function drawFields(ctx, cells, w, s, dpr, lod, Rpx) {
 
 // Crop colours (corn, soy, wheat, stubble, ploughed earth, hay) and their weights.
 const CROPS = [
-  ["#7f9f3c", 3], ["#94b04a", 2.5], ["#6c8c36", 2], ["#d8b84f", 2.5], ["#e2c86c", 1.5], ["#c9a446", 1.2],
-  ["#d9cc98", 1], ["#a97f50", 1], ["#8d6a45", 0.8], ["#b4bf62", 1.2],
+  ["#86a46a", 3], ["#9cb47a", 2.5], ["#6f9062", 2], ["#d4b96e", 2.5], ["#e0cb8c", 1.5], ["#c4a25c", 1.2],   // jiangshan: paper-toned
+  ["#ddd0a2", 1], ["#ad8c64", 1], ["#94775a", 0.8], ["#aebc88", 1.2],
 ].map(([c, wgt]) => [C(c), wgt]);
 const CROP_W = CROPS.map((c) => c[1]);
 
@@ -679,7 +679,7 @@ function planCell(env, i) {
   // Nevada whose mean is held down by their valleys. Arid ranges stay bare below ~3200 m.
   const emax = w.raw.elev_max ? w.raw.elev_max[i] : elev;
   const cn = w.raw.china; // jiangshan: the snowline in China sits ~1,800 m higher than in the American West
-  const snowy = cv === COVER.ICE || rel === 3 || (cn ? elev > 4800 || emax > 5300 : desert ? elev > 3000 || emax > 3200 : elev > 2400 || emax > 3000);
+  const snowy = cv === COVER.ICE || rel === 3 || (cn ? elev > 5100 || emax > 5800 : desert ? elev > 3000 || emax > 3200 : elev > 2400 || emax > 3000);
   const alpine = rel === 3 || (rel === 2 && emax > (cn ? 5600 : 3500)); // the tallest summits get the big snow-capped peak
   const near = atLeast(lod, "near"), mid = atLeast(lod, "mid"), close = lod === "close";
   const c = { w, i, h, vary, up, rel, cv, elev, alpine, isForest, forestPct, desert, snowy, near, lod, city, bridges: env.bridges };
@@ -1097,16 +1097,17 @@ function blobPath(g, x, y, rx, ry, r, n = 9, wob = 0.3) {
 // --- trees -------------------------------------------------------------------------------------------------------
 
 const DECID = [
-  { deep: "#203a17", dark: "#2f5220", mid: "#4f7d2e", light: "#80ab49", hi: "#bcd77d" },
-  { deep: "#2a3f16", dark: "#3e5c22", mid: "#678c34", light: "#9bbd55", hi: "#d2e391" },
-  { deep: "#1b3416", dark: "#2a4a1f", mid: "#3f6b2c", light: "#6b9a43", hi: "#a6c873" },
-  { deep: "#3a3412", dark: "#5c5420", mid: "#8c8132", light: "#bfa54a", hi: "#e7cf82" },
-  { deep: "#3c2410", dark: "#6a3c1a", mid: "#a35c2a", light: "#cf8a3e", hi: "#efc27a" },
+  // jiangshan: Qianli Jiangshan greens (malachite leaning to azurite), ochre in place of the red-orange autumn
+  { deep: "#14302a", dark: "#22463a", mid: "#3d6e58", light: "#6a9a7c", hi: "#a9c9a6" },
+  { deep: "#1c3424", dark: "#2e5236", mid: "#4f7d52", light: "#83a874", hi: "#c3d8a2" },
+  { deep: "#112c2c", dark: "#1d4240", mid: "#33665e", light: "#5c9184", hi: "#9cc2b0" },
+  { deep: "#33301a", dark: "#55502c", mid: "#857c46", light: "#b5a464", hi: "#ddcf98" },
+  { deep: "#3a2a16", dark: "#5e4426", mid: "#8e6a3a", light: "#b99256", hi: "#e0c48e" },
 ];
 const CONIF = [
-  { deep: "#0d2318", dark: "#163423", mid: "#25523a", light: "#3e7650", hi: "#6e9e6e" },
-  { deep: "#10281a", dark: "#1b3a26", mid: "#2f5f3a", light: "#4d8455", hi: "#82b078" },
-  { deep: "#0c2420", dark: "#132e28", mid: "#1f4a3f", light: "#356c5a", hi: "#629682" },
+  { deep: "#0b2224", dark: "#143435", mid: "#22524e", light: "#3a7668", hi: "#6a9e8c" },
+  { deep: "#0e2622", dark: "#183a32", mid: "#2b5e4c", light: "#47846a", hi: "#7cae92" },
+  { deep: "#0b2028", dark: "#122e38", mid: "#1d4a56", light: "#336c74", hi: "#5f96a0" },
 ];
 
 /** Deciduous tree with its base at (x, y) and height h: trunk, a canopy of shaded lobes, highlight dabs. */
@@ -1255,13 +1256,14 @@ function paintTree(g, upx, v, kind) {
 // Rock palettes. arid = Great Basin fault-block ranges (grey-brown, sage on the lower slopes, no snow);
 // desert = the red rock of the Colorado Plateau (faint bedding only, so nothing reads as a striped pyramid).
 const MTN = {
-  rock: { lit: "#b9a990", lit2: "#8d7d68", sh: "#5f5246", sh2: "#43392f", line: "#2a2119", snow: 0, h: 0.95 },
-  rocksnow: { lit: "#aea89f", lit2: "#837c72", sh: "#5b5752", sh2: "#3d3a37", line: "#24211e", snow: 0.42, h: 1.02 },
-  peak: { lit: "#b3aea7", lit2: "#8a847c", sh: "#5c5956", sh2: "#3e3c3a", line: "#211f1d", snow: 0.6, h: 1.24 },
+  // jiangshan: 青绿山水 — malachite lit faces, azurite shade, ochre feet keep the arid/desert ranges of the northwest
+  rock: { lit: "#8fb39c", lit2: "#5e9285", sh: "#2f6475", sh2: "#1f4558", line: "#142a36", snow: 0, h: 0.95 },
+  rocksnow: { lit: "#a3bdb0", lit2: "#6c9a90", sh: "#386a7c", sh2: "#244a5e", line: "#16303c", snow: 0.36, h: 1.02 },
+  peak: { lit: "#adc4ba", lit2: "#7aa49b", sh: "#3c6e82", sh2: "#264e64", line: "#172f3d", snow: 0.5, h: 1.24 },
   arid: { lit: "#c3b296", lit2: "#9a876b", sh: "#6b6052", sh2: "#4a4239", line: "#2b241c", snow: 0, h: 0.84, sage: true },
   desert: { lit: "#cf9a6c", lit2: "#a8754e", sh: "#7b4c34", sh2: "#583626", line: "#361f13", snow: 0, h: 0.82, strata: true, sage: true },
-  green: { lit: "#a59b85", lit2: "#6c7a4a", sh: "#4f5442", sh2: "#2e3a25", line: "#1d2317", snow: 0, h: 0.9, trees: true },
-  greensnow: { lit: "#aaa49a", lit2: "#6f7b52", sh: "#55574d", sh2: "#30392a", line: "#1f2219", snow: 0.36, h: 1.02, trees: true },
+  green: { lit: "#86b096", lit2: "#4f8a72", sh: "#2c5f6c", sh2: "#1c4352", line: "#132a32", snow: 0, h: 0.9, trees: true },
+  greensnow: { lit: "#9cb8a8", lit2: "#5f9080", sh: "#336676", sh2: "#22485a", line: "#152d38", snow: 0.32, h: 1.02, trees: true },
 };
 const HAZE = [150, 170, 190];
 
@@ -2000,61 +2002,18 @@ function paintDune(g, upx, v) {
 // --- farm buildings ------------------------------------------------------------------------------------------------
 
 function paintBarn(g, upx, v) {
-  const px = 1 / upx;
-  const roofs = ["#4b4a4f", "#5a3b2e", "#3f4b57", "#6b6a66"];
-  softShadow(g, 0.1, 0.01, 0.28, 0.07, 0.34);
-  // Silo behind.
-  const sx = -0.2, sw = 0.055, sh = 0.24;
-  let gr = g.createLinearGradient(sx - sw, 0, sx + sw, 0);
-  gr.addColorStop(0, "#f2f0e8");
-  gr.addColorStop(0.5, "#c9c7bd");
-  gr.addColorStop(1, "#86857e");
-  g.fillStyle = gr;
-  g.fillRect(sx - sw, -0.02 - sh, sw * 2, sh);
-  g.beginPath();
-  g.ellipse(sx, -0.02 - sh, sw, sw * 0.9, 0, Math.PI, 0);
-  g.fillStyle = "#9aa7b3";
-  g.fill();
-  g.strokeStyle = "rgba(40,40,40,.6)";
-  g.lineWidth = px;
-  g.strokeRect(sx - sw, -0.02 - sh, sw * 2, sh);
-  // Barn: gable end facing the viewer (lit), long side going back to the right (shade), roof on top.
-  const d = [0.15, -0.06];
-  const A = [-0.13, 0], B = [0.03, 0], Cc = [0.03, -0.12], P = [-0.05, -0.2], D = [-0.13, -0.12];
-  const add = (p) => [p[0] + d[0], p[1] + d[1]];
-  const outline = (pts) => {
-    poly(g, pts);
-    g.strokeStyle = "rgba(30,14,8,.85)";
-    g.lineWidth = px * 1.6;
-    g.stroke();
-  };
-  outline([B, add(B), add(Cc), Cc]);
-  g.fillStyle = "#7e2a1f";
-  g.fill();
-  outline([Cc, P, add(P), add(Cc)]);
-  g.fillStyle = roofs[v % roofs.length];
-  g.fill();
-  gr = g.createLinearGradient(-0.13, -0.2, 0.03, 0);
-  gr.addColorStop(0, "#d0563c");
-  gr.addColorStop(1, "#a63a28");
-  outline([A, B, Cc, P, D]);
-  g.fillStyle = gr;
-  g.fill();
-  if (upx > 40) {
-    g.strokeStyle = "rgba(255,245,230,.85)";
-    g.lineWidth = Math.max(px, 0.008);
-    g.strokeRect(-0.085, -0.075, 0.07, 0.075);
-    g.beginPath();
-    g.moveTo(-0.085, -0.075); g.lineTo(-0.015, 0);
-    g.moveTo(-0.015, -0.075); g.lineTo(-0.085, 0);
-    g.moveTo(D[0], D[1]); g.lineTo(P[0], P[1]); g.lineTo(Cc[0], Cc[1]);
-    g.stroke();
-  }
-  decidTree(g, 0.22, 0.03, 0.2, DECID[v % 3], px);
+  // jiangshan: a southern farmhouse in place of the American barn and silo: white walls, dark tile roof with
+  // upturned eaves, a lower wing to the right. Same box and light (upper left) as the barn it replaces.
+  const px = 1 / upx, roofs = ["#3f4650", "#4a4f57", "#37414b", "#55585c"];
+  softShadow(g, 0.1, 0.01, 0.3, 0.07, 0.34);
+  const wall = (x0, x1, y0, top, lit) => { const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, lit ? "#f6f1e4" : "#d9d2c2"); gr.addColorStop(1, lit ? "#e4dccb" : "#b9b1a0");
+    g.fillStyle = gr; g.fillRect(x0, top, x1 - x0, y0 - top); g.strokeStyle = "rgba(40,32,24,.7)"; g.lineWidth = px * 1.2; g.strokeRect(x0, top, x1 - x0, y0 - top); };
+  const roof = (x0, x1, y, h, c) => { g.beginPath(); g.moveTo(x0 - 0.04, y + 0.012); g.quadraticCurveTo(x0 + 0.02, y - 0.004, (x0 + x1) / 2 - (x1 - x0) * 0.32, y - h);
+    g.lineTo((x0 + x1) / 2 + (x1 - x0) * 0.32, y - h); g.quadraticCurveTo(x1 - 0.02, y - 0.004, x1 + 0.04, y + 0.012); g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = "rgba(20,18,16,.85)"; g.lineWidth = px * 1.3; g.stroke(); };
+  wall(0.06, 0.3, -0.005, -0.085, false); roof(0.06, 0.3, -0.085, 0.06, roofs[(v + 1) % roofs.length]);
+  wall(-0.16, 0.1, 0, -0.12, true); roof(-0.16, 0.1, -0.12, 0.085, roofs[v % roofs.length]);
+  if (upx > 40) { g.fillStyle = "#3a3028"; g.fillRect(-0.045, -0.07, 0.035, 0.07); g.fillStyle = "rgba(60,50,40,.7)"; g.fillRect(-0.12, -0.085, 0.03, 0.025); g.fillRect(0.045, -0.085, 0.03, 0.025); }
 }
-
-// --- ground sprites (whole hex) -------------------------------------------------------------------------------------
-
 function pickWeighted(r, weights) {
   let t = r() * weights.reduce((p, q) => p + q, 0);
   for (let k = 0; k < weights.length; k++) if ((t -= weights[k]) <= 0) return k;
