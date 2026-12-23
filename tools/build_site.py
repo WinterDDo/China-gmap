@@ -557,6 +557,9 @@ def build(out, with_fonts=True):
             shutil.copy2(p, os.path.join(out, "data", f))
     for f in sorted(os.listdir(os.path.join(SRC, "data", "counties"))):
         shutil.copy2(os.path.join(SRC, "data", "counties", f), os.path.join(out, "data", "counties", f))
+    vd = os.path.join(SRC, "vendor")                  # 5.39: usaciv tile art (MIT), loaded by the map as ES modules
+    if os.path.isdir(vd):
+        shutil.copytree(vd, os.path.join(out, "vendor"), dirs_exist_ok=True)
     uf = os.path.join(SRC, "data", "underfoot")       # 就在你脚下: one file per city; without them the city page shows no door
     if os.path.isdir(uf):
         os.makedirs(os.path.join(out, "data", "underfoot"), exist_ok=True)
