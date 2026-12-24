@@ -2362,12 +2362,12 @@ function lensIcon(id) { const g = LENS_GLYPH[id]; return YIELDS[g] ? medalSVG(g)
 
 /* ================= data ================= */
 let G, CITIES, PROVS, NATION, DEM, LC = null, LC2 = null, FR, proj, BYID;
-async function loadImg(src) { const img = new Image(); img.src = src; await img.decode(); const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+async function loadImg(src, hi) { const img = new Image(); if (hi) img.fetchPriority = "high"; img.src = src; await img.decode(); const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
   const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0); return cx.getImageData(0, 0, img.width, img.height); }
 async function load() {
   const j = p => fetch(p).then(r => { if (!r.ok) throw new Error(p + " " + r.status); return r.json(); });
   // every file is asked for at once (one after another cost a round trip each on a phone); each is still read in order
-  const pics = { dem: loadImg("data/dem.png"), lc: loadImg("data/lc.png"), lc2: loadImg("data/lc2.png") }; for (const k in pics) pics[k].catch(() => null);
+  const pics = { dem: loadImg("data/dem.png", true), lc: loadImg("data/lc.png"), lc2: loadImg("data/lc2.png") }; for (const k in pics) pics[k].catch(() => null);
   const searchP = j("data/search.json"), flowsP = j("data/flows.json"), cvP = j("data/cityview.json");
   try { SEARCH = await searchP; } catch (e) { SEARCH = null; } const [g, c, pv, n, dj] = await Promise.all([j("data/geo.json"), j("data/cities.json"), j("data/provinces.json"), j("data/nation.json"), j("data/dem.json")]); try { FLOWS = await flowsP; } catch (e) { FLOWS = null; } try { CV = await cvP; } catch (e) { CV = null; } setTimeout(trLoad, 600);
   G = g; CITIES = c; PROVS = pv; NATION = n; FR = g.frame; BYID = new Map(c.map(x => [x.id, x]));
@@ -3757,7 +3757,9 @@ function inkReveal(a, ox, oy) { const f = a.fade, W = f.clientWidth, H = f.clien
     f.style.webkitMaskImage = f.style.maskImage = m; if (p < 1) requestAnimationFrame(step); else { f.style.opacity = 0; f.style.webkitMaskImage = f.style.maskImage = ""; } }; requestAnimationFrame(step); }
 
 /* ---------- 城市卡牌 ---------- */
-function cardArt(cv, c) { const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, r2 = dayRaster2(false), bb = CVBOX.get(c.id), pa = CVPATH.get(c.id), u = W / 240;
+/* 12-24: the sharp raster cost a phone 3.4 of the 13 seconds before the map showed, for one 148-pixel picture on the
+   first screen. While the map is still loading the pictures use the plain raster; they are painted again once it is out. */
+function cardArt(cv, c) { const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, r2 = HOLD.on && !RC.d2 ? null : dayRaster2(false), bb = CVBOX.get(c.id), pa = CVPATH.get(c.id), u = W / 240;
   const kmW = bb ? Math.max((bb[2] - bb[0]) * 1.3, (bb[3] - bb[1]) * 1.3 * W / H, 60) : 330, kmH = kmW * H / W, cx = bb ? (bb[0] + bb[2]) / 2 : c.x, cy = bb ? (bb[1] + bb[3]) / 2 : c.y, sc = W / kmW, ox = W / 2 - cx * sc, oy = H / 2 - cy * sc;
   ctx.fillStyle = DAY.sea; ctx.fillRect(0, 0, W, H); ctx.fillStyle = wavePattern(ctx, 1, "rgba(52,96,104,0.22)"); ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   const src = r2 ? r2.cv : dayRaster(false), k = 1 / (r2 ? r2.km : DEM.km); ctx.drawImage(src, (cx - kmW / 2) * k, (cy - kmH / 2) * k, kmW * k, kmH * k, 0, 0, W, H);
@@ -5072,7 +5074,8 @@ async function fontsGate(labels, labelsIn, cap = 2500) { if (!HOLD.on) return;
   HOLD.on = false; window.__fontsGateMs = Math.round(performance.now() - t0);
   for (const ld of document.querySelectorAll("[data-mloading], [data-dloading]")) { ld.classList.add("leaving"); setTimeout(() => ld.remove(), 300); }
   if (!labelsIn || HOLD.dirty) for (const a of APPS) if (!LAZY.on || a.root.offsetParent) { layout(a, true); full(a); }
-  if (LAZY.on) { LAZY.on = false; lazyDrain(); } }   // fonts that came in while held: draw the maps again
+  if (LAZY.on) { LAZY.on = false; lazyDrain(); }   // fonts that came in while held: draw the maps again
+  if (!RC.d2 && LC2) { const sharp = () => { dayRaster2(false); paintArts(document.body); }; window.requestIdleCallback ? requestIdleCallback(sharp, { timeout: 5000 }) : setTimeout(sharp, 2000); } }
 async function fontsReady() { const txt = CITIES.map(c => c.n + (c.en || "")).join("") + PROVS.map(p => p.zh + p.en).join("") + WONDERS.map(w => w.zh + w.en).join("") + "钱产绿势已游未游对错比古都江南东坡省会万亿青绿初出茅庐略知一二行万里路见多识广江山在胸千里江山中华人民共和国二〇二三年数据图鉴渤黄东南海诸岛公里清淡重浓焦癸卯万亿人金粮工商全国郡州府城郭村都吾乡示意东坡苏轼冠秦汉三国晋南北朝隋唐五代宋元明清今年报0123456789%ILUSTRAVE";
   const fams = ['16px "Ma Shan Zheng"', '400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '600 16px "Noto Sans SC"', '700 16px "Noto Sans SC"', '400 16px "Noto Serif SC"', '600 16px "Noto Serif SC"', '700 16px "Noto Serif SC"', '900 16px "Noto Serif SC"'];
   // the website waits only for what the map's labels are drawn in, and not long: the rest arrive while you look, and the
@@ -5509,7 +5512,7 @@ async function main() {
   makeApp($("[data-app=desk]"), DESK); makeApp($("[data-app=phone]"), PHONE); initV4(); bindV4(); initV5(); bindV5(); bindGF(); initV6(); initMob();
   langInit(); scaleScreens(); bind(); bindD16(); bindEra(); renderI18n(); fontsEarly();
   // 5.35: a first visit (no start question answered, no link to a city or person) will play the years: ask for the people early
-  try { if (SITE && !RM() && !localStorage.getItem("jsatlas-ob16") && !/[?&](city|person)=/.test(location.search)) peopleLoad(true); } catch (e) { }
+  try { if (ERA_INTRO && SITE && !RM() && !localStorage.getItem("jsatlas-ob16") && !/[?&](city|person)=/.test(location.search)) peopleLoad(true); } catch (e) { }
   try { await load(); } catch (e) { $(".lede").textContent = "数据加载失败：" + e.message; const ml = $("[data-mloading]"); const dl = $("[data-dloading]"); if (dl) dl.innerHTML = `<span class="seal" style="--s:54px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">${e.message}</span><button class="btn primary" onclick="location.reload()">重试</button>`; if (ml) ml.innerHTML = `<span class="seal" style="--s:46px"><span>图鉴</span></span><b>网络不太好，地图没展开</b><span class="note">检查一下网络，再试一次</span><button class="btn primary" onclick="location.reload()" style="height:44px">重试</button>`; return; }
   const labels = await fontsReady(), labelsIn = await fontsLabels(labels); HOLD.dirty = false; LAZY.on = HOLD.on && !SITE_WIDE(); fxInit(APPS[0]); refresh(); renderOb16(); renderD16(); renderWent(); v5Observe(); openFromLink(); langNotice(LANGAUTO);
   await fontsGate(labels, labelsIn);
