@@ -87,7 +87,7 @@
   q.addEventListener("keydown", function (e) { if (e.key === "Enter") { var b = $("[data-add]", sugg); if (b) b.click(); } });
   d.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-add],[data-rm]"); if (!a) return;
     var id = a.dataset.add || a.dataset.rm; if (a.dataset.add && get().indexOf(id) >= 0) { q.value = ""; sugg.innerHTML = ""; return; }
-    toggle(id); if (a.dataset.add) { q.value = ""; sugg.innerHTML = ""; window.jsCount && window.jsCount("been"); } });
+    toggle(id); if (a.dataset.add) { q.value = ""; sugg.innerHTML = ""; } });   // nothing is sent: the cities stay in this browser (owner, 2026-12-05)
 
   /* ---------- situations ---------- */
   function pickSit(k) { pickSit.cur = k; $$("[data-sit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.sit === k ? "true" : "false"); });
