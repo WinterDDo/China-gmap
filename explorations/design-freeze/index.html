@@ -4796,7 +4796,8 @@ const LANGWHY = { link: ["链接里指定了中文", "The link asked for English
   region: ["按你所在的地区（中国大陆、港澳台）显示中文", "Shown in Chinese for visitors in mainland China, Hong Kong, Macau or Taiwan"], browser: ["你的浏览器用中文，所以显示中文", "Your browser prefers Chinese"], overseas: ["按你所在的地区显示英文", "Showing English based on your location"] };
 function langInit() { let saved = null; try { saved = localStorage.getItem(LANGKEY); } catch (e) { }
   const [l, why] = pickLang(langSignals(), saved); S.lang = l; LANGAUTO = why === "saved" || why === "link" ? null : why; }
-function langNotice(why) { const old = document.querySelector(".lang-note"); if (old) old.remove(); if (!why) return; if (document.querySelector("[data-ob16box]:not([hidden])") || (SITE && document.querySelector(".site-on [data-mmodal]:not([hidden])"))) { langNotice.pending = why; return; } try { if (SITE && localStorage.getItem("jsatlas-langnote")) return; if (SITE) localStorage.setItem("jsatlas-langnote", "1"); } catch (e) { }   /* 5.36: said once; on the second visit it covered the ranks for 12 seconds */
+function langNotice(why) { const old = document.querySelector(".lang-note"); if (old) old.remove(); if (!why || why === "browser") return;   /* 12-24: the page already speaks the browser's language; telling a first-time visitor so was one more box on the first screen */
+  if (document.querySelector("[data-ob16box]:not([hidden])") || (SITE && document.querySelector(".site-on [data-mmodal]:not([hidden])"))) { langNotice.pending = why; return; } try { if (SITE && localStorage.getItem("jsatlas-langnote")) return; if (SITE) localStorage.setItem("jsatlas-langnote", "1"); } catch (e) { }   /* 5.36: said once; on the second visit it covered the ranks for 12 seconds */
   const el = document.createElement("div"); el.className = "lang-note"; el.setAttribute("role", "status");
   const other = EN() ? "zh" : "en", w = LANGWHY[why] || LANGWHY.overseas;
   el.innerHTML = `<span>${EN() ? w[1] : w[0]}</span><button class="btn" data-lang-switch="${other}">${other === "en" ? "Switch to English" : "切换到中文"}</button><button class="btn ghost" data-lang-keep aria-label="${ZH("就用这个", "Keep")}">${EN() ? "Keep English" : "就用中文"}</button>`;
@@ -5268,7 +5269,10 @@ function eraPlay() { if (ERA.play) { eraStop(); eraRender(); return; } if (ERA.y
    by themselves, Sui to Qing in about four seconds: the year, the dynasty flashing, the people of the past popping up
    where they were. Any touch, key or wheel stops it at once; reduced motion, a link to a city or a person, a returning
    visitor (the question is not asked) and the design document never see it. Afterwards the map is as it was. */
-function eraIntro() { if (!SITE || RM() || eraIntro.done) return; eraIntro.done = true;
+/* 12-24: off. The owner on a first visit: a number racing from 900-odd to 1900-odd, no beauty, no idea what it meant.
+   The years now play only from the 古人·年代 button. ERA_INTRO = true brings the 5.35 intro back. */
+const ERA_INTRO = false;
+function eraIntro() { if (!ERA_INTRO || !SITE || RM() || eraIntro.done) return; eraIntro.done = true;
   let first = false; try { first = !localStorage.getItem("jsatlas-intro") && !/[?&](city|person)=/.test(location.search); if (first) localStorage.setItem("jsatlas-intro", "1"); } catch (e) { }
   const asking = () => first && !S.city && !M.city, K = ["pointerdown", "keydown", "wheel"];   /* 5.37: a first visit, nothing opened yet */
   if (!asking()) return; let touched = false;
