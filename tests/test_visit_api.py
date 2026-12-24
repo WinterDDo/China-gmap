@@ -64,18 +64,19 @@ def test_the_server_knows_every_action_and_page_the_pages_send():
     src = (API / "_visit.js").read_text(encoding="utf-8")
     steps = set(re.search(r"const STEPS = \[(.*?)\]", src).group(1).replace('"', "").replace(" ", "").split(","))
     app = (ROOT / "explorations/design-freeze/index.html").read_text(encoding="utf-8")
-    # every page script served from tools/site: the world preview's vote, the 古人与我 hub (people.js), and any added later
+    # every script and page in tools/site (the world preview's vote, the 古人与我 hub's people.js, the build tools beside
+    # them, any added later) and the scripts tools/person_pages.py writes into each person's page
     site = sorted((ROOT / "tools/site").glob("*.js")) + sorted((ROOT / "tools/site").glob("*.html"))
     assert {"people.js", "world.html"} <= {p.name for p in site}
-    site = "".join(p.read_text(encoding="utf-8") for p in site)
-    assert not re.search(r"jsCount\((?!\")", site)     # every call names its action outright, so this scan sees it
+    site = "".join(p.read_text(encoding="utf-8") for p in site + [ROOT / "tools/person_pages.py"])
+    assert not re.search(r'jsCount\s*\((?!"\w+"\))', site)     # every call is jsCount("one_word"), so this scan sees it
     app += site
-    sent = set(re.findall(r'jsCount\("(\w+)"\)', app + city_pages.VISIT_COUNT)) | {"city", "pk"}
+    sent = set(re.findall(r'jsCount\s*\("(\w+)"\)', app + city_pages.VISIT_COUNT)) | {"city", "pk"}
     sent |= set(re.search(r"\((archive\|[\w|]+)\)", city_pages.VISIT_COUNT).group(1).split("|")) - {"duel"}
     assert sent == steps, sent ^ steps
     # the cities a visitor has been to stay in their browser (owner, 2026-12-05): not even a count that one was added
     assert "been" not in steps
-    pages =set(re.search(r"const PAGES = \[(.*?)\]", src).group(1).replace('"', "").replace(" ", "").split(","))
+    pages = set(re.search(r"const PAGES = \[(.*?)\]", src).group(1).replace('"', "").replace(" ", "").split(","))
     assert {"home", "city", "province", "cities", "about", "world", "other"} == pages
 
 
