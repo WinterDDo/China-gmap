@@ -7,12 +7,13 @@ north of the 行署 in 加格达奇 (owner, 2026-12-26; docs/DECISIONS.md)."""
 
 import json
 import math
+import re
 import sys
 
 from conftest import ROOT
 
 sys.path.insert(0, str(ROOT))
-from pipeline.core.geo import from_map, to_map  # noqa: E402
+from pipeline.core.geo import albers, from_map  # noqa: E402
 
 DESIGN = ROOT / "explorations" / "design-freeze" / "data"
 STYLES = ROOT / "explorations" / "style-proposals" / "data"
@@ -49,10 +50,11 @@ def test_da_hinggan_ling_sits_at_jiagedaqi_not_tahe():
 
 def test_seat_fix_in_the_generator_is_the_point_in_the_data():
     src = (ROOT / "explorations" / "style-proposals" / "prep.py").read_text(encoding="utf-8")
-    assert 'SEAT_FIX = {"232700": [124.126716, 50.424654]}' in src
-    x, y = to_map(*JIAGEDAQI)
+    assert re.search(r'SEAT_FIX = \{[^}]*"232700": \[124\.126716, 50\.424654\]', src)
+    fr = load(STYLES / "geo.json")["frame"]          # prep.py's own frame, unrounded
+    ax, ay = albers(*JIAGEDAQI)
     c = next(c for c in load(DESIGN / "cities.json") if c["id"] == "232700")
-    assert (c["x"], c["y"]) == (round(x, 1), round(y, 1))
+    assert (c["x"], c["y"]) == (round(ax - fr["x0"], 1), round(fr["y1"] - ay, 1))
 
 
 def test_both_city_lists_put_every_city_at_the_same_point():

@@ -4373,7 +4373,9 @@ function prefFit(app, c, maxZ = 6.5, area) { const bb = CVBOX.get(c.id); if (!bb
    the edge of its shape (大兴安岭's 加格达奇) would otherwise sit under the sheet on a short screen. The view moves only as far as that needs. */
 function flagRoom(app, c, v) { if (app !== MAPP || !app.canvas) return v; const u = app.u, tu = u * (app.cfg.ts ? app.cfg.ts() : 1), m = bannerMetrics(app.canvas.getContext("2d"), c, tu, true), f = MFREE();
   const px = c.x * v.s + v.ox, py = c.y * v.s + v.oy, L = px - 4 * tu, R = px + m.w, T = py - m.h - 8 * tu, B = py + 24 * tu, xl = f[0] * u, xr = (f[0] + f[2]) * u, yt = f[1] * u, yb = (f[1] + f[3]) * u;
-  let dx = 0, dy = 0; if (R > xr) dx = xr - R; if (L + dx < xl) dx = xl - L; if (B > yb) dy = yb - B; if (T + dy < yt) dy = yt - T;
+  let dx = 0, dy = 0, l = xl, r = xr; if (B > yb) dy = yb - B; if (T + dy < yt) dy = yt - T;
+  const W = app.canvas.width; for (const b of app.blocked || []) if (b[2] < W / 2 && b[1] < B + dy && b[1] + b[3] > T + dy) { if (b[0] > W / 2) r = Math.min(r, b[0]); else l = Math.max(l, b[0] + b[2]); }   // the +/− column beside the flag
+  if (R > r) dx = r - R; if (L + dx < l) dx = l - L;
   return dx || dy ? { ...v, ox: v.ox + dx, oy: v.oy + dy } : v; }
 /* under the towns: built-up ground drawn as roofs (ESA WorldCover, 2 km), the open prefecture lit, the rest of the map dimmed */
 function cvUnder(app, ctx, u, v, z, sel) {
