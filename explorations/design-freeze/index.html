@@ -4368,7 +4368,13 @@ const CVK = { relic: ["保", "#2d5e78", ["全国重点文物保护单位", "Nati
   air: ["机", "#4b4a63", ["机场", "Airport"]], port: ["港", "#2d6e78", ["港口", "Port"]], power: ["电", "#7a5a2a", ["电站", "Power plant"]], mine: ["矿", "#6b5a4a", ["矿山", "Mine"]], oil: ["油", "#3a3a3a", ["油气田", "Oil & gas field"]] };
 const cvKind = k => k.startsWith("res:") ? (/plant|nuclear|hydro|wind|solar|pumped|geothermal/.test(k) ? "power" : /oil|^res:gas$/.test(k) ? "oil" : "mine") : k;
 function prefFit(app, c, maxZ = 6.5, area) { const bb = CVBOX.get(c.id); if (!bb) return null; const a = area || app.cfg.area(), u = app.u, bw = Math.max(bb[2] - bb[0], 40), bh = Math.max(bb[3] - bb[1], 40);
-  const s = clamp(Math.min(a[2] * u * .8 / bw, a[3] * u * .8 / bh), app.home.s * 2.3, app.home.s * maxZ), cx = (a[0] + a[2] / 2) * u, cy = (a[1] + a[3] / 2) * u; return { s, ox: cx - (bb[0] + bb[2]) / 2 * s, oy: cy - (bb[1] + bb[3]) / 2 * s }; }
+  const s = clamp(Math.min(a[2] * u * .8 / bw, a[3] * u * .8 / bh), app.home.s * 2.3, app.home.s * maxZ), cx = (a[0] + a[2] / 2) * u, cy = (a[1] + a[3] / 2) * u; return flagRoom(app, c, { s, ox: cx - (bb[0] + bb[2]) / 2 * s, oy: cy - (bb[1] + bb[3]) / 2 * s }); }
+/* phone: the opened city's flag (and the figures under it) stays whole between the search bar and the pill; a seat at
+   the edge of its shape (大兴安岭's 加格达奇) would otherwise sit under the sheet on a short screen. The view moves only as far as that needs. */
+function flagRoom(app, c, v) { if (app !== MAPP || !app.canvas) return v; const u = app.u, tu = u * (app.cfg.ts ? app.cfg.ts() : 1), m = bannerMetrics(app.canvas.getContext("2d"), c, tu, true), f = MFREE();
+  const px = c.x * v.s + v.ox, py = c.y * v.s + v.oy, L = px - 4 * tu, R = px + m.w, T = py - m.h - 8 * tu, B = py + 24 * tu, xl = f[0] * u, xr = (f[0] + f[2]) * u, yt = f[1] * u, yb = (f[1] + f[3]) * u;
+  let dx = 0, dy = 0; if (R > xr) dx = xr - R; if (L + dx < xl) dx = xl - L; if (B > yb) dy = yb - B; if (T + dy < yt) dy = yt - T;
+  return dx || dy ? { ...v, ox: v.ox + dx, oy: v.oy + dy } : v; }
 /* under the towns: built-up ground drawn as roofs (ESA WorldCover, 2 km), the open prefecture lit, the rest of the map dimmed */
 function cvUnder(app, ctx, u, v, z, sel) {
   if (BUILT && z >= 2.9) { const W = app.canvas.width, H = app.canvas.height, x0 = (-v.ox) / v.s, x1 = (W - v.ox) / v.s, y0 = (-v.oy) / v.s, y1 = (H - v.oy) / v.s, a = clamp((z - 2.9) / .8, 0, 1);

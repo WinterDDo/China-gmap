@@ -168,6 +168,11 @@ for p in full["features"]:
     pp = p["properties"]
     if pp.get("adcode") in (110000, 120000, 310000, 500000, 810000, 820000):
         seats[str(pp["adcode"])] = pp["center"]
+# Where DataV's prefecture `center` is not the seat, the seat from DataV's own county-level record. 232700: its
+# `center` (124.711526, 52.335262) is 塔河县's; the 行署 sits in 加格达奇区, `center` of 232718 in 232700_full.json.
+# Owner's choice 2026-12-26 (docs/DECISIONS.md). A new entry here needs the same evidence.
+SEAT_FIX = {"232700": [124.126716, 50.424654]}
+seats.update(SEAT_FIX)
 
 # Neighbours, land, lakes, rivers, deserts (Natural Earth; China point of view)
 ne = lambda n: json.load(open(os.path.join(SP, "dl/geo", n + ".geojson")))
